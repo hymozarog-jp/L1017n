@@ -17,6 +17,7 @@
     var prefix='https://cmtxsjlehjworqypbxjz.supabase.co/storage/v1/object/public/l1017n-product-images/products/';
     if(custom.startsWith(prefix)&&/^[a-z0-9_/-]+\.(?:png|jpe?g|webp)$/i.test(custom.slice(prefix.length)))return custom;
     var key=String(product&&product.product_key||'');
+    if(key==='mm2-icecream')return 'game-covers/mm2-icecream.webp';
     if(key==='mm2-minty-gun')return mm2MintyImage;
     if(key==='mm2-deathshard')return mm2DeathshardImage;
     if(key==='mm2-elderwood-blade')return mm2ElderwoodBladeImage;
@@ -215,6 +216,10 @@ var styleId='robloxGamePageStyles';
     }
   }
 
+  function canBuyMm2(product){
+    return product.active===true&&Number(product.price)>0;
+  }
+
   async function showMm2Page(){
     var p=document.getElementById(pageId);if(!p)return;
     var grid=document.createElement('div');grid.className='rgp-packages';grid.innerHTML='<div class="rgp-empty">جاري تحميل باقات MM2…</div>';
@@ -233,9 +238,9 @@ var styleId='robloxGamePageStyles';
       var r=await client.rpc('get_mm2_product_stock');
       if(r.error)throw r.error;
       var list=(r.data||[]).filter(function(product){
-        return product.active===true&&Number(product.price)>0;
+        return canBuyMm2(product)||product.product_key==='mm2-icecream';
       });
-      count.textContent=list.length+' باقة متوفرة';count.hidden=false;
+      count.textContent=list.filter(canBuyMm2).length+' باقة متوفرة';count.hidden=false;
       if(!list.length){grid.innerHTML='<div class="rgp-empty">ما فيش باقات MM2 متوفرة حالياً.</div>';return}
       // Preserve the existing stock RPC; image URLs are read from public products.
       var images=await client.from('products').select('id,image_url').eq('game','mm2').eq('active',true);
@@ -248,6 +253,12 @@ var styleId='robloxGamePageStyles';
         var art=image
           ? '<span class="mm2-item-art"><img class="l1017n-catalog-image" loading="lazy" decoding="async" referrerpolicy="no-referrer" src="'+escapeHtml(image)+'" alt="صورة سلاح '+escapeHtml(x.name)+'"></span>'
           : '';
+        if(!canBuyMm2(x)){
+          var stockLabel=Number(x.price)>0?'غير متوفر':'السعر قريبًا';
+          return '<article class="rgp-package">'+art+
+            '<span class="mm2-pack-info"><strong>'+escapeHtml(x.name)+'</strong>'+
+            '<small class="ll-stock-state" data-available="false">'+stockLabel+'</small></span></article>';
+        }
         return '<button class="rgp-package" type="button" data-mm2-id="'+escapeHtml(x.id)+'">'+art+
           '<span class="mm2-pack-info"><strong>'+escapeHtml(x.name)+'</strong>'+
           '<span class="ll-pack-meta"><span class="mm2-price">'+Number(x.price).toFixed(2)+' د.ل</span>'+
@@ -257,7 +268,7 @@ var styleId='robloxGamePageStyles';
       grid.addEventListener('click',function(e){
         var b=e.target.closest('[data-mm2-id]');if(!b)return;
         var product=list.find(function(p){return String(p.id)===String(b.dataset.mm2Id)});
-        if(product)showMm2Checkout(product);
+        if(product&&canBuyMm2(product))showMm2Checkout(product);
       });
     }catch(err){grid.innerHTML='<div class="rgp-empty">تعذر تحميل باقات MM2. حاول مرة ثانية.</div>'}
   }

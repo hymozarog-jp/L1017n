@@ -24,6 +24,17 @@
     cards:'<rect x="6" y="7" width="23" height="15" rx="3" transform="rotate(-14 17.5 14.5)" fill="currentColor" fill-opacity=".25"/><rect x="5" y="13" width="26" height="17" rx="4" fill="var(--art-bg, #362821)"/><path d="M5 18h26M10 24h8m6 0h2"/><path d="m31 5 1 2.5 2.5 1L32 9.5 31 12l-1-2.5-2.5-1 2.5-1Z" fill="currentColor" stroke="none"/>'
   };
   const illustration=(method)=>'<svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+methodArt[method]+'</svg>';
+  function topupMethod(method,title,badge,steps){
+    const id='dtMethod-'+method;
+    const controls=method==='cards'?'':' aria-controls="dtTransferDetails"';
+    const instructions=steps.map((step,index)=>
+      '<span class="dt-method-step"><span aria-hidden="true">'+(index+1)+'</span>'+step+'</span>'
+    ).join('');
+    return '<button type="button" data-topup-method="'+method+'" aria-labelledby="'+id+'" aria-describedby="'+id+'-steps"'+controls+'>'+
+      '<span class="dt-topup-method-art" aria-hidden="true">'+illustration(method)+'</span>'+
+      '<span class="dt-topup-method-label"><strong id="'+id+'">'+title+'</strong><span class="dt-topup-method-badge" aria-hidden="true">'+badge+'</span></span>'+
+      '<span class="dt-method-steps" id="'+id+'-steps">'+instructions+'</span></button>';
+  }
   const panel=document.createElement('section');
   panel.className='dt-home dt-purple-home';
   panel.dir='rtl';
@@ -33,9 +44,21 @@
         '<button class="dt-topup-method-close" type="button" aria-label="إغلاق طرق الشحن" autofocus>'+svg('close')+'</button>'+
       '</div>'+
       '<div class="dt-topup-method-options">'+
-        '<button type="button" data-topup-method="ussd" aria-controls="dtTransferDetails"><span class="dt-topup-method-art" aria-hidden="true">'+illustration('ussd')+'</span><span><span class="dt-topup-method-label"><strong>شحن بكود USSD</strong><span class="dt-topup-method-badge">تلقائي</span></span><small>افتح تطبيق الهاتف بكود التحويل جاهز</small></span></button>'+
-        '<button type="button" data-topup-method="manual" aria-controls="dtTransferDetails"><span class="dt-topup-method-art" aria-hidden="true">'+illustration('manual')+'</span><span><span class="dt-topup-method-label"><strong>تحويل رصيد</strong><span class="dt-topup-method-badge">يدوي</span></span><small>حوّل بنفسك إلى رقم المتجر</small></span></button>'+
-        '<button type="button" data-topup-method="cards" aria-label="تعبئة بكروت ليبيانا"><span class="dt-topup-method-art" aria-hidden="true">'+illustration('cards')+'</span><span><span class="dt-topup-method-label"><strong>تعبئة الكروت</strong><span class="dt-topup-method-badge">كروت</span></span><small>أدخل قيمة الكرت ورقمه السري</small></span></button>'+
+        topupMethod('ussd','شحن بكود USSD','تلقائي',[
+          'اختار رقمك والمبلغ.',
+          'اضغط «التحويل مباشرة» وأكّد من تطبيق الهاتف.',
+          'تابع تأكيد الشحن في المحفظة.'
+        ])+
+        topupMethod('manual','تحويل رصيد','يدوي',[
+          'اختار رقمك والمبلغ وسجّل طلب التحويل.',
+          'انسخ رقم المتجر وحوّل نفس المبلغ من الرقم اللي اخترته.',
+          'تابع حالة الطلب في المحفظة.'
+        ])+
+        topupMethod('cards','تعبئة كروت ليبيانا','كروت',[
+          'اختار قيمة كرت ليبيانا.',
+          'اكتب الرقم السري للكرت.',
+          'أرسل الطلب للمراجعة.'
+        ])+
       '</div></dialog>'+
     '<div id="dtTransferDetails" hidden>'+
     '<section class="dt-card dt-purple-form" aria-labelledby="dtPurpleTitle">'+

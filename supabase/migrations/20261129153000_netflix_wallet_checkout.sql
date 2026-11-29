@@ -10,6 +10,7 @@ create table if not exists private.netflix_checkout_requests (
   order_id uuid not null references public.purchase_orders(id) on delete cascade,
   primary key (user_id,request_id)
 );
+alter table private.netflix_checkout_requests enable row level security;
 revoke all on private.netflix_checkout_requests from public,anon,authenticated;
 
 create or replace function private.adjust_netflix_stock()

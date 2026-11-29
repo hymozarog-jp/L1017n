@@ -187,19 +187,29 @@ function close(){
  root.hidden=true;document.body.classList.remove('sc-open');
  returnFocus?.focus?.({preventScroll:true});
 }
-async function refresh(quiet=false){
+async function refresh(quiet=false,retries=1){
  if(!homeReady)setCatalogStatus('loading');
  if(typeof supabaseClient==='undefined'){
-  if(bootAttempts++<20)setTimeout(()=>void refresh(quiet),750);
+  if(bootAttempts++<20)setTimeout(()=>void refresh(quiet,retries),750);
   else {bootAttempts=0;setCatalogStatus('error');}
   return;
  }
  bootAttempts=0;
  const seq=++sequence;
  const controller=new AbortController();
- const deadline=setTimeout(()=>controller.abort(),10000);
+ let deadline;
+ let retrying=false;
+ const timeout=new Promise((_,reject)=>{
+  deadline=setTimeout(()=>{
+   controller.abort();
+   reject(Error('catalog_timeout'));
+  },10000);
+ });
  try{
-  const {data,error}=await supabaseClient.rpc('get_public_omnex_complete_catalog').abortSignal(controller.signal);
+  const {data,error}=await Promise.race([
+   supabaseClient.rpc('get_public_omnex_complete_catalog').abortSignal(controller.signal),
+   timeout
+  ]);
   if(seq!==sequence)return;
   if(error||!data?.enabled||!Array.isArray(data.products))throw Error('catalog_unavailable');
   const nextEntries=data.products.filter(p=>/^[a-f0-9]{32}$/.test(String(p.id))&&/^[a-f0-9]{32}$/.test(String(p.category_id))&&Number(p.price)>0&&typeof p.name==='string').map(p=>({...p,group:String(p.group||p.region||''),category_name:String(p.category_name||'منتجات'),available:p.available===true}));
@@ -210,11 +220,16 @@ async function refresh(quiet=false){
   if(root&&!root.hidden){draw();root.querySelector('.sc-retry').hidden=true;}
  }catch{
   if(seq!==sequence)return;
+  if(!homeReady&&retries>0){
+   retrying=true;
+   setTimeout(()=>{if(seq===sequence)void refresh(quiet,retries-1);},650);
+   return;
+  }
   if(!homeReady)setCatalogStatus('error');
   if(root&&!root.hidden){root.querySelector('.sc-status').textContent='تعذر تحديث المنتجات. أعد المحاولة قبل الشراء.';root.querySelector('.sc-retry').hidden=false;}
  }finally{
   clearTimeout(deadline);
-  if(seq===sequence&&!initialLoadSettled){
+  if(!retrying&&seq===sequence&&!initialLoadSettled){
    initialLoadSettled=true;
    window.dispatchEvent(new Event('l1017n:supplier-catalog-settled'));
   }

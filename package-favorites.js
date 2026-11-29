@@ -13,10 +13,11 @@
     {selector:"#robloxGamePage .rgp-package",kind:"mm2",mode:"shell"},
     {selector:"#pubgCategoryPage .pubg-pack-detailed",kind:"pubg",mode:"row",action:".pubg-buy"},
     {selector:"#robloxGamePage .sab-item-card",kind:"brainrot",mode:"row",action:".sab-buy"},
+    {selector:'#llSubscriptionsSection [data-service="netflix"]',kind:"subscription",mode:"row",action:".subs-cta"},
     {selector:"#completeSupplierCatalog .sc-product",kind:"supplier",mode:"row",action:".sc-buy"}
   ];
   const star='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2.8 2.85 5.88 6.49.94-4.7 4.58 1.11 6.47L12 17.62l-5.75 3.05 1.1-6.47-4.69-4.58 6.49-.94L12 2.8Z" stroke-linejoin="round" stroke-linecap="round"/></svg>';
-  const nameSelector=".pubg-pack-name,.ox-product-info strong,.psn-product-detail strong,.sc-info h2,.sab-item-card h3,.robux-pack-copy strong,.rgp-package strong";
+  const nameSelector=".pubg-pack-name,.ox-product-info strong,.psn-product-detail strong,.sc-info h2,.sab-item-card h3,.robux-pack-copy strong,.rgp-package strong,.subs-service h3";
   let favorites=new Set(),details=new Map(),dialog=null;
   try{
     const value=JSON.parse(localStorage.getItem(STORE_KEY)||"[]");
@@ -46,12 +47,13 @@
     pubg:["باقة ببجي","game-covers/mobile/pubg-battlefront.webp","renderPremiumPubg"],
     mm2:["باقة MM2","game-covers/official/mobile/mm2.webp","openMm2StoreCategory"],
     brainrot:["باقة ماب السرقة","game-covers/official/mobile/brainrot.webp","openBrainrotStoreCategory"],
+    subscription:["Netflix","netflix-monthly.webp"],
     supplier:["باقة رقمية","game-covers/l1017n-loading-logo-20261119.jpeg"]
   };
   function artUrl(value){
     try{
       const url=new URL(value,location.href);
-      const local=url.origin===location.origin&&/\/game-covers\//.test(url.pathname);
+      const local=url.origin===location.origin&&(/\/game-covers\//.test(url.pathname)||url.pathname.endsWith("/netflix-monthly.webp"));
       const upload=url.origin==="https://cmtxsjlehjworqypbxjz.supabase.co"&&url.pathname.startsWith("/storage/v1/object/public/l1017n-product-images/");
       return local||upload?url.href:"";
     }catch(error){return "";}
@@ -107,6 +109,10 @@
           window[source[2]]();
         }else if(typeof switchView==="function"){
           switchView("home");
+          if(kind==="subscription"){
+            document.querySelector('[data-ll-category="subscriptions"]')?.click();
+            document.querySelector("#llSubscriptionsSection")?.scrollIntoView({block:"start"});
+          }
         }
       });
       const remove=makeStar(id);

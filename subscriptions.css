@@ -141,3 +141,13 @@
 @media(prefers-reduced-motion:reduce){
  #subscriptionsView *,#subscriptionsView *::before,#subscriptionsView *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+:is(#subscriptionsView,#llSubscriptionsSection) .subs-cover{
+ display:block;
+ width:100%;
+ height:auto;
+ aspect-ratio:1;
+ object-fit:cover;
+ border-radius:14px;
+}
+:is(#subscriptionsView,#llSubscriptionsSection) [data-service="netflix"] .subs-service-logo{display:none}
+:is(#subscriptionsView,#llSubscriptionsSection) [data-service="netflix"] .l1017-fav-row .subs-cta{min-width:0;white-space:normal}

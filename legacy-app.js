@@ -245,7 +245,7 @@ async function renderOrders(){
  const cards=orders.map(x=>{
    const g=group(x),title=escapeHtml(label(x)),
      amount=Number(x.kind==='topup'?x.amount:x.total_amount||0).toFixed(3),
-     details=escapeHtml(x.kind==='topup'?'شحن محفظة':(x.roblox_username==='DIGITAL_CODE'?'كود رقمي تم تسليمه':(x.roblox_username?'@'+x.roblox_username:'طلب شراء'))),
+     details=escapeHtml(x.kind==='topup'?'شحن محفظة':(x.roblox_username==='DIGITAL_CODE'?'كود رقمي تم تسليمه':(x.roblox_username==='NETFLIX_MANUAL'?'اشتراك نتفلكس':x.roblox_username?'@'+x.roblox_username:'طلب شراء'))),
      note=(x.kind==='topup'?visibleCustomerTopupNote(x.admin_note):String(x.admin_note||''))?'<p class="orders-card-note">'+escapeHtml(x.kind==='topup'?visibleCustomerTopupNote(x.admin_note):x.admin_note)+'</p>':'';
    const product=categories.get(String(x.product_id))||null;
    const manual=!!(x.kind==='purchase'&&g==='pending'&&x.roblox_username!=='DIGITAL_CODE'&&handover
@@ -256,7 +256,9 @@ async function renderOrders(){
      roblox_username:x.roblox_username,game:product?.game||(/steal a brainrot|ماب السرقة/i.test(x.product_name||'')?'steal-a-brainrot':'mm2'),
      product_key:product?.product_key||''
    });
-   const contact=manual?'<div class="orders-manual-handover"><p>لتستلم الغرض داخل الماب، لازم تكلم المتجر عبر واتساب أو تيليجرام وتذكر رقم الطلب.</p><button type="button" data-order-contact="'+escapeHtml(x.id)+'">تواصل لاستلام الغرض</button></div>':'';
+   const netflix=x.kind==='purchase'&&g==='pending'&&x.roblox_username==='NETFLIX_MANUAL'
+     ?window.L1017nNetflixCheckout?.whatsappUrl(x.id):null;
+   const contact=netflix?'<div class="orders-manual-handover"><a href="'+escapeHtml(netflix)+'" target="_blank" rel="noopener noreferrer">واتساب لاستلام اشتراك نتفلكس</a></div>':manual?'<div class="orders-manual-handover"><p>لتستلم الغرض داخل الماب، لازم تكلم المتجر عبر واتساب أو تيليجرام وتذكر رقم الطلب.</p><button type="button" data-order-contact="'+escapeHtml(x.id)+'">تواصل لاستلام الغرض</button></div>':'';
    // Motion is presentation-only; the server's real status remains authoritative.
    const visualState=['approved','completed'].includes(x.status)?'success'
      :['rejected','refunded'].includes(x.status)?'rejected'

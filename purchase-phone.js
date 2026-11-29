@@ -31,7 +31,7 @@
     else if(/^09[0-9]{8}$/.test(digits))digits=digits.slice(1);
     return /^9[0-9]{8}$/.test(digits)?digits:null;
   }
-  function modal(db,user){
+  function modal(db,user,host){
     return new Promise(resolve=>{
       const overlay=document.createElement('div');
       overlay.id='purchasePhoneOverlay';
@@ -49,7 +49,7 @@
         '<p class="pp-status" role="status" aria-live="polite"></p></form>'+
         '<p class="pp-privacy"><svg class="l1017-icon" aria-hidden="true"><use href="#l1017-icon-lock"></use></svg> رقمك يظل خاص بحسابك ولا يظهر في التصنيف أو للمتسوقين.</p>';
       overlay.appendChild(card);
-      document.body.appendChild(overlay);
+      host.appendChild(overlay);
       const form=card.querySelector('form'),field=card.querySelector('input'),submit=card.querySelector('.pp-save'),cancel=card.querySelector('.pp-cancel'),status=card.querySelector('.pp-status');
       let settled=false;
       function finish(allowed){
@@ -94,7 +94,7 @@
     });
   }
 
-  window.ensurePurchasePhone=async function(){
+  window.ensurePurchasePhone=async function(host=document.body){
     if(pending)return pending;
     pending=(async()=>{
       const db=typeof supabaseClient==='undefined'?null:supabaseClient;
@@ -106,7 +106,7 @@
         const check=await db.from('wallet_accounts').select('libyana_phone').eq('user_id',user.id).maybeSingle();
         if(check.error)throw check.error;
         if (!check.data?.libyana_phone) {
-          const saved=await modal(db,user);
+          const saved=await modal(db,user,host);
           if (!saved) return false;
         }
         return true;

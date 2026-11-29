@@ -256,9 +256,7 @@ async function renderOrders(){
      roblox_username:x.roblox_username,game:product?.game||(/steal a brainrot|ماب السرقة/i.test(x.product_name||'')?'steal-a-brainrot':'mm2'),
      product_key:product?.product_key||''
    });
-   const netflix=x.kind==='purchase'&&g==='pending'&&x.roblox_username==='NETFLIX_MANUAL'
-     ?window.L1017nNetflixCheckout?.whatsappUrl(x.id):null;
-   const contact=netflix?'<div class="orders-manual-handover"><a href="'+escapeHtml(netflix)+'" target="_blank" rel="noopener noreferrer">واتساب لاستلام اشتراك نتفلكس</a></div>':manual?'<div class="orders-manual-handover"><p>لتستلم الغرض داخل الماب، لازم تكلم المتجر عبر واتساب أو تيليجرام وتذكر رقم الطلب.</p><button type="button" data-order-contact="'+escapeHtml(x.id)+'">تواصل لاستلام الغرض</button></div>':'';
+   const contact=manual?'<div class="orders-manual-handover"><p>لتستلم الغرض داخل الماب، لازم تكلم المتجر عبر واتساب أو تيليجرام وتذكر رقم الطلب.</p><button type="button" data-order-contact="'+escapeHtml(x.id)+'">تواصل لاستلام الغرض</button></div>':'';
    // Motion is presentation-only; the server's real status remains authoritative.
    const visualState=['approved','completed'].includes(x.status)?'success'
      :['rejected','refunded'].includes(x.status)?'rejected'
@@ -362,13 +360,19 @@ async function renderOrders(){
      +'<div><span>رقم الطلب</span><strong dir="ltr">#'+escapeHtml(String(order.id).slice(0,8).toUpperCase())+'</strong></div>'
      +'<div><span>المبلغ</span><strong dir="ltr">'+Number(topup?order.amount:order.total_amount||0).toFixed(3)+' د.ل</strong></div>'
      +'</div>';
+   const netflixHandover=!topup&&state==='pending'&&order.roblox_username==='NETFLIX_MANUAL'
+     ?window.L1017nNetflixCheckout?.whatsappUrl(order.id):null;
+   const netflixPanel=netflixHandover?'<section class="orders-netflix-delivery" aria-label="استلام الاشتراك">'
+     +'<div class="orders-netflix-delivery-head"><img src="netflix-monthly.webp" alt="" width="48" height="48">'
+     +'<div><strong>استلام اشتراك نتفلكس</strong><p>أرسل رقم الطلب للمتجر عبر واتساب لاستلام اشتراكك.</p></div></div>'
+     +'<a href="'+escapeHtml(netflixHandover)+'" target="_blank" rel="noopener noreferrer">استلام عبر واتساب</a></section>':'';
    const details=document.createElement('details');details.className='orders-extra-details';
    details.open=true;
    details.innerHTML='<summary>حالة الطلب والتفاصيل</summary><div class="orders-detail-body">'
-     +tracker+metadata
+     +(netflixPanel||tracker)+metadata
      +(topup&&order.transfer_reference?'<div class="orders-detail-ref"><span>مرجع التحويل</span><b>'
        +escapeHtml(order.transfer_reference)+'</b></div>':'')
-     +'<a class="orders-complaint" href="'+whatsapp+'" target="_blank" rel="noopener noreferrer">تقديم شكوى عبر واتساب</a>'
+     +(netflixPanel?'':'<a class="orders-complaint" href="'+whatsapp+'" target="_blank" rel="noopener noreferrer">تقديم شكوى عبر واتساب</a>')
      +'<div class="orders-detail-actions"></div></div>';
    if(supplierReceipt){
      card.dataset.omnexState=String(supplierReceipt.state||'pending');

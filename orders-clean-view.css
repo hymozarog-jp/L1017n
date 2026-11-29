@@ -66,3 +66,22 @@
 #ordersView .orders-empty-state h3 {color:#f5f1ed;font-size:clamp(19px,5vw,25px)}
 #ordersView .orders-empty-state p {margin:0;color:#aaaebd;font-size:14px}
 #ordersView .orders-filter-empty[hidden] {display:none!important}
+
+.orders-view-dialog .orders-netflix-delivery {
+ display:grid;
+ gap:16px;
+ padding:clamp(14px,4vw,22px);
+ border:1px solid #7962a2;
+ border-radius:18px;
+ background:linear-gradient(145deg,#2b203b,#171322);
+ color:#faf5ff;
+}
+.orders-netflix-delivery .orders-netflix-delivery-head {display:flex;align-items:center;gap:12px}
+.orders-netflix-delivery .orders-netflix-delivery-head img {flex:none;border-radius:12px;object-fit:cover}
+.orders-netflix-delivery .orders-netflix-delivery-head strong {font-size:clamp(16px,4.5vw,21px)}
+.orders-netflix-delivery .orders-netflix-delivery-head p {margin:4px 0 0;font-size:13px;line-height:1.6;color:#ddd0eb}
+.orders-netflix-delivery a {
+ display:grid;place-items:center;min-height:48px;padding:8px 14px;border-radius:12px;
+ background:#17654b;color:#fff;font-weight:800;text-decoration:none;text-align:center;
+}
+.orders-netflix-delivery a:focus-visible {outline:2px solid #c6f8df;outline-offset:3px}

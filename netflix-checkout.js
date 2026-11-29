@@ -68,15 +68,19 @@
     const expectedPrice=Number(offer.price);
     const dialog=document.createElement("dialog");
     dialog.id="netflixCheckout";
-    dialog.className="manual-handover-sheet";
     dialog.dir="rtl";
     dialog.setAttribute("aria-labelledby","netflixCheckoutTitle");
-    dialog.innerHTML='<form><h2 id="netflixCheckoutTitle">شراء اشتراك نتفلكس</h2>'
-      +'<p>اشتراك لمدة شهر. بعد الدفع تواصل عبر واتساب لاستلامه.</p>'
-      +'<p>الإجمالي: <strong data-netflix-total></strong></p>'
-      +'<p role="status" data-netflix-result></p>'
-      +'<div class="manual-handover-actions"><button type="submit" class="subs-cta">تأكيد الدفع من المحفظة</button>'
-      +'<button type="button" data-netflix-close>إغلاق</button></div></form>';
+    dialog.innerHTML='<form class="netflix-checkout-form">'
+      +'<header class="netflix-checkout-header">'
+      +'<img src="netflix-monthly.webp" alt="" width="56" height="56">'
+      +'<div><h2 id="netflixCheckoutTitle">شراء اشتراك نتفلكس</h2><p>اشتراك لمدة شهر</p></div></header>'
+      +'<dl class="netflix-checkout-summary">'
+      +'<div><dt>طريقة الدفع</dt><dd>رصيد المحفظة</dd></div>'
+      +'<div><dt>الإجمالي</dt><dd><strong data-netflix-total></strong></dd></div></dl>'
+      +'<p class="netflix-checkout-note">بعد الدفع، يظهر زر واتساب لاستلام الاشتراك.</p>'
+      +'<p class="netflix-checkout-result" role="status" data-netflix-result></p>'
+      +'<div class="netflix-checkout-actions"><button type="submit">تأكيد الدفع</button>'
+      +'<button type="button" data-netflix-close autofocus>إغلاق</button></div></form>';
     dialog.querySelector("[data-netflix-total]").textContent=priceText(expectedPrice);
     const form=dialog.querySelector("form");
     const submit=form.querySelector('[type="submit"]');
@@ -116,10 +120,11 @@
           result.textContent="هذا الطلب مرفوض أو مسترجع. راجع طلباتي.";
           return;
         }
+        dialog.querySelector(".netflix-checkout-note").hidden=true;
         result.textContent="تم الدفع. تواصل مع المتجر لاستلام اشتراكك.";
         if(url){
           const link=document.createElement("a");
-          link.className="manual-handover-btn manual-handover-wa";
+          link.className="netflix-checkout-whatsapp";
           link.href=url;
           link.target="_blank";
           link.rel="noopener noreferrer";

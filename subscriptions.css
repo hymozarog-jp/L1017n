@@ -151,3 +151,43 @@
 }
 :is(#subscriptionsView,#llSubscriptionsSection) [data-service="netflix"] .subs-service-logo{display:none}
 :is(#subscriptionsView,#llSubscriptionsSection) [data-service="netflix"] .l1017-fav-row .subs-cta{min-width:0;white-space:normal}
+
+dialog#netflixCheckout {
+ box-sizing:border-box;
+ inset:0;
+ margin:auto;
+ width:min(440px,calc(100% - 32px));
+ max-height:calc(100% - 32px);
+ padding:0;
+ overflow:auto;
+ border:1px solid #7661a5;
+ border-radius:24px;
+ background:radial-gradient(ellipse at top right,#33214d,transparent 66%),#151327;
+ color:#f8f3ff;
+ box-shadow:0 24px 80px #030208c7;
+}
+#netflixCheckout::backdrop {background:#080711ba;backdrop-filter:blur(4px)}
+#netflixCheckout .netflix-checkout-form {display:grid;gap:16px;padding:clamp(16px,5vw,24px);margin:0}
+#netflixCheckout .netflix-checkout-header {display:flex;align-items:center;gap:12px}
+#netflixCheckout .netflix-checkout-header img {display:block;flex:none;border-radius:14px;object-fit:cover}
+#netflixCheckout h2 {margin:0;font-size:clamp(18px,5vw,23px);line-height:1.4;color:inherit}
+#netflixCheckout p {margin:0;line-height:1.65;font-size:14px;color:#ded3f0}
+#netflixCheckout .netflix-checkout-summary {
+ margin:0;padding:4px 14px;border:1px solid #ae92e13d;border-radius:16px;background:#100e20a6;
+}
+#netflixCheckout .netflix-checkout-summary div {display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0}
+#netflixCheckout .netflix-checkout-summary div+div {border-top:1px solid #ae92e13d}
+#netflixCheckout dt {font-size:14px;color:#ded3f0}
+#netflixCheckout dd {margin:0;font-size:14px}
+#netflixCheckout dd strong {font-size:21px;white-space:nowrap}
+#netflixCheckout .netflix-checkout-result:empty {display:none}
+#netflixCheckout .netflix-checkout-actions {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+#netflixCheckout .netflix-checkout-actions :is(button,a) {
+ display:grid;place-items:center;min-height:48px;padding:8px 12px;border:1px solid transparent;
+ border-radius:13px;font:inherit;font-size:14px;font-weight:800;text-align:center;text-decoration:none;
+}
+#netflixCheckout button[type="submit"] {background:linear-gradient(135deg,#dfccff,#a98aff);color:#1a102d}
+#netflixCheckout button[data-netflix-close] {background:#252038;border-color:#6b578f;color:#f8f3ff}
+#netflixCheckout .netflix-checkout-whatsapp {background:#166a4c;color:#fff}
+#netflixCheckout .netflix-checkout-actions :disabled {opacity:.55;cursor:wait}
+#netflixCheckout .netflix-checkout-actions :focus-visible {outline:2px solid #f4e8ff;outline-offset:2px}

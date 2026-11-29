@@ -74,8 +74,8 @@
        +'<div class="crr-summary" id="publicReviewSummary" aria-busy="true"><div class="crr-score"><strong id="publicReviewAverage">—</strong><div id="publicReviewStars">'+reviewStars(0)+'</div><span id="publicReviewCount">جاري تحميل التقييمات…</span></div>'
        +'<div class="crr-distribution" id="publicReviewDistribution" aria-label="توزيع التقييمات حسب عدد النجوم"></div></div>'
        +'<div class="e-review-list" id="publicReviewsList"></div><p id="publicReviewsStatus" class="e-status" role="status" aria-live="polite"></p>'
-       +'<div class="crr-actions"><button type="button" class="e-button e-secondary" id="showStoreReviews" aria-controls="publicReviewsList">عرض الآراء</button>'
-       +'<button type="button" class="e-button" id="publishStoreReview">انشر تقييمك</button></div>';
+       +'<div class="crr-actions"><button type="button" class="e-button e-secondary" id="showStoreReviews" aria-controls="publicReviewsList">عرض المزيد من الآراء</button>'
+       +'<button type="button" class="e-button" id="publishStoreReview"><span class="crr-publish-icon" aria-hidden="true">★</span><span>انشر تقييمك</span></button></div>';
 
      store.appendChild(section);
    }
@@ -281,7 +281,7 @@
      q("#publicReviewsList").innerHTML=reviews.length?reviews.map(publicReviewCard).join(''):'<p class="crr-empty">لا توجد تقييمات منشورة بعد. يظهر تقييمك هنا بعد اكتمال طلبك.</p>';
      q("#publicReviewSummary").setAttribute('aria-busy','false');
      publicShown=reviews.length;publicTotal=total;
-     q("#showStoreReviews").textContent="عرض الآراء";
+     q("#showStoreReviews").textContent="عرض المزيد من الآراء";
      setMessage("#publicReviewsStatus","");
      if(!lastPublicLoaded&&window.location.hash==="#l1017PublicReviews")q("#l1017PublicReviews").scrollIntoView({block:"start",behavior:"auto"});
      lastPublicLoaded=true;

@@ -24,14 +24,14 @@
 #subscriptionsView .subs-copy h1 span{color:#bfa7ff}
 #subscriptionsView .subs-copy p{max-width:485px;color:#c5c7df;font-size:14px;line-height:2;margin:0 0 25px}
 #subscriptionsView .subs-banner-actions{display:flex;gap:11px;flex-wrap:wrap;align-items:center}
-#subscriptionsView .subs-cta,#subscriptionsView .subs-back{display:inline-flex;align-items:center;justify-content:center;gap:9px;
+:is(#subscriptionsView,#llSubscriptionsSection) .subs-cta,#subscriptionsView .subs-back{display:inline-flex;align-items:center;justify-content:center;gap:9px;
   min-height:46px;padding:0 20px;border-radius:14px;font-size:13px;font-weight:850;text-decoration:none;
   transition:transform .22s,box-shadow .22s}
-#subscriptionsView .subs-cta{color:#18112d!important;background:linear-gradient(135deg,#e0ceff,#a988ff)!important;
+:is(#subscriptionsView,#llSubscriptionsSection) .subs-cta{color:#18112d!important;background:linear-gradient(135deg,#e0ceff,#a988ff)!important;
   box-shadow:0 10px 25px #7d5be845}
 #subscriptionsView .subs-back{background:#ffffff10!important;color:#ecebff!important;border:1px solid #ffffff33!important}
-#subscriptionsView .subs-cta:hover,#subscriptionsView .subs-back:hover{transform:translateY(-2px)}
-#subscriptionsView .subs-cta:focus-visible,#subscriptionsView .subs-back:focus-visible{
+:is(#subscriptionsView,#llSubscriptionsSection) .subs-cta:hover,#subscriptionsView .subs-back:hover{transform:translateY(-2px)}
+:is(#subscriptionsView,#llSubscriptionsSection) .subs-cta:focus-visible,#subscriptionsView .subs-back:focus-visible{
  outline:3px solid #75eeed;outline-offset:3px}
 #subscriptionsView .subs-art{height:100%;min-height:330px;position:relative;display:grid;place-items:center;
   perspective:800px;pointer-events:none}
@@ -66,33 +66,33 @@
  background:#b7a1ff1c;border:1px solid #b7a1ff4d;border-radius:100px;padding:8px 12px;
  font-size:11px;font-weight:750;color:#d7c8ff;white-space:nowrap}
 #subscriptionsView .subs-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-#subscriptionsView .subs-service{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:13px;
+:is(#subscriptionsView,#llSubscriptionsSection) .subs-service{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:13px;
  padding:19px;min-height:235px;border:1px solid #7869aa4f;border-radius:22px;
  background:linear-gradient(145deg,#232342,#141b2d 77%);box-shadow:0 10px 32px #0003;
  transition:transform .25s,border-color .25s}
-#subscriptionsView .subs-service:hover{transform:translateY(-4px);border-color:#b39dff9e}
-#subscriptionsView .subs-service::before{content:"";position:absolute;top:-65px;left:-40px;width:155px;height:155px;
+:is(#subscriptionsView,#llSubscriptionsSection) .subs-service:hover{transform:translateY(-4px);border-color:#b39dff9e}
+:is(#subscriptionsView,#llSubscriptionsSection) .subs-service::before{content:"";position:absolute;top:-65px;left:-40px;width:155px;height:155px;
  border-radius:50%;background:var(--subs-glow,#8e73f5);opacity:.12;filter:blur(28px);pointer-events:none}
-#subscriptionsView .subs-service[data-service="netflix"]{--subs-glow:#e94c5b}
-#subscriptionsView .subs-service[data-service="shahid"]{--subs-glow:#f06bba}
-#subscriptionsView .subs-service[data-service="spotify"]{--subs-glow:#38d09e}
-#subscriptionsView .subs-service[data-service="youtube"]{--subs-glow:#ee6666}
-#subscriptionsView .subs-service-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
-#subscriptionsView .subs-service-logo{display:grid;place-items:center;width:61px;height:61px;
+:is(#subscriptionsView,#llSubscriptionsSection) .subs-service[data-service="netflix"]{--subs-glow:#e94c5b}
+:is(#subscriptionsView,#llSubscriptionsSection) .subs-service[data-service="shahid"]{--subs-glow:#f06bba}
+:is(#subscriptionsView,#llSubscriptionsSection) .subs-service[data-service="spotify"]{--subs-glow:#38d09e}
+:is(#subscriptionsView,#llSubscriptionsSection) .subs-service[data-service="youtube"]{--subs-glow:#ee6666}
+:is(#subscriptionsView,#llSubscriptionsSection) .subs-service-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+:is(#subscriptionsView,#llSubscriptionsSection) .subs-service-logo{display:grid;place-items:center;width:61px;height:61px;
  border-radius:19px;background:var(--subs-glow,#8e73f5);color:#fff;
  box-shadow:0 10px 24px #0005;font:900 31px system-ui,sans-serif}
-#subscriptionsView .subs-service[data-service="netflix"] .subs-service-logo{background:linear-gradient(135deg,#d5233e,#570b21)}
-#subscriptionsView .subs-service[data-service="shahid"] .subs-service-logo{background:linear-gradient(135deg,#d742a9,#6723a4)}
-#subscriptionsView .subs-service[data-service="spotify"] .subs-service-logo{background:linear-gradient(135deg,#24d797,#126b54)}
-#subscriptionsView .subs-service[data-service="youtube"] .subs-service-logo{background:linear-gradient(135deg,#f54b58,#97263b)}
-#subscriptionsView .subs-service-status{font-size:10px;color:#c2b8dd;background:#ffffff0c;border:1px solid #ffffff20;
+:is(#subscriptionsView,#llSubscriptionsSection) .subs-service[data-service="netflix"] .subs-service-logo{background:linear-gradient(135deg,#d5233e,#570b21)}
+:is(#subscriptionsView,#llSubscriptionsSection) .subs-service[data-service="shahid"] .subs-service-logo{background:linear-gradient(135deg,#d742a9,#6723a4)}
+:is(#subscriptionsView,#llSubscriptionsSection) .subs-service[data-service="spotify"] .subs-service-logo{background:linear-gradient(135deg,#24d797,#126b54)}
+:is(#subscriptionsView,#llSubscriptionsSection) .subs-service[data-service="youtube"] .subs-service-logo{background:linear-gradient(135deg,#f54b58,#97263b)}
+:is(#subscriptionsView,#llSubscriptionsSection) .subs-service-status{font-size:10px;color:#c2b8dd;background:#ffffff0c;border:1px solid #ffffff20;
  padding:6px 10px;border-radius:50px;font-weight:750}
-#subscriptionsView .subs-service h3{font:900 20px/1.4 system-ui,'IBM Plex Sans Arabic',sans-serif;direction:ltr;
+:is(#subscriptionsView,#llSubscriptionsSection) .subs-service h3{font:900 20px/1.4 system-ui,'IBM Plex Sans Arabic',sans-serif;direction:ltr;
  text-align:right;letter-spacing:-.4px;color:#fff;margin:0}
-#subscriptionsView .subs-service p{margin:0;color:#9fa8c5;font-size:12px;line-height:1.85}
-#subscriptionsView .subs-service-foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:8px;
+:is(#subscriptionsView,#llSubscriptionsSection) .subs-service p{margin:0;color:#9fa8c5;font-size:12px;line-height:1.85}
+:is(#subscriptionsView,#llSubscriptionsSection) .subs-service-foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:8px;
  padding-top:12px;border-top:1px solid #ffffff14;color:#d6d2e7;font-size:11px}
-#subscriptionsView .subs-service-foot svg{width:17px;height:17px;stroke:#beaeff}
+:is(#subscriptionsView,#llSubscriptionsSection) .subs-service-foot svg{width:17px;height:17px;stroke:#beaeff}
 #subscriptionsView .subs-note{display:flex;align-items:flex-start;gap:11px;padding:16px 19px;
  margin-top:24px;border-radius:16px;background:#141c32;border:1px solid #55577f52;
  color:#aeb7d2;font-size:12px;line-height:1.85}
@@ -121,22 +121,22 @@
  #subscriptionsView .subs-glass-top,#subscriptionsView .subs-glass-footer{font-size:8px}
  #subscriptionsView .subs-glass-footer small{font-size:7px}
  #subscriptionsView .subs-art-badge{bottom:13%;right:13%;font-size:8px;padding:7px 9px}
- #subscriptionsView .subs-cta,#subscriptionsView .subs-back{min-height:42px;padding:0 14px;font-size:11px}
+ :is(#subscriptionsView,#llSubscriptionsSection) .subs-cta,#subscriptionsView .subs-back{min-height:42px;padding:0 14px;font-size:11px}
  #subscriptionsView .subs-title-row{margin:29px 1px 15px}
  #subscriptionsView .subs-title-row h2{font-size:21px}
  #subscriptionsView .subs-grid{gap:10px}
- #subscriptionsView .subs-service{min-height:204px;padding:13px;border-radius:18px;gap:10px}
- #subscriptionsView .subs-service-logo{width:50px;height:50px;font-size:26px;border-radius:15px}
- #subscriptionsView .subs-service-status{font-size:9px;padding:5px 7px}
- #subscriptionsView .subs-service h3{font-size:16px}
- #subscriptionsView .subs-service p{font-size:11px}
- #subscriptionsView .subs-service-foot{font-size:10px}
+ :is(#subscriptionsView,#llSubscriptionsSection) .subs-service{min-height:204px;padding:13px;border-radius:18px;gap:10px}
+ :is(#subscriptionsView,#llSubscriptionsSection) .subs-service-logo{width:50px;height:50px;font-size:26px;border-radius:15px}
+ :is(#subscriptionsView,#llSubscriptionsSection) .subs-service-status{font-size:9px;padding:5px 7px}
+ :is(#subscriptionsView,#llSubscriptionsSection) .subs-service h3{font-size:16px}
+ :is(#subscriptionsView,#llSubscriptionsSection) .subs-service p{font-size:11px}
+ :is(#subscriptionsView,#llSubscriptionsSection) .subs-service-foot{font-size:10px}
 }
 @media(max-width:360px){
  #subscriptionsView .subs-grid{gap:8px}
- #subscriptionsView .subs-service{padding:10px}
- #subscriptionsView .subs-service h3{font-size:14px}
- #subscriptionsView .subs-service-status{font-size:8px}
+ :is(#subscriptionsView,#llSubscriptionsSection) .subs-service{padding:10px}
+ :is(#subscriptionsView,#llSubscriptionsSection) .subs-service h3{font-size:14px}
+ :is(#subscriptionsView,#llSubscriptionsSection) .subs-service-status{font-size:8px}
 }
 @media(prefers-reduced-motion:reduce){
  #subscriptionsView *,#subscriptionsView *::before,#subscriptionsView *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}

@@ -28,7 +28,7 @@
     pubg: {name:"PUBG Mobile",tag:"ببجي موبايل",color:"gold",art:"UC"},
     psn: {name:"PlayStation Store",tag:"بطاقات بلايستيشن",color:"blue",art:"PS"}
   };
-  const FILTERS = [["all","الجميع","grid"],["games","الألعاب","games"],["cards","بطاقات الهدايا","gift"]];
+  const FILTERS = [["all","الجميع","grid"],["games","الألعاب","games"],["cards","بطاقات الهدايا","gift"],["subscriptions","الاشتراكات","subscriptions"]];
   const HEROES = [
     {
       eyebrow:"ROBLOX • GAME TOP-UP",headline:"عالم روبلوكس",highlight:"باقات شحن لكل لاعب",
@@ -303,6 +303,12 @@
     const madar=document.body.dataset.checkoutWallet==="almadar";
     const gamesSection=q("#llGamesSection");
     const giftSection=q("#llGiftSection");
+    const subscriptionsSection=q("#llSubscriptionsSection");
+    const subscriptionCard=subscriptionsSection.querySelector(".subs-service");
+    const showSubscriptions=Boolean(subscriptionCard)&&includesFilter("subscriptions")&&
+      normalize(subscriptionCard.textContent+" نتفلكس نيتفليكس الاشتراكات").includes(query);
+    subscriptionsSection.hidden=!showSubscriptions;
+    const subscriptionsOnly=chosen==="subscriptions";
     const gifts=q("#llGiftCatalog");
     const extra=madar?null:window.L1017nCompleteCatalog;
     const catalogStatus=madar?"ready":extra?.status?.()||"loading";
@@ -316,21 +322,21 @@
     const visibleRoblox=(madar||matchesSection(SHOP_SECTIONS[0]))&&(madar||showDirectLinks||catalog().some(p=>gameKey(p)==="roblox")||robloxSupplierCount>0);
     const visiblePubg=!madar&&matchesPubg()&&(showDirectLinks||pubgCount>0);
     const visiblePsn=!madar&&matchesPsn()&&(showDirectLinks||psnCount>0);
-    const games=(visibleRoblox?robloxParentCard(waitingForCatalog?null:robloxPackageCount(madar,robloxSupplierCount)):"")+(visiblePubg?pubgParentCard(waitingForCatalog?null:pubgCount):"")+(extra?.homeCards("games",query,chosen)||"");
+    const games=subscriptionsOnly?"":(visibleRoblox?robloxParentCard(waitingForCatalog?null:robloxPackageCount(madar,robloxSupplierCount)):"")+(visiblePubg?pubgParentCard(waitingForCatalog?null:pubgCount):"")+(extra?.homeCards("games",query,chosen)||"");
     // No active Roblox gift-card code products in the verified store inventory.
     // Keep the old code page and data intact; do not promote an unavailable gift card.
-    const giftCards=madar?"":(visiblePsn?psnParentCard(waitingForCatalog?null:psnCount):"")+(extra?.homeCards("cards",query,chosen)||"");
+    const giftCards=madar||subscriptionsOnly?"":(visiblePsn?psnParentCard(waitingForCatalog?null:psnCount):"")+(extra?.homeCards("cards",query,chosen)||"");
     // Lower-demand catalogs remain at the supplier/admin level instead of crowding the homepage.
     const moreSections=["local","voice","other"].map(section=>[section,""]);
     const compact=!madar&&chosen==="all"&&!query;
-    const hasResults=Boolean(games||giftCards||moreSections.some(([,cards])=>Boolean(cards)));
+    const hasResults=Boolean(showSubscriptions||games||giftCards||moreSections.some(([,cards])=>Boolean(cards)));
     const status=q("#llCatalogStatus");
-    status.hidden=!waitingForCatalog;
+    status.hidden=subscriptionsOnly||!waitingForCatalog;
     status.querySelector("p").textContent=catalogStatus==="error"
       ?"تعذّر تحميل قائمة الباقات. جرّب إعادة المحاولة."
       :"جاري تحميل الباقات…";
     q("#llCatalogRetry").hidden=catalogStatus!=="error";
-    q("#llCatalogEmpty").hidden=waitingForCatalog||hasResults;
+    q("#llCatalogEmpty").hidden=(!subscriptionsOnly&&waitingForCatalog)||hasResults;
     const nextCatalog=JSON.stringify([compact,games,giftCards,moreSections]);
     if(nextCatalog===lastCatalog)return;
     lastCatalog=nextCatalog;
@@ -452,7 +458,6 @@
       + '<strong>تيليجرام المتجر</strong><span class="ll-telegram-info">انضم الآن</span>'
       + SVG("chevron") + '</a>'
       + '<button type="button" class="ll-promo-request" data-open-tiktok-quote><span class="ll-promo-icon" aria-hidden="true">' + SVG("subscriptions") + '</span><span><strong>رشق تيك توك</strong><small>اطلب تسعيرة للمتابعين أو تفاعل الفيديو</small></span><span class="ll-promo-arrow" aria-hidden="true">‹</span></button>'
-      + '<button type="button" class="ll-promo-request" data-ll-subscriptions><span class="ll-promo-icon" aria-hidden="true">' + SVG("subscriptions") + '</span><span><strong>الاشتراكات الرقمية</strong><small>نتفلكس لمدة شهر · 45 د.ل</small></span></button>'
       + '<div class="ll-search-wrap" id="llSearchWrap">' + SVG("search")
       + '<label class="ll-sr-only" for="llSearch">ابحث عن منتج أو خدمة</label>'
       + '<input id="llSearch" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="ابحث عن منتج أو خدمة…"></div>'
@@ -463,6 +468,8 @@
       + '<div class="ll-catalog" id="llCatalog" aria-live="polite"></div></section>'
       + '<section id="llGiftSection" aria-labelledby="llGiftHeading">' + sectionHeading("llGiftHeading","gift","بطاقات الهدايا")
       + '<div class="ll-catalog" id="llGiftCatalog" aria-live="polite"></div></section>'
+      + '<section id="llSubscriptionsSection" aria-labelledby="llSubscriptionsHeading" hidden>' + sectionHeading("llSubscriptionsHeading","subscriptions","الاشتراكات")
+      + '<div class="ll-catalog"></div></section>'
       + [["local","local","البطاقات المحلية"],["voice","voice","الخدمات الصوتية"],["other","grid","خدمات أخرى"]].map(([key,icon,title]) =>
         '<section data-ll-section="' + key + '" aria-labelledby="ll-section-' + key + '">' + sectionHeading("ll-section-" + key,icon,title) + '<div class="ll-catalog" aria-live="polite"></div></section>').join("")
       + '<button type="button" class="sc-all-link" id="llAllSupplierProducts" data-supplier-all hidden>جميع منتجات المتجر</button>'
@@ -473,6 +480,8 @@
 
     // Insert before existing legacy store content. Existing screens, forms and modal handlers remain intact.
     store.insertBefore(container, store.firstChild);
+    const netflixOffer=q('#subscriptionsView [data-service="netflix"]');
+    if(netflixOffer)q("#llSubscriptionsSection .ll-catalog").append(netflixOffer.cloneNode(true));
     const nav = document.createElement("nav");
     nav.id = "llBottomNav";
     nav.setAttribute("aria-label", "التنقل الرئيسي");
@@ -669,7 +678,6 @@
         setTimeout(() => { if (buy.isConnected) { buy.disabled=false;buy.classList.remove("loading"); } }, 400);
       }
     });
-    container.querySelector("[data-ll-subscriptions]").addEventListener("click", () => routeView("subscriptions"));
     let navFeedback;
     nav.addEventListener("click", e => {
       const btn=e.target.closest("[data-ll-nav]");

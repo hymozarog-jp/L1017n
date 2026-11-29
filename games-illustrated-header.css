@@ -115,7 +115,7 @@ body.l1017-live-ui #llLanding #llGamesSection > .ll-section-heading::before {
 /* Glass category tiles and artwork from the approved storefront preview. */
 body.l1017-live-ui #llLanding #llCategories {
  display:grid!important;
- grid-template-columns:repeat(3,minmax(0,1fr));
+ grid-template-columns:repeat(4,minmax(0,1fr));
  gap:clamp(6px,2vw,18px)!important;
  overflow:visible!important;
  padding:4px 0 2px!important;
@@ -168,9 +168,10 @@ body.l1017-live-ui #llLanding #llCategories > button:focus-visible {
 body.l1017-live-ui #llLanding #llCategories [data-ll-tone="grid"] {--ll-tile-art:url("game-covers/featured-grid-20261127.webp");--ll-tile-glow:#ab55fd}
 body.l1017-live-ui #llLanding #llCategories [data-ll-tone="games"] {--ll-tile-art:url("game-covers/featured-games-20261127.webp");--ll-tile-glow:#45baf2}
 body.l1017-live-ui #llLanding #llCategories [data-ll-tone="gift"] {--ll-tile-art:url("game-covers/featured-gift-20261127.webp");--ll-tile-glow:#f6b447}
+body.l1017-live-ui #llLanding #llCategories [data-ll-tone="subscriptions"] {--ll-tile-glow:#fb628c}
 body.l1017-live-ui #llLanding #llCategories > button[data-ll-category] .ll-category-icon {
- width:clamp(43px,11.5vw,63px)!important;
- height:clamp(43px,11.5vw,63px)!important;
+ width:clamp(40px,11.5vw,63px)!important;
+ height:clamp(40px,11.5vw,63px)!important;
  padding:0!important;
  border:0!important;
  border-radius:26%!important;
@@ -178,6 +179,25 @@ body.l1017-live-ui #llLanding #llCategories > button[data-ll-category] .ll-categ
  box-shadow:0 0 18px color-mix(in srgb,var(--ll-tile-glow) 27%,transparent)!important;
 }
 body.l1017-live-ui #llLanding #llCategories > button[data-ll-category] .ll-category-icon svg {opacity:0}
+body.l1017-live-ui #llLanding #llCategories > button[data-ll-category="subscriptions"] .ll-category-icon {
+ position:relative;
+ background:linear-gradient(145deg,#fa7898,#a12758 58%,#51183e)!important;
+}
+body.l1017-live-ui #llLanding #llCategories > button[data-ll-category="subscriptions"] .ll-category-icon::before {
+ content:"";
+ position:absolute;
+ inset:25% 19%;
+ border:2px solid #fff2f7;
+ border-radius:20%;
+ background:#35132d80;
+}
+body.l1017-live-ui #llLanding #llCategories > button[data-ll-category="subscriptions"] .ll-category-icon::after {
+ content:"";
+ position:absolute;
+ inset:37% 38% 37% 41%;
+ background:#fff2f7;
+ clip-path:polygon(0 0,100% 50%,0 100%);
+}
 body.l1017-live-ui #llLanding #llCategories > button[aria-pressed="true"] .ll-category-icon {
  box-shadow:0 0 0 3px color-mix(in srgb,var(--ll-tile-glow) 32%,transparent),
             0 0 21px color-mix(in srgb,var(--ll-tile-glow) 43%,transparent)!important;

@@ -40,7 +40,7 @@ Deno.serve(async(req:Request)=>{
  const {data:auth,error:authError}=await db.auth.getUser(bearer.slice(7));
  if(authError||!auth.user)return reply({error:"unauthorized"},401);
  const {data:order,error:readError}=await db.from("purchase_orders")
-  .select("id,user_id,product_name,total_amount,roblox_username,status,created_at,telegram_notification_claimed_at,telegram_notified_at,supplier_managed")
+  .select("id,user_id,product_id,product_name,total_amount,roblox_username,status,created_at,telegram_notification_claimed_at,telegram_notified_at,supplier_managed")
   .eq("id",id).maybeSingle();
  if(readError)return reply({error:"order_lookup_failed"},500);
  if(!order||order.user_id!==auth.user.id)return reply({error:"order_not_found"},404);
@@ -71,8 +71,14 @@ Deno.serve(async(req:Request)=>{
  const isInstantCode=username==="DIGITAL_CODE"&&!isSupplier;
  const isPubg=/pubg|ببجي|بوبجي/i.test(product);
  const completed=order.status==="completed";
+ let isSubscription=false;
+ if(username==="NETFLIX_MANUAL"&&order.product_id){
+   const {data:linked}=await db.from("products")
+     .select("product_key").eq("id",order.product_id).maybeSingle();
+   isSubscription=linked?.product_key==="netflix-monthly"||/نتفلكس|netflix/i.test(product);
+ }
  const keyboard=[];
- if(!isPubg&&username!=="DIGITAL_CODE"&&/^[A-Za-z0-9_]{3,20}$/.test(username)){
+ if(!isSubscription&&!isPubg&&username!=="DIGITAL_CODE"&&/^[A-Za-z0-9_]{3,20}$/.test(username)){
    keyboard.push([{text:"📋 نسخ يوزر روبلوكس",copy_text:{text:username}}]);
  }
  if(!isSupplier&&!isInstantCode&&!completed){
@@ -91,14 +97,26 @@ Deno.serve(async(req:Request)=>{
        .replace(/[\r\n\t]/g," ").trim().slice(0,65)||customer;
    }
  }catch{console.warn("purchase_owner_name_unavailable")}
- const {data:wallet}=await db.from("wallet_accounts")
+ const {data:wallet}=isSubscription?{data:null}:await db.from("wallet_accounts")
    .select("libyana_phone").eq("user_id",order.user_id).maybeSingle();
  const phone=String(wallet?.libyana_phone||"").replace(/\D/g,"").slice(-9);
  const when=new Date(order.created_at).toLocaleString("ar-LY",{
    timeZone:"Africa/Tripoli",year:"numeric",month:"2-digit",day:"2-digit",
    hour:"2-digit",minute:"2-digit",hour12:true
  });
- const msg="🛍️ طلب شراء — L1017n\n"
+ const subscriptionMessage=[
+   "📺 طلب اشتراك مدفوع — L1017n",
+   "",
+   "📦 الباقة: "+product,
+   "💳 المدفوع من المحفظة: "+price+" د.ل",
+   "👤 الزبون: "+customer,
+   "🕒 وقت الطلب: "+when,
+   "🧾 رقم الطلب: "+id,
+   "",
+   completed?"✅ الحالة: تم التسليم":"🟢 الحالة: مدفوع · في انتظار التسليم",
+   ...(completed?[]:["الاستلام عبر واتساب. لما يتواصل الزبون، طابق رقم الطلب وسلّم الاشتراك، وبعدها حدّث الحالة."])
+ ].join("\n");
+ const msg=isSubscription?subscriptionMessage:"🛍️ طلب شراء — L1017n\n"
    +"━━━━━━━━━━━━━━━━\n"
    +"👤 الزبون: "+customer+"\n"
    +(phone?"📱 رقم الحساب: 0"+phone+"\n":"")

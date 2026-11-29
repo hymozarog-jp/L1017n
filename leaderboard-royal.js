@@ -40,9 +40,31 @@
    const description=document.createElement('small');description.textContent=item.title;
    card.append(mark,number,description);stats.appendChild(card);
   }
-  const prize=page.querySelector('.lb-prize');
-  if(prize)prize.insertAdjacentElement('beforebegin',stats);
-  else page.appendChild(stats);
+  page.appendChild(stats);
+  const countdown=page.querySelector('.lb-prize-countdown');
+  if(countdown){
+   const endsAt=Date.parse(countdown.dataset.endsAt);
+   if(Number.isFinite(endsAt)){
+    countdown.hidden=false;
+    function updateCountdown(){
+     const seconds=Math.ceil((endsAt-Date.now())/1000);
+     if(seconds<=0){
+      countdown.textContent='انتهى العدّ التنازلي';
+      return;
+     }
+     const days=Math.floor(seconds/86400);
+     const hours=Math.floor(seconds/3600)%24;
+     const minutes=Math.floor(seconds/60)%60;
+     const clock=[hours,minutes,seconds%60].map(value=>String(value).padStart(2,'0')).join(':');
+     const time=document.createElement('bdi');
+     time.dir='ltr';
+     time.textContent=clock;
+     countdown.replaceChildren('المتبقي: '+days+' يوم · ',time);
+     setTimeout(updateCountdown,1000);
+    }
+    updateCountdown();
+   }
+  }
   const set=(id,text)=>{const n=stats.querySelector('[data-royal-stat="'+id+'"]');if(n&&n.textContent!==text)n.textContent=text};
   // Compact "your rank" summary beneath the top three. Reuse the personal
   // rank already fetched from get_my_store_leaderboard_rank; never guess a place.

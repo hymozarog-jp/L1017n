@@ -493,10 +493,12 @@
 </main>
 <section class="section leaderboard-section hidden" id="leaderboardView" aria-label="تصنيف المتسوقين">
   <h1 class="lb-glass-title"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m3 9 7 5 6-10 6 10 7-5-3 16H6L3 9Zm3 18h20v3H6z"/></svg>التصنيف</h1>
+  <div class="lb-prize"><svg class="l1017-icon" aria-hidden="true" focusable="false"><use href="#l1017-icon-trophy"></use></svg> جائزة المركز الأول: <strong>100 روبوكس</strong>
+    <div class="lb-prize-countdown" role="timer" aria-label="الوقت المتبقي للجائزة" data-ends-at="2026-12-09T14:17:22Z" hidden></div>
+  </div>
   <div id="lbMyRank" class="lb-self hidden" aria-live="polite"></div>
   <div class="lb-section-label"><h2><span class="lb-gold-icon" aria-hidden="true"><svg class="l1017-icon" aria-hidden="true" focusable="false"><use href="#l1017-icon-trophy"></use></svg></span> المتصدرين الثلاثة</h2><button class="lb-refresh" id="refreshLeaderboard" type="button">↻ تحديث</button></div>
   <div id="leaderboardList" aria-live="polite"><p class="lb-empty-message">جاري تحميل الترتيب…</p></div>
-  <div class="lb-prize"><svg class="l1017-icon" aria-hidden="true" focusable="false"><use href="#l1017-icon-trophy"></use></svg> جائزة المركز الأول: <strong>100 روبوكس</strong></div>
   <div id="leaderboardPrivacyActions" class="l1017-rank-privacy-actions" aria-label="التحكم في الخصوصية">
     <button type="button" id="accountPurchasePrivacyButton" data-account-action="purchase-privacy" aria-label="تحكّم في خصوصية المشتريات"><span class="account-row-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M5 3h14v18H5z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></span><span class="account-core-copy"><b>تحكّم في خصوصية المشتريات</b></span></button>
   </div>
@@ -1060,10 +1062,10 @@ window.openDedicatedTopup=openDedicatedTopup;
 <link rel="stylesheet" href="notifications-page.css?v=verified-status-messages-20261104-1">
 <link rel="stylesheet" href="customer-journey.css?v=1">
 <link rel="stylesheet" href="home-compact.css?v=catalog-menu-20261120">
-<link rel="stylesheet" href="leaderboard-royal.css?v=rank-colors-line-20261104-1">
+<link rel="stylesheet" href="leaderboard-royal.css?v=rank-prize-countdown-20261129">
 <script src="notifications-page.js?v=confirmed-activity-20261127-1"></script>
 <script src="customer-journey.js?v=checkout-sheet-20261118&compact-checkout-20261110-1&fix-wallet-guide-reference-20261104-1" defer></script>
-<script src="leaderboard-royal.js?v=only-compact-rank-20261104-1" defer></script>
+<script src="leaderboard-royal.js?v=rank-prize-countdown-20261129" defer></script>
 <link rel="stylesheet" href="homepage-game-covers.css?v=equal-code-cover-20261118&compact-original-roblox-20261112-2">
 <link rel="stylesheet" href="roblox-category-pages.css?v=roblox-3-methods-20261102-1">
 <link rel="stylesheet" href="robux-compact-catalog.css?v=robux-all-packages-20261103-1">

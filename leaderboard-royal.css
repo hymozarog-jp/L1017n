@@ -274,10 +274,14 @@
 }
 #leaderboardView .lb-other-row .lb-money-action{padding:6px 9px!important;min-height:36px!important}
 #leaderboardView .lb-prize{
-  order:9!important;max-width:880px!important;
+  order:1!important;max-width:880px!important;margin:0 auto 14px!important;
   border:1px solid #e3b76f7b!important;border-radius:17px!important;
   background:linear-gradient(110deg,#4d285757,#221428af)!important;
   color:#f7e2b9!important
+}
+#leaderboardView .lb-prize-countdown{
+  margin-top:5px;
+  font-variant-numeric:tabular-nums;
 }
 #leaderboardView .leaderboard-privacy{order:11!important;max-width:880px!important}
 #leaderboardView .l1017-rank-settings-link{

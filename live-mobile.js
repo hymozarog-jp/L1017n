@@ -484,7 +484,8 @@
 
     // Insert before existing legacy store content. Existing screens, forms and modal handlers remain intact.
     store.insertBefore(container, store.firstChild);
-    document.querySelectorAll('#subscriptionsView .subs-service:has([data-subscription-buy])').forEach(offer=>{
+    document.querySelectorAll('#subscriptionsView .subs-service').forEach(offer=>{
+      if (!offer.querySelector('[data-subscription-buy]')) return;
       q("#llSubscriptionsSection .ll-catalog").append(offer.cloneNode(true));
     });
     const nav = document.createElement("nav");
@@ -552,8 +553,8 @@
     nav.classList.remove('ll-nav-scroll-away');
     nav.dataset.scrollMotion='visible';
     bindEvents(container, nav, showNavScreenLoading, navScreenLoader);
-    renderCatalog();
     window.dispatchEvent(new Event("l1017n:catalog-shell-ready"));
+    renderCatalog();
     reveal([...container.querySelectorAll(".ll-reveal:not(.ll-shown)")]);
 
     const legacyGrid = q("#productGrid");

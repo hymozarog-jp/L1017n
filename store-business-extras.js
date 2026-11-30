@@ -495,10 +495,25 @@
        if(manualReview)await getRpc('submit_store_review_with_profile',{...payload,p_show_avatar:completionDialog.querySelector('.cr-share-avatar').checked});
        else await getRpc('submit_verified_store_review',payload);
        status.textContent='شكرًا لك! تم حفظ تقييمك بنجاح.';button.textContent='تم إرسال التقييم';
+       window.L1017nToast?.show(status.textContent,'success');
        completionDialog.querySelector('.cr-later').textContent='إغلاق';
        completionOrder=null;
        void loadReviewable();void loadPublicReviews();
-     }catch(e){if(String(e?.message||'').includes('review_already_submitted')){status.textContent='سبق أن أرسلت تقييمك. شكرًا لك!';button.textContent='تم التقييم';completionOrder=null;pendingCompletionPrompt=null;void loadReviewable()}else{status.textContent='تعذر حفظ التقييم. حاول مرة أخرى.';button.disabled=false;button.textContent='إرسال التقييم'}}
+     }catch(e){
+       const alreadySubmitted=String(e?.message||'').includes('review_already_submitted');
+       if(alreadySubmitted){
+         status.textContent='سبق أن أرسلت تقييمك. شكرًا لك!';
+         button.textContent='تم التقييم';
+         completionOrder=null;
+         pendingCompletionPrompt=null;
+         void loadReviewable();
+       }else{
+         status.textContent='تعذر حفظ التقييم. حاول مرة أخرى.';
+         button.disabled=false;
+         button.textContent='إرسال التقييم';
+       }
+       window.L1017nToast?.show(status.textContent,alreadySubmitted?'warning':'error');
+     }
      finally{completionBusy=false}
    };
  }

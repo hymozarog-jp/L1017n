@@ -160,11 +160,16 @@
       event.preventDefault();
       event.stopPropagation();
       event.stopImmediatePropagation();
-      if(favorites.has(id)){favorites.delete(id);details.delete(id);}
+      const removing=favorites.has(id);
+      if(removing){favorites.delete(id);details.delete(id);}
       else{favorites.add(id);if(card)rememberCard(id,card);}
       save();
       if(dialog?.open)showSavedPackages();
       else refresh();
+      window.L1017nToast?.show(
+        removing?"تمت الإزالة من المفضلة":"تمت الإضافة إلى المفضلة",
+        removing?"info":"success"
+      );
     });
     return button;
   }

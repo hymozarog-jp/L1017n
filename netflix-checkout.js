@@ -91,6 +91,10 @@
       const form=dialog.querySelector("form");
       const submit=form.querySelector('[type="submit"]');
       const result=form.querySelector("[data-netflix-result]");
+      function report(message,tone){
+        result.textContent=message;
+        window.L1017nToast?.show(message,tone);
+      }
       const closeButton=form.querySelector("[data-netflix-close]");
       closeButton.addEventListener("click",()=>dialog.close());
       dialog.addEventListener("cancel",event=>{if(busy)event.preventDefault();});
@@ -109,7 +113,7 @@
           if(authError||!auth?.user)throw Error("not_authenticated");
           if(typeof window.ensurePurchasePhone!=="function")throw Error("store_unavailable");
           if(!await window.ensurePurchasePhone(dialog)){
-            result.textContent="أضف رقم هاتفك في حسابك قبل الدفع.";
+            report("أضف رقم هاتفك في حسابك قبل الدفع.","warning");
             return;
           }
 
@@ -123,11 +127,11 @@
           clearRequest();
           submit.remove();
           if(["rejected","refunded"].includes(order.status)){
-            result.textContent="هذا الطلب مرفوض أو مسترجع. راجع طلباتي.";
+            report("هذا الطلب مرفوض أو مسترجع. راجع طلباتي.","warning");
             return;
           }
           dialog.querySelector(".netflix-checkout-note").hidden=true;
-          result.textContent="تم الدفع. تواصل مع المتجر لاستلام اشتراكك.";
+          report("تم الدفع. تواصل مع المتجر لاستلام اشتراكك.","success");
           if(url){
             const link=document.createElement("a");
             link.className="netflix-checkout-whatsapp";
@@ -145,16 +149,16 @@
           const reason=String(error?.message||"");
           if(/insufficient_balance/.test(reason)){
             clearRequest();
-            result.textContent="رصيد المحفظة غير كافٍ. اشحن المحفظة ثم أعد المحاولة.";
+            report("رصيد المحفظة غير كافٍ. اشحن المحفظة ثم أعد المحاولة.","warning");
           }else if(/(?:netflix|cloudflare)_(?:out_of_stock|price_changed)/.test(reason)){
             clearRequest();
-            result.textContent="تغيّر السعر أو التوفر. أغلق النافذة وراجع الباقة.";
+            report("تغيّر السعر أو التوفر. أغلق النافذة وراجع الباقة.","warning");
             submit.remove();
             void refresh();
           }else if(/not_authenticated/.test(reason)){
-            result.textContent="سجّل الدخول إلى حسابك ثم أعد المحاولة.";
+            report("سجّل الدخول إلى حسابك ثم أعد المحاولة.","warning");
           }else{
-            result.textContent="تعذّر تأكيد الدفع. راجع طلباتي أو أعد المحاولة من نفس النافذة.";
+            report("تعذّر تأكيد الدفع. راجع طلباتي أو أعد المحاولة من نفس النافذة.","error");
           }
         }finally{
           busy=false;

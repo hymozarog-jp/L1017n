@@ -201,7 +201,7 @@
  function syncNoticeUser(userId){
   if(!userId)return;
   if(observedUser===userId){paintUnreadBadge();return}
-  observedUser=userId;observed=new Map();unreadEventKeys=[];toastQueue=[];
+  observedUser=userId;observed=new Map();unreadEventKeys=[];clearStatusToasts();
   try{
    const state=JSON.parse(localStorage.getItem(NOTICE_STORE_PREFIX+userId)||'null');
    if(Array.isArray(state?.seen)){
@@ -225,12 +225,17 @@
   if(unreadEventKeys.length){unreadEventKeys=[];storeNoticeState()}
   paintUnreadBadge();
  }
- let toastQueue=[],toastBusy=false,toastTimer=0;
+ let toastQueue=[],toastTimer=0,dismissStatusToast;
  function showNextToast(){
-  if(toastBusy||!toastQueue.length)return;
+  if(toastTimer||!toastQueue.length)return;
   const next=toastQueue.shift();
   if(!next||next.userId!==observedUser){showNextToast();return;}
-  toastBusy=true;
+  if(window.L1017nToast){
+   const {title,body,kind}=next.message;
+   dismissStatusToast=window.L1017nToast.show(title,kind==='accepted'?'info':'success',{detail:body,duration:5200});
+   toastTimer=setTimeout(advanceToast,5550);
+   return;
+  }
   let node=document.getElementById('l1017StatusToast');
   if(!node){
    node=document.createElement('div');
@@ -248,14 +253,25 @@
   clearTimeout(toastTimer);
   toastTimer=setTimeout(()=>{
    node.classList.remove('visible');
-   toastTimer=setTimeout(()=>{toastBusy=false;showNextToast()},350);
+   toastTimer=setTimeout(advanceToast,350);
   },5200);
  }
- function resetObserved(){
-  observedUser='';observed=new Map();unreadEventKeys=[];toastQueue=[];
-  paintUnreadBadge();
-  clearTimeout(toastTimer);toastBusy=false;
+ function advanceToast(){
+  toastTimer=0;
+  showNextToast();
+ }
+ function clearStatusToasts(){
+  toastQueue=[];
+  clearTimeout(toastTimer);
+  toastTimer=0;
+  dismissStatusToast?.();
+  dismissStatusToast=undefined;
   document.getElementById('l1017StatusToast')?.remove();
+ }
+ function resetObserved(){
+  observedUser='';observed=new Map();unreadEventKeys=[];
+  clearStatusToasts();
+  paintUnreadBadge();
  }
  async function watchOrderStatuses(){
   if(watchBusy||document.visibilityState==='hidden')return;

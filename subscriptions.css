@@ -207,10 +207,15 @@ dialog#netflixCheckout {
  gap:12px;
 }
 #llSubscriptionsSection .subs-service {
- padding:clamp(10px,3vw,15px);
- gap:8px;
+ padding:clamp(9px,2.5vw,12px);
+ gap:6px;
 }
-#llSubscriptionsSection .subs-service-foot {padding-top:8px}
+#llSubscriptionsSection .subs-cover {
+ width:85%;
+ align-self:center;
+}
+#llSubscriptionsSection .subs-service p {line-height:1.6}
+#llSubscriptionsSection .subs-service-foot {padding-top:6px}
 #llSubscriptionsSection .subs-cta {
  min-width:0;
  min-height:44px;

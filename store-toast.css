@@ -14,7 +14,7 @@
 #l1017StoreNotice[hidden]{display:none!important}
 #l1017StoreNotice.is-visible{opacity:1;transform:translateY(0)}
 #l1017StoreNotice[data-tone="success"]{--notice-accent:#87edb2;--notice-bg:#172b23;--notice-ring:#398764}
-#l1017StoreNotice[data-tone="error"]{--notice-accent:#ffafb7;--notice-bg:#361e28;--notice-ring:#a75666}
+#l1017StoreNotice:is([data-tone="error"],[data-tone="removed"]){--notice-accent:#ffafb7;--notice-bg:#361e28;--notice-ring:#a75666}
 #l1017StoreNotice[data-tone="warning"]{--notice-accent:#ffd38a;--notice-bg:#34271b;--notice-ring:#a77d3d}
 #l1017StoreNotice .store-notice-mark{
  flex:0 0 32px;width:32px;height:32px;display:grid;place-items:center;

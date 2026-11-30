@@ -168,7 +168,7 @@
       else refresh();
       window.L1017nToast?.show(
         removing?"تمت الإزالة من المفضلة":"تمت الإضافة إلى المفضلة",
-        removing?"info":"success"
+        removing?"removed":"success"
       );
     });
     return button;

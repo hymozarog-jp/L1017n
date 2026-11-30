@@ -3,6 +3,7 @@
  "use strict";
  let node,timer,hideTimer,frame,revision=0;
  const marks={
+  removed:"<path d='M6 12h12'/>",
   success:"<path d='m5 12 4 4 10-10'/>",
   error:"<path d='m7 7 10 10M17 7 7 17'/>",
   warning:"<path d='M12 6v7m0 4h.01'/>",

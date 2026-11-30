@@ -1,7 +1,7 @@
 import {normalizeCatalog} from "./catalog.mjs";
 import {createClient} from "npm:@supabase/supabase-js@2.75.0";
 import {processSupplierJob,millis} from "./engine.js";
-const allowed=new Set(["https://hymozarog-jp.github.io","https://l1017n.ct.ws"]);
+const allowed=new Set(["https://l1017n.ly","https://hymozarog-jp.github.io","https://l1017n.ct.ws"]);
 const cors=(origin)=>allowed.has(origin)?{"access-control-allow-origin":origin,"vary":"Origin","access-control-allow-headers":"authorization,apikey,content-type,x-client-info","access-control-allow-methods":"POST,OPTIONS"}:{};
 const reply=(body,status=200,origin="")=>new Response(JSON.stringify(body),{status,headers:{"content-type":"application/json","cache-control":"no-store",...cors(origin)}});
 function serviceKey(){const key=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');if(key)return key;try{return JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS')||'{}').default||''}catch{return ''}}

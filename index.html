@@ -161,7 +161,7 @@
     if(failed.id!=='l1017LiveEntryScript')return;
     document.removeEventListener('error',retryShell,true);
     var script=document.createElement('script');
-    script.src='live-mobile.js?v=subscription-filter-20261129-1&tiktok-quote-20261128-1&entry-retry-20261128-1';
+    script.src='live-mobile.js?v=cloudflare-pro-20261130&subscription-filter-20261129-1&tiktok-quote-20261128-1&entry-retry-20261128-1';
     script.addEventListener('error',function(){if(!closed)retry.hidden=false;},{once:true});
     document.head.appendChild(script);
   },true);
@@ -215,16 +215,24 @@
     </div>
   </div>
   <div class="subs-title-row" id="subscriptionServices">
-    <div><small>EXPLORE SERVICES</small><h2>اختر اشتراكك المفضل</h2><p>اشترِ اشتراك نتفلكس من رصيد محفظتك.</p></div>
+    <div><small>EXPLORE SERVICES</small><h2>اختر اشتراكك المفضل</h2><p>اشترِ اشتراكك من رصيد محفظتك.</p></div>
   </div>
   <div class="subs-grid" aria-label="خدمات الاشتراكات">
     <article class="subs-service" data-service="netflix" data-fav-id="netflix-monthly">
-      <div class="subs-service-head"><span class="subs-service-logo" aria-hidden="true">N</span><span class="subs-service-status" data-netflix-availability>جاري التحقق</span></div>
+      <div class="subs-service-head"><span class="subs-service-logo" aria-hidden="true">N</span><span class="subs-service-status" data-subscription-availability>جاري التحقق</span></div>
       <img class="subs-cover" src="netflix-monthly.webp" alt="" width="600" height="600" loading="lazy" decoding="async">
       <h3>Netflix</h3>
-      <p>اشتراك لمدة شهر · <span data-netflix-stock>جاري التحقق من التوفر…</span></p>
-      <div class="subs-service-foot"><strong data-netflix-price>45 د.ل</strong></div>
-      <button class="subs-cta" type="button" data-netflix-buy disabled>شراء الآن</button>
+      <p>اشتراك لمدة شهر · <span data-subscription-stock>جاري التحقق من التوفر…</span></p>
+      <div class="subs-service-foot"><strong data-subscription-price>45 د.ل</strong></div>
+      <button class="subs-cta" type="button" data-subscription-buy disabled>شراء الآن</button>
+    </article>
+    <article class="subs-service" data-service="cloudflare" data-fav-id="cloudflare-pro-monthly">
+      <div class="subs-service-head"><span class="subs-service-logo" aria-hidden="true">CF</span><span class="subs-service-status" data-subscription-availability>جاري التحقق</span></div>
+      <h3>Cloudflare Pro</h3>
+      <p>شهر واحد · حساب مستقل · نطاق واحد</p>
+      <p data-subscription-stock>جاري التحقق من التوفر…</p>
+      <div class="subs-service-foot"><strong data-subscription-price>245 د.ل</strong></div>
+      <button class="subs-cta" type="button" data-subscription-buy disabled>شراء الآن</button>
     </article>
     <article class="subs-service" data-service="shahid"><div class="subs-service-head"><span class="subs-service-logo" aria-hidden="true">S</span><span class="subs-service-status">قريبًا</span></div><h3>Shahid</h3><p>مسلسلات وبرامج عربية.</p><div class="subs-service-foot"><span>الباقات قيد التجهيز</span><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></div></article>
     <article class="subs-service" data-service="spotify"><div class="subs-service-head"><span class="subs-service-logo" aria-hidden="true"><svg class="l1017-icon" aria-hidden="true" focusable="false"><use href="#l1017-icon-music"></use></svg></span><span class="subs-service-status">قريبًا</span></div><h3>Spotify</h3><p>موسيقى وبودكاست.</p><div class="subs-service-foot"><span>الباقات قيد التجهيز</span><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></div></article>
@@ -553,7 +561,7 @@
         };
         document.body.appendChild(script);
       }
-      loadApp('app.js?v=general-review-20261130&review-form-state-20261130&review-actions-20261130&netflix-order-delivery-20261129',true);
+      loadApp('app.js?v=cloudflare-pro-20261130&general-review-20261130&review-form-state-20261130&review-actions-20261130&netflix-order-delivery-20261129',true);
     }catch(e){showError('خطأ أثناء تشغيل المتجر: '+(e.message||e))}
   }
   var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
@@ -972,7 +980,7 @@ window.openDedicatedTopup=openDedicatedTopup;
 <script src="pubg-premium.js?v=available-list-totals-20261124-1&compact-all-packages-20261124-1&inner-package-box-20261124-1&package-product-stock-20261120&favs-inline=20261122-1&hide-package-tools=20261122-1" defer></script>
 <!-- Mobile-first landing: real products and existing checkout, not demo purchases -->
 <link rel="stylesheet" href="live-mobile.css?v=compact-original-roblox-20261112-2&permanent-bottom-nav-20261110-1&roblox-subcategories-20261111=1&roblox-image-only-20261111=1&original-robux-look-roblox-name-20261111=1&psn-home-20261114=2&psn-photo-20261114=1&psn-4k=1&nav-feedback=1">
-<link rel="stylesheet" href="subscriptions.css?v=netflix-dialog-20261129&netflix-cover-retry-20261129&subscription-filter-20261129-1">
+<link rel="stylesheet" href="subscriptions.css?v=cloudflare-pro-20261130&netflix-dialog-20261129&netflix-cover-retry-20261129&subscription-filter-20261129-1">
 <link rel="stylesheet" href="account-contact.css?v=support-socials-20261124-1&compact-help1">
 <link rel="stylesheet" href="account-settings-fast.css?v=account-quick3&rank-identity-settings=1">
 <link rel="stylesheet" href="account-history.css?v=compact-signed-20261104-1">
@@ -1030,7 +1038,7 @@ window.openDedicatedTopup=openDedicatedTopup;
 }
 #llLanding .ll-telegram-channel>svg{flex:0 0 13px;width:13px;height:13px;color:#a2e5ff}
 </style>
-<script id="l1017LiveEntryScript" src="live-mobile.js?v=subscription-filter-20261129-1&tiktok-quote-20261128-1&entry-shell-ready-20261128-1&store-toast-20261128-1&bottom-nav-haptics-20261127-1&category-tap-20261127-1&domain-load-20261124-1&catalog-loading-20261124-1&wide-billboard-4k-20261122-1&telegram-community-20261126-1&compact-carousel-20261124-2&package-count-box-20261124-1" defer></script>
+<script id="l1017LiveEntryScript" src="live-mobile.js?v=cloudflare-pro-20261130&subscription-filter-20261129-1&tiktok-quote-20261128-1&entry-shell-ready-20261128-1&store-toast-20261128-1&bottom-nav-haptics-20261127-1&category-tap-20261127-1&domain-load-20261124-1&catalog-loading-20261124-1&wide-billboard-4k-20261122-1&telegram-community-20261126-1&compact-carousel-20261124-2&package-count-box-20261124-1" defer></script>
 <link rel="stylesheet" href="account-identity-gold.css?v=gold-avatar1">
 <link rel="stylesheet" href="account-balance-summary.css?v=account-wallet-summary1">
 <link rel="stylesheet" href="ranking-room.css?v=top-controls-20261127-1">
@@ -1355,8 +1363,8 @@ html body #l1017PublicReviews #publicReviewsStatus.e-warning{color:#ffcd8c}
 <link rel="stylesheet" href="games-illustrated-header.css?v=subscription-row-20261129&category-tap-20261127-1&featured-compact-gift-20261127-2&available-list-totals-20261124-1&inner-package-box-20261124-1&loot-chest-live-20261121-1&package-count-box-20261124-1">
 <link rel="stylesheet" href="package-colorful-edges.css?v=category-specific-glow-20261121-1">
 <link rel="stylesheet" href="package-favorites.css?v=compact-all-packages-20261124-1&compact-robux-card-20261124-2&account-favorites-20261124-3">
-<script src="netflix-checkout.js?v=netflix-dialog-20261129" defer></script>
-<script src="package-favorites.js?v=netflix-cover-retry-20261129&account-favorites-20261124-3" defer></script>
+<script src="netflix-checkout.js?v=cloudflare-pro-20261130&netflix-dialog-20261129" defer></script>
+<script src="package-favorites.js?v=cloudflare-pro-20261130&netflix-cover-retry-20261129&account-favorites-20261124-3" defer></script>
 <link rel="stylesheet" href="hero-carousel-premium.css?v=premium-slider-20261122-1">
 <link rel="stylesheet" href="hero-billboard-4k.css?v=compact-carousel-20261124-2">
 <link rel="stylesheet" href="header-balance-violet-choice1.css?v=violet-libyana-green-madar-20261122-2">

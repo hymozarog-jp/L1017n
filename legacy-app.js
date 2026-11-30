@@ -245,7 +245,7 @@ async function renderOrders(){
  const cards=orders.map(x=>{
    const g=group(x),title=escapeHtml(label(x)),
      amount=Number(x.kind==='topup'?x.amount:x.total_amount||0).toFixed(3),
-     details=escapeHtml(x.kind==='topup'?'شحن محفظة':(x.roblox_username==='DIGITAL_CODE'?'كود رقمي تم تسليمه':(x.roblox_username==='NETFLIX_MANUAL'?'اشتراك نتفلكس':x.roblox_username?'@'+x.roblox_username:'طلب شراء'))),
+     details=escapeHtml(x.kind==='topup'?'شحن محفظة':(x.roblox_username==='DIGITAL_CODE'?'كود رقمي تم تسليمه':(x.roblox_username==='NETFLIX_MANUAL'?'اشتراك نتفلكس':x.roblox_username==='CLOUDFLARE_MANUAL'?'اشتراك Cloudflare Pro':x.roblox_username?'@'+x.roblox_username:'طلب شراء'))),
      note=(x.kind==='topup'?visibleCustomerTopupNote(x.admin_note):String(x.admin_note||''))?'<p class="orders-card-note">'+escapeHtml(x.kind==='topup'?visibleCustomerTopupNote(x.admin_note):x.admin_note)+'</p>':'';
    const product=categories.get(String(x.product_id))||null;
    const manual=!!(x.kind==='purchase'&&g==='pending'&&x.roblox_username!=='DIGITAL_CODE'&&handover
@@ -360,19 +360,23 @@ async function renderOrders(){
      +'<div><span>رقم الطلب</span><strong dir="ltr">#'+escapeHtml(String(order.id).slice(0,8).toUpperCase())+'</strong></div>'
      +'<div><span>المبلغ</span><strong dir="ltr">'+Number(topup?order.amount:order.total_amount||0).toFixed(3)+' د.ل</strong></div>'
      +'</div>';
-   const netflixHandover=!topup&&state==='pending'&&order.roblox_username==='NETFLIX_MANUAL'
-     ?window.L1017nNetflixCheckout?.whatsappUrl(order.id):null;
-   const netflixPanel=netflixHandover?'<section class="orders-netflix-delivery" aria-label="استلام الاشتراك">'
-     +'<div class="orders-netflix-delivery-head"><img src="netflix-monthly.webp" alt="" width="48" height="48">'
-     +'<div><strong>استلام اشتراك نتفلكس</strong><p>أرسل رقم الطلب للمتجر عبر واتساب لاستلام اشتراكك.</p></div></div>'
-     +'<a href="'+escapeHtml(netflixHandover)+'" target="_blank" rel="noopener noreferrer">استلام عبر واتساب</a></section>':'';
+   const handoverService=order.roblox_username==='NETFLIX_MANUAL'
+     ?{checkout:window.L1017nNetflixCheckout,name:'نتفلكس',image:'netflix-monthly.webp'}
+     :order.roblox_username==='CLOUDFLARE_MANUAL'
+       ?{checkout:window.L1017nCloudflareCheckout,name:'Cloudflare Pro'}:null;
+   const subscriptionHandover=!topup&&state==='pending'?handoverService?.checkout?.whatsappUrl(order.id):null;
+   const subscriptionPanel=subscriptionHandover?'<section class="orders-netflix-delivery" aria-label="استلام الاشتراك">'
+     +'<div class="orders-netflix-delivery-head">'
+     +(handoverService.image?'<img src="'+handoverService.image+'" alt="" width="48" height="48">':'')
+     +'<div><strong>استلام اشتراك '+handoverService.name+'</strong><p>أرسل رقم الطلب للمتجر عبر واتساب لاستلام اشتراكك.</p></div></div>'
+     +'<a href="'+escapeHtml(subscriptionHandover)+'" target="_blank" rel="noopener noreferrer">استلام عبر واتساب</a></section>':'';
    const details=document.createElement('details');details.className='orders-extra-details';
    details.open=true;
    details.innerHTML='<summary>حالة الطلب والتفاصيل</summary><div class="orders-detail-body">'
-     +(netflixPanel||tracker)+metadata
+     +(subscriptionPanel||tracker)+metadata
      +(topup&&order.transfer_reference?'<div class="orders-detail-ref"><span>مرجع التحويل</span><b>'
        +escapeHtml(order.transfer_reference)+'</b></div>':'')
-     +(netflixPanel?'':'<a class="orders-complaint" href="'+whatsapp+'" target="_blank" rel="noopener noreferrer">تقديم شكوى عبر واتساب</a>')
+     +(subscriptionPanel?'':'<a class="orders-complaint" href="'+whatsapp+'" target="_blank" rel="noopener noreferrer">تقديم شكوى عبر واتساب</a>')
      +'<div class="orders-detail-actions"></div></div>';
    if(supplierReceipt){
      card.dataset.omnexState=String(supplierReceipt.state||'pending');

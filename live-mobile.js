@@ -304,9 +304,14 @@
     const gamesSection=q("#llGamesSection");
     const giftSection=q("#llGiftSection");
     const subscriptionsSection=q("#llSubscriptionsSection");
-    const subscriptionCard=subscriptionsSection.querySelector(".subs-service");
-    const showSubscriptions=Boolean(subscriptionCard)&&includesFilter("subscriptions")&&
-      normalize(subscriptionCard.textContent+" نتفلكس نيتفليكس الاشتراكات").includes(query);
+    const subscriptionCards=[...subscriptionsSection.querySelectorAll(".subs-service")];
+    for(const card of subscriptionCards){
+      const aliases=card.dataset.service==="netflix"?"نتفلكس نيتفليكس":"كلود فلير كلاود فلير";
+      const matches=includesFilter("subscriptions")&&normalize(card.textContent+" "+aliases+" الاشتراكات").includes(query);
+      card.closest(".l1017-fav-shell")?.toggleAttribute("hidden",!matches);
+      card.hidden=!matches;
+    }
+    const showSubscriptions=subscriptionCards.some(card=>!card.hidden);
     subscriptionsSection.hidden=!showSubscriptions;
     const subscriptionsOnly=chosen==="subscriptions";
     const gifts=q("#llGiftCatalog");
@@ -480,8 +485,9 @@
 
     // Insert before existing legacy store content. Existing screens, forms and modal handlers remain intact.
     store.insertBefore(container, store.firstChild);
-    const netflixOffer=q('#subscriptionsView [data-service="netflix"]');
-    if(netflixOffer)q("#llSubscriptionsSection .ll-catalog").append(netflixOffer.cloneNode(true));
+    document.querySelectorAll('#subscriptionsView .subs-service:has([data-subscription-buy])').forEach(offer=>{
+      q("#llSubscriptionsSection .ll-catalog").append(offer.cloneNode(true));
+    });
     const nav = document.createElement("nav");
     nav.id = "llBottomNav";
     nav.setAttribute("aria-label", "التنقل الرئيسي");

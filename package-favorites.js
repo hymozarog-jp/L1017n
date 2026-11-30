@@ -13,7 +13,7 @@
     {selector:"#robloxGamePage .rgp-package",kind:"mm2",mode:"shell"},
     {selector:"#pubgCategoryPage .pubg-pack-detailed",kind:"pubg",mode:"row",action:".pubg-buy"},
     {selector:"#robloxGamePage .sab-item-card",kind:"brainrot",mode:"row",action:".sab-buy"},
-    {selector:'#llSubscriptionsSection [data-service="netflix"]',kind:"subscription",mode:"row",action:".subs-cta"},
+    {selector:'#llSubscriptionsSection .subs-service',kind:"subscription",mode:"row",action:".subs-cta"},
     {selector:"#completeSupplierCatalog .sc-product",kind:"supplier",mode:"row",action:".sc-buy"}
   ];
   const star='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2.8 2.85 5.88 6.49.94-4.7 4.58 1.11 6.47L12 17.62l-5.75 3.05 1.1-6.47-4.69-4.58 6.49-.94L12 2.8Z" stroke-linejoin="round" stroke-linecap="round"/></svg>';

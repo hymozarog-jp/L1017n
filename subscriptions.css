@@ -191,3 +191,10 @@ dialog#netflixCheckout {
 #netflixCheckout .netflix-checkout-whatsapp {background:#166a4c;color:#fff}
 #netflixCheckout .netflix-checkout-actions :disabled {opacity:.55;cursor:wait}
 #netflixCheckout .netflix-checkout-actions :focus-visible {outline:2px solid #f4e8ff;outline-offset:2px}
+
+#llSubscriptionsSection .subs-service[hidden]{display:none}
+:is(#subscriptionsView,#llSubscriptionsSection) [data-service="cloudflare"] .subs-service-logo,
+#netflixCheckout .netflix-checkout-header .subs-service-logo{
+ display:grid;place-items:center;flex:none;width:56px;height:56px;border-radius:14px;
+ background:linear-gradient(145deg,#ffb65c,#db5817);color:#301504;font-weight:900;
+}

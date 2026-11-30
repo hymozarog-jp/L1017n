@@ -1,6 +1,6 @@
 (function(){
   var s=document.createElement('script');
-  s.src='legacy-app.js?v=cloudflare-pro-20261130&netflix-order-delivery-20261129';
+  s.src='legacy-app.js?v=cf-cover-20261130&cloudflare-pro-20261130&netflix-order-delivery-20261129';
   s.onerror=function(){console.error('تعذر تحميل وظائف المتجر')};
   s.onload=function(){
     var auto=document.createElement('script');

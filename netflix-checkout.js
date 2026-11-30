@@ -2,7 +2,7 @@
   "use strict";
   const subscriptions={
     netflix:{key:"netflix-monthly",rpc:"purchase_netflix_subscription",name:"نتفلكس",detail:"اشتراك لمدة شهر",image:"netflix-monthly.webp"},
-    cloudflare:{key:"cloudflare-pro-monthly",rpc:"purchase_cloudflare_subscription",name:"Cloudflare Pro",detail:"شهر واحد · حساب مستقل · نطاق واحد"}
+    cloudflare:{key:"cloudflare-pro-monthly",rpc:"purchase_cloudflare_subscription",name:"Cloudflare Pro",detail:"شهر واحد · حساب مستقل · نطاق واحد",image:"cloudflare-pro-monthly.webp"}
   };
 
   function bindSubscription(service,subscription){

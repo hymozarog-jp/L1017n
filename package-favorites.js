@@ -53,7 +53,7 @@
   function artUrl(value){
     try{
       const url=new URL(value,location.href);
-      const local=url.origin===location.origin&&(/\/game-covers\//.test(url.pathname)||url.pathname.endsWith("/netflix-monthly.webp"));
+      const local=url.origin===location.origin&&(/\/game-covers\//.test(url.pathname)||/\/(?:netflix-monthly|cloudflare-pro-monthly)\.webp$/.test(url.pathname));
       const upload=url.origin==="https://cmtxsjlehjworqypbxjz.supabase.co"&&url.pathname.startsWith("/storage/v1/object/public/l1017n-product-images/");
       return local||upload?url.href:"";
     }catch(error){return "";}

@@ -363,7 +363,7 @@ async function renderOrders(){
    const handoverService=order.roblox_username==='NETFLIX_MANUAL'
      ?{checkout:window.L1017nNetflixCheckout,name:'نتفلكس',image:'netflix-monthly.webp'}
      :order.roblox_username==='CLOUDFLARE_MANUAL'
-       ?{checkout:window.L1017nCloudflareCheckout,name:'Cloudflare Pro'}:null;
+       ?{checkout:window.L1017nCloudflareCheckout,name:'Cloudflare Pro',image:'cloudflare-pro-monthly.webp'}:null;
    const subscriptionHandover=!topup&&state==='pending'?handoverService?.checkout?.whatsappUrl(order.id):null;
    const subscriptionPanel=subscriptionHandover?'<section class="orders-netflix-delivery" aria-label="استلام الاشتراك">'
      +'<div class="orders-netflix-delivery-head">'

@@ -70,7 +70,7 @@
    if(store&&!q("#l1017PublicReviews")){
      const section=document.createElement("section");section.id="l1017PublicReviews";section.className="l1017-extra";
      section.setAttribute("aria-labelledby","publicReviewsTitle");
-     section.innerHTML='<header class="crr-header"><h2 id="publicReviewsTitle">آراء العملاء</h2><p>تقييمات حقيقية من مشتري متجر L1017n</p></header>'
+     section.innerHTML='<header class="crr-header"><h2 id="publicReviewsTitle">آراء العملاء</h2><p>آراء مستخدمي متجر L1017n</p></header>'
        +'<div class="crr-summary" id="publicReviewSummary" aria-busy="true"><div class="crr-score"><strong id="publicReviewAverage">—</strong><div id="publicReviewStars">'+reviewStars(0)+'</div><span id="publicReviewCount">جاري تحميل التقييمات…</span></div>'
        +'<div class="crr-distribution" id="publicReviewDistribution" aria-label="توزيع التقييمات حسب عدد النجوم"></div></div>'
        +'<div class="e-review-list" id="publicReviewsList"></div><p id="publicReviewsStatus" class="e-status" role="status" aria-live="polite"></p>'
@@ -249,13 +249,15 @@
    return image?'<img src="'+esc(image)+'" loading="lazy" decoding="async" alt="" referrerpolicy="no-referrer">':'';
  }
  function publicReviewCard(r){
-   const buyerName=String(r.display_name||'').trim().slice(0,60)||'مشتري من المتجر';
+   const verified=r.verified_purchase??(r.product_name!=='تقييم المتجر');
+   const buyerName=String(r.display_name||'').trim().slice(0,60)||(verified?'مشتري من المتجر':'مستخدم من المتجر');
    const buyerInitial=Array.from(buyerName)[0]||'م';
    const comment=String(r.comment||'').trim();
    const date=new Date(r.created_at),validDate=Number.isFinite(date.getTime());
    const check='<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="currentColor"/><path d="m6 10 3 3 5-6" fill="none" stroke="#103425" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
    return '<article class="crr-review'+(comment?'':' crr-without-comment')+'"><div class="crr-review-heading"><div class="crr-avatar" aria-hidden="true"><span>'+esc(buyerInitial)+'</span>'+reviewAvatar(r.avatar_url)+'</div>'
-     +'<div class="crr-buyer"><h3 dir="auto" style="text-align:right">'+esc(buyerName)+'</h3><span class="crr-verified">'+check+'مشتري موثّق</span></div>'
+     +'<div class="crr-buyer"><h3 dir="auto" style="text-align:right">'+esc(buyerName)+'</h3>'
+     +(verified?'<span class="crr-verified">'+check+'مشتري موثّق</span>':'')+'</div>'
      +'<svg class="crr-quote" viewBox="0 0 32 28" aria-hidden="true"><path d="M2 15C2 7 5 3 12 2v5c-4 1-5 3-5 6h6v13H2V15Zm17 0c0-8 3-12 10-13v5c-4 1-5 3-5 6h6v13H19V15Z" fill="currentColor"/></svg></div>'
      +'<div class="crr-review-meta">'+reviewStars(r.rating)+(validDate?'<time datetime="'+esc(date.toISOString())+'" title="'+esc(fmtDate(r.created_at))+'">'+esc(reviewDate(r.created_at))+'</time>':'')+'</div>'
      +(comment?'<p class="crr-comment">'+esc(comment)+'</p>':'')
@@ -278,7 +280,7 @@
        const width=total?Math.min(100,count/total*100):0;
        return '<div class="crr-bar-row" aria-label="'+n+' نجوم: '+count+' تقييم"><span class="crr-bar-label"><span aria-hidden="true">★</span> '+n+'</span><span class="crr-bar-track" aria-hidden="true"><i style="width:'+width.toFixed(2)+'%"></i></span><b dir="ltr">'+qty(count)+'</b></div>';
      }).join('');
-     q("#publicReviewsList").innerHTML=reviews.length?reviews.map(publicReviewCard).join(''):'<p class="crr-empty">لا توجد تقييمات منشورة بعد. يظهر تقييمك هنا بعد اكتمال طلبك.</p>';
+     q("#publicReviewsList").innerHTML=reviews.length?reviews.map(publicReviewCard).join(''):'<p class="crr-empty">لا توجد تقييمات منشورة بعد. شاركنا تجربتك مع المتجر.</p>';
      q("#publicReviewSummary").setAttribute('aria-busy','false');
      publicShown=reviews.length;publicTotal=total;
      q("#showStoreReviews").textContent="عرض المزيد من الآراء";
@@ -542,18 +544,21 @@
      const user=await getCurrentUser();
      if(!active())return;
      if(!user){
-       reviewDialogAction('سجّل دخولك عشان تقدر تقيّم طلبك بعد اكتماله.','تسجيل الدخول',()=>navigate('account'));
+       reviewDialogAction('سجّل دخولك عشان تقدر تقيّم المتجر.','تسجيل الدخول',()=>navigate('account'));
        return;
      }
-     const rows=await getRpc('get_my_reviewable_purchases');
+     const [hasReview,rows]=await Promise.all([
+       getRpc('has_my_store_review'),
+       getRpc('get_my_reviewable_purchases')
+     ]);
      const current=await getCurrentUser();
      if(!active()||current?.id!==user.id)return;
-     const order=rows?.find?.(row=>row?.order_id);
-     if(!order){
-       reviewDialogAction('ما فيش طلب متاح للتقييم. تقدر تقيّم بعد اكتمال الطلب، ومتاح تقييم واحد لكل حساب.','فتح طلباتي',()=>navigate('orders'));
+     if(hasReview){
+       completionDialog.querySelector('.cr-status').textContent='سبق أن أرسلت تقييمك. شكرًا لك!';
        return;
      }
-     resetReviewDialog(order,true);
+     const order=rows?.find?.(row=>row?.order_id);
+     resetReviewDialog(order||{order_id:null,product_name:'تقييم المتجر'},true);
      const avatar=reviewAvatar(user.user_metadata?.avatar_url||user.user_metadata?.picture);
      if(avatar){
        completionDialog.querySelector('.cr-profile').hidden=false;

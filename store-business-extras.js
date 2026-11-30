@@ -463,14 +463,14 @@
  }
 
  // Completion prompt uses the same authenticated, owner-checked review API.
- let completionDialog,completionOrder=null,completionRating=0,completionBusy=false,promptLoading=false,pendingCompletionPrompt=null,manualReview=false;
+ let completionDialog,completionOrder=null,completionRating=0,completionBusy=false,promptLoading=false,pendingCompletionPrompt=null,manualReview=false,reviewDialogRequest=0;
  function mountCompletionRating(){
    const style=document.createElement('style');
    style.textContent=`#completionRating{box-sizing:border-box;width:min(92vw,460px);max-height:88dvh;overflow:auto;margin:auto;padding:30px 22px 20px;border:1px solid #64567d;border-radius:28px;background:linear-gradient(145deg,#24243b,#131521);color:#fff;text-align:center;font-family:inherit;box-shadow:0 24px 80px #0008;direction:rtl}#completionRating::backdrop{background:#080914b8;backdrop-filter:blur(5px)}#completionRating .cr-check{display:grid;place-items:center;width:64px;height:64px;margin:0 auto 18px;border:3px solid #52df8e;border-radius:50%;color:#a5ffc7;background:#234435;font-size:36px}#completionRating h2{font-size:25px;margin:12px 0}#completionRating p{color:#c8c6d8;line-height:1.7}#completionRating .cr-product{font-size:13px;color:#bca3e5}#completionRating .cr-stars{display:flex;justify-content:center;gap:4px;margin:20px 0 6px}#completionRating .cr-stars button{padding:3px;border:0;background:none;color:#696479;font-size:44px;line-height:1.2;min-width:44px;cursor:pointer;transition:color .16s,transform .16s}#completionRating .cr-stars button.is-on{color:#ffce40;text-shadow:0 2px 8px #fbbf2430;transform:translateY(-2px)}#completionRating button:focus-visible{outline:2px solid #dec7ff;outline-offset:3px}#completionRating textarea{box-sizing:border-box;width:100%;margin:14px 0 6px;padding:14px;background:#151625;color:white;border:1px solid #77708d;border-radius:16px;font:inherit;font-size:16px;resize:vertical}#completionRating .cr-send{width:100%;min-height:52px;border:0;border-radius:16px;background:linear-gradient(120deg,#8d45ff,#6525e7);color:white;font:inherit;font-weight:700;font-size:18px;cursor:pointer}#completionRating .cr-send:disabled{opacity:.5;cursor:default}#completionRating .cr-later{display:block;margin:12px auto 0;padding:10px 22px;background:none;border:0;color:#c9c6d7;font:inherit;cursor:pointer}#completionRating .cr-status{min-height:24px;font-size:13px}#completionRating .cr-label{display:block;min-height:24px;color:#e5dcee}@media(prefers-reduced-motion:reduce){#completionRating .cr-stars button{transition:none}}`;
    document.head.appendChild(style);
    completionDialog=document.createElement('dialog');completionDialog.id='completionRating';
    completionDialog.setAttribute('aria-labelledby','crTitle');
-   completionDialog.innerHTML='<span class="cr-check" aria-hidden="true">✓</span><h2 id="crTitle">تم إكمال طلبك بنجاح</h2><p class="cr-product"></p><div class="cr-profile" hidden><div class="cr-profile-picture"></div><label><input type="checkbox" class="cr-share-avatar"> إظهار صورتي مع التقييم</label></div><p>كيف كانت تجربتك معنا؟</p><div class="cr-stars" role="group" aria-label="اختر تقييمًا من خمس نجوم">'+[1,2,3,4,5].map(n=>'<button type="button" data-cr-star="'+n+'" aria-label="'+n+' من 5 نجوم" aria-pressed="false">★</button>').join('')+'</div><span class="cr-label" aria-live="polite">اختر عدد النجوم</span><textarea maxlength="300" rows="3" aria-label="تعليق اختياري" placeholder="اكتب رأيك هنا (اختياري)"></textarea><p class="cr-status" role="status"></p><button type="button" class="cr-send" disabled>إرسال التقييم</button><button type="button" class="cr-later">إغلاق</button>';
+   completionDialog.innerHTML='<span class="cr-check" aria-hidden="true">✓</span><h2 id="crTitle">تم إكمال طلبك بنجاح</h2><p class="cr-product"></p><div class="cr-profile" hidden><div class="cr-profile-picture"></div><label><input type="checkbox" class="cr-share-avatar"> إظهار صورتي مع التقييم</label></div><div class="cr-fields" hidden><p>كيف كانت تجربتك معنا؟</p><div class="cr-stars" role="group" aria-label="اختر تقييمًا من خمس نجوم">'+[1,2,3,4,5].map(n=>'<button type="button" data-cr-star="'+n+'" aria-label="'+n+' من 5 نجوم" aria-pressed="false">★</button>').join('')+'</div><span class="cr-label" aria-live="polite">اختر عدد النجوم</span><textarea maxlength="300" rows="3" aria-label="تعليق اختياري" placeholder="اكتب رأيك هنا (اختياري)"></textarea><button type="button" class="cr-send" disabled>إرسال التقييم</button></div><p class="cr-status" role="status"></p><button type="button" class="cr-next cr-send" hidden>طلباتي</button><button type="button" class="cr-later">إغلاق</button>';
    document.body.appendChild(completionDialog);
    completionDialog.querySelectorAll('[data-cr-star]').forEach(b=>b.addEventListener('click',()=>{
      if(completionBusy||!completionOrder)return;
@@ -482,10 +482,11 @@
    completionDialog.addEventListener('error',event=>{if(event.target.matches('.cr-profile-picture img'))event.target.hidden=true;},true);
    completionDialog.querySelector('.cr-later').onclick=()=>{if(!completionBusy)completionDialog.close()};
    completionDialog.addEventListener('cancel',e=>{if(completionBusy)e.preventDefault()});
+   completionDialog.addEventListener('close',()=>{if(!completionDialog.open)reviewDialogRequest++});
    completionDialog.querySelector('.cr-send').onclick=async()=>{
      if(completionBusy||!completionOrder||!completionRating)return;
      completionBusy=true;
-     const button=completionDialog.querySelector('.cr-send'),status=completionDialog.querySelector('.cr-status');
+     const button=completionDialog.querySelector('.cr-fields .cr-send'),status=completionDialog.querySelector('.cr-status');
      button.disabled=true;button.textContent='جاري إرسال التقييم…';status.textContent='';
      try{
        const payload={p_order_id:completionOrder.order_id,p_rating:completionRating,p_comment:completionDialog.querySelector('textarea').value.trim()};
@@ -512,31 +513,58 @@
    });
    completionDialog.querySelector('textarea').value='';
    completionDialog.querySelector('textarea').disabled=!order;
+   completionDialog.querySelector('.cr-fields').hidden=!order;
+   completionDialog.querySelector('.cr-next').hidden=true;
    completionDialog.querySelector('.cr-status').textContent='';
    completionDialog.querySelector('.cr-label').textContent='اختر عدد النجوم';
    completionDialog.querySelector('.cr-send').textContent='نشر التقييم';
    completionDialog.querySelector('.cr-send').disabled=true;
  }
+ function reviewDialogAction(message,label,action){
+   completionDialog.querySelector('.cr-status').textContent=message;
+   const button=completionDialog.querySelector('.cr-next');
+   button.textContent=label;
+   button.onclick=action;
+   button.hidden=false;
+ }
  async function openPublicReviewForm(){
    if(completionDialog.open)return;
+   const request=++reviewDialogRequest;
+   const active=()=>request===reviewDialogRequest&&completionDialog.open&&manualReview;
+   const navigate=view=>{
+     completionDialog.close();
+     if(typeof switchView==="function")switchView(view);
+   };
    resetReviewDialog(null,true);
-   const status=completionDialog.querySelector('.cr-status');
-   status.textContent='جاري التحقق من طلباتك…';
+   completionDialog.querySelector('.cr-status').textContent='جاري التحقق من طلباتك…';
    completionDialog.showModal();
    try{
      const user=await getCurrentUser();
-     if(!completionDialog.open||!manualReview)return;
-     if(!user){status.textContent='سجّل دخولك وانشر تقييمك بعد اكتمال طلبك.';return}
+     if(!active())return;
+     if(!user){
+       reviewDialogAction('سجّل دخولك عشان تقدر تقيّم طلبك بعد اكتماله.','تسجيل الدخول',()=>navigate('account'));
+       return;
+     }
      const rows=await getRpc('get_my_reviewable_purchases');
-     if(!completionDialog.open||!manualReview||(await getCurrentUser())?.id!==user.id)return;
-     if(!rows?.[0]?.order_id){status.textContent='تقدر تنشر تقييم واحد بعد اكتمال طلبك.';return}
-     resetReviewDialog(rows[0],true);
+     const current=await getCurrentUser();
+     if(!active()||current?.id!==user.id)return;
+     const order=rows?.find?.(row=>row?.order_id);
+     if(!order){
+       reviewDialogAction('ما فيش طلب متاح للتقييم. تقدر تقيّم بعد اكتمال الطلب، ومتاح تقييم واحد لكل حساب.','فتح طلباتي',()=>navigate('orders'));
+       return;
+     }
+     resetReviewDialog(order,true);
      const avatar=reviewAvatar(user.user_metadata?.avatar_url||user.user_metadata?.picture);
      if(avatar){
        completionDialog.querySelector('.cr-profile').hidden=false;
        completionDialog.querySelector('.cr-profile-picture').innerHTML=avatar;
      }
-   }catch(_){status.textContent='تعذر تجهيز التقييم. حاول مرة ثانية.'}
+   }catch(_){
+     if(active())reviewDialogAction('تعذّر تحميل الطلبات المتاحة للتقييم.','إعادة المحاولة',()=>{
+       completionDialog.close();
+       void openPublicReviewForm();
+     });
+   }
  }
  async function promptCompletedOrder(){
    if(promptLoading||completionDialog?.open||document.visibilityState==='hidden')return;

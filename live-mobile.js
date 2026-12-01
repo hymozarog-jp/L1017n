@@ -30,6 +30,7 @@
     psn: {name:"PlayStation Store",tag:"بطاقات بلايستيشن",color:"blue",art:"PS"}
   };
   const FILTERS = [["all","الجميع","grid"],["games","الألعاب","games"],["cards","بطاقات الهدايا","gift"],["subscriptions","الاشتراكات","subscriptions"],["services","الخدمات","services"]];
+  const ROCKET_RANKS = ["تشامب","دايموند","قولد","سيلفر"];
   const HEROES = [
     {
       eyebrow:"ROBLOX • GAME TOP-UP",headline:"عالم روبلوكس",highlight:"باقات شحن لكل لاعب",
@@ -315,7 +316,7 @@
     const showSubscriptions=subscriptionCards.some(card=>!card.hidden);
     subscriptionsSection.hidden=!showSubscriptions;
     const servicesOnly=chosen==="services";
-    const showServices=servicesOnly&&normalize("رانكات روكيت ليق روكيت ليف Rocket League ranks الخدمات").includes(query);
+    const showServices=servicesOnly&&normalize("رانكات روكيت ليق روكيت ليف Rocket League ranks الخدمات "+ROCKET_RANKS.join(" ")).includes(query);
     q("#llServicesSection").hidden=!showServices;
     const standaloneCategory=servicesOnly||chosen==="subscriptions";
     const gifts=q("#llGiftCatalog");
@@ -479,7 +480,10 @@
       + '<section id="llSubscriptionsSection" aria-labelledby="llSubscriptionsHeading" hidden>' + sectionHeading("llSubscriptionsHeading","subscriptions","الاشتراكات")
       + '<div class="ll-catalog"></div></section>'
       + '<section id="llServicesSection" aria-labelledby="llServicesHeading" hidden>' + sectionHeading("llServicesHeading","services","الخدمات")
-      + '<article class="ll-help"><div><h3 class="ll-service-name">رانكات روكيت ليق</h3><p lang="en" dir="ltr">Rocket League Ranks</p></div></article></section>'
+      + '<details class="ll-rocket-service"><summary>'
+      + '<img src="rocket-league-ranks.webp" width="900" height="600" alt="" loading="lazy" decoding="async">'
+      + '<span class="ll-rocket-title">رانكات روكيت ليق' + SVG("chevron") + '</span></summary>'
+      + '<ul aria-label="رانكات روكيت ليق">' + ROCKET_RANKS.map(rank=>'<li>رانك '+esc(rank)+'</li>').join("") + '</ul></details></section>'
       + [["local","local","البطاقات المحلية"],["voice","voice","الخدمات الصوتية"],["other","grid","خدمات أخرى"]].map(([key,icon,title]) =>
         '<section data-ll-section="' + key + '" aria-labelledby="ll-section-' + key + '">' + sectionHeading("ll-section-" + key,icon,title) + '<div class="ll-catalog" aria-live="polite"></div></section>').join("")
       + '<button type="button" class="sc-all-link" id="llAllSupplierProducts" data-supplier-all hidden>جميع منتجات المتجر</button>'

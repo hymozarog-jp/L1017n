@@ -300,3 +300,7 @@ body.l1017-live-ui #llLanding #llCategories > button[data-ll-category="services"
  width:55%;
  height:55%;
 }
+
+#llLanding #llServicesSection .ll-help {margin:0}
+#llLanding #llServicesSection .ll-service-name {margin:0 0 4px;color:#fff;font-size:1rem}
+#llLanding #llServicesSection .ll-help p {text-align:right}

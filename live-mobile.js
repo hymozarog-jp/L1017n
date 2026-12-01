@@ -315,7 +315,8 @@
     const showSubscriptions=subscriptionCards.some(card=>!card.hidden);
     subscriptionsSection.hidden=!showSubscriptions;
     const servicesOnly=chosen==="services";
-    q("#llServicesSection").hidden=!servicesOnly;
+    const showServices=servicesOnly&&normalize("رانكات روكيت ليق روكيت ليف Rocket League ranks الخدمات").includes(query);
+    q("#llServicesSection").hidden=!showServices;
     const standaloneCategory=servicesOnly||chosen==="subscriptions";
     const gifts=q("#llGiftCatalog");
     const extra=madar?null:window.L1017nCompleteCatalog;
@@ -337,7 +338,7 @@
     // Lower-demand catalogs remain at the supplier/admin level instead of crowding the homepage.
     const moreSections=["local","voice","other"].map(section=>[section,""]);
     const compact=!madar&&chosen==="all"&&!query;
-    const hasResults=Boolean(servicesOnly||showSubscriptions||games||giftCards||moreSections.some(([,cards])=>Boolean(cards)));
+    const hasResults=Boolean(showServices||showSubscriptions||games||giftCards||moreSections.some(([,cards])=>Boolean(cards)));
     const status=q("#llCatalogStatus");
     status.hidden=standaloneCategory||!waitingForCatalog;
     status.querySelector("p").textContent=catalogStatus==="error"
@@ -478,7 +479,7 @@
       + '<section id="llSubscriptionsSection" aria-labelledby="llSubscriptionsHeading" hidden>' + sectionHeading("llSubscriptionsHeading","subscriptions","الاشتراكات")
       + '<div class="ll-catalog"></div></section>'
       + '<section id="llServicesSection" aria-labelledby="llServicesHeading" hidden>' + sectionHeading("llServicesHeading","services","الخدمات")
-      + '<p class="ll-empty">ما فيش خدمات معروضة حاليًا.</p></section>'
+      + '<article class="ll-help"><div><h3 class="ll-service-name">رانكات روكيت ليق</h3><p lang="en" dir="ltr">Rocket League Ranks</p></div></article></section>'
       + [["local","local","البطاقات المحلية"],["voice","voice","الخدمات الصوتية"],["other","grid","خدمات أخرى"]].map(([key,icon,title]) =>
         '<section data-ll-section="' + key + '" aria-labelledby="ll-section-' + key + '">' + sectionHeading("ll-section-" + key,icon,title) + '<div class="ll-catalog" aria-live="polite"></div></section>').join("")
       + '<button type="button" class="sc-all-link" id="llAllSupplierProducts" data-supplier-all hidden>جميع منتجات المتجر</button>'

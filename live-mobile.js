@@ -480,10 +480,9 @@
       + '<section id="llSubscriptionsSection" aria-labelledby="llSubscriptionsHeading" hidden>' + sectionHeading("llSubscriptionsHeading","subscriptions","الاشتراكات")
       + '<div class="ll-catalog"></div></section>'
       + '<section id="llServicesSection" aria-labelledby="llServicesHeading" hidden>' + sectionHeading("llServicesHeading","services","الخدمات")
-      + '<details class="ll-rocket-service"><summary>'
+      + '<a class="ll-rocket-service" href="rocket-league.html">'
       + '<img src="rocket-league-ranks.webp" width="900" height="600" alt="" loading="lazy" decoding="async">'
-      + '<span class="ll-rocket-title">رانكات روكيت ليق' + SVG("chevron") + '</span></summary>'
-      + '<ul aria-label="رانكات روكيت ليق">' + ROCKET_RANKS.map(rank=>'<li>رانك '+esc(rank)+'</li>').join("") + '</ul></details></section>'
+      + '<span class="ll-rocket-title">رانكات روكيت ليق' + SVG("chevron") + '</span></a></section>'
       + [["local","local","البطاقات المحلية"],["voice","voice","الخدمات الصوتية"],["other","grid","خدمات أخرى"]].map(([key,icon,title]) =>
         '<section data-ll-section="' + key + '" aria-labelledby="ll-section-' + key + '">' + sectionHeading("ll-section-" + key,icon,title) + '<div class="ll-catalog" aria-live="polite"></div></section>').join("")
       + '<button type="button" class="sc-all-link" id="llAllSupplierProducts" data-supplier-all hidden>جميع منتجات المتجر</button>'
@@ -564,7 +563,10 @@
     nav.dataset.scrollMotion='visible';
     bindEvents(container, nav, showNavScreenLoading, navScreenLoader);
     window.dispatchEvent(new Event("l1017n:catalog-shell-ready"));
-    renderCatalog();
+    if(location.hash==="#llServicesSection"){
+      setCategory("services");
+      requestAnimationFrame(()=>q("#llServicesSection").scrollIntoView({block:"nearest"}));
+    }else renderCatalog();
     reveal([...container.querySelectorAll(".ll-reveal:not(.ll-shown)")]);
 
     const legacyGrid = q("#productGrid");

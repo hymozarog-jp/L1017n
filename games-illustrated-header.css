@@ -302,33 +302,16 @@ body.l1017-live-ui #llLanding #llCategories > button[data-ll-category="services"
 }
 
 #llLanding .ll-rocket-service {
+ display:block;
  max-width:360px;
  overflow:hidden;
  border:1px solid #527bf088;
  border-radius:18px;
  background:#151b2c;
  color:#f6f5ff;
+ text-decoration:none;
 }
-#llLanding .ll-rocket-service summary {list-style:none;cursor:pointer}
-#llLanding .ll-rocket-service summary::-webkit-details-marker {display:none}
-#llLanding .ll-rocket-service summary:focus-visible {outline:2px solid #abc8ff;outline-offset:-3px}
+#llLanding .ll-rocket-service:focus-visible {outline:2px solid #abc8ff;outline-offset:3px}
 #llLanding .ll-rocket-service img {display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
 #llLanding .ll-rocket-title {display:flex;justify-content:space-between;align-items:center;padding:12px 14px;font-weight:800}
 #llLanding .ll-rocket-title svg {width:18px;height:18px;flex:none}
-#llLanding .ll-rocket-service[open] .ll-rocket-title svg {transform:rotate(-90deg)}
-#llLanding .ll-rocket-service ul {
- display:grid;
- grid-template-columns:repeat(2,minmax(0,1fr));
- gap:8px;
- margin:0;
- padding:0 14px 14px;
- list-style:none;
-}
-#llLanding .ll-rocket-service li {
- padding:9px 6px;
- border:1px solid #ffffff26;
- border-radius:10px;
- background:#222c45;
- text-align:center;
- font-size:.9rem;
-}

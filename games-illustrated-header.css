@@ -115,7 +115,7 @@ body.l1017-live-ui #llLanding #llGamesSection > .ll-section-heading::before {
 /* Glass category tiles and artwork from the approved storefront preview. */
 body.l1017-live-ui #llLanding #llCategories {
  display:grid!important;
- grid-template-columns:repeat(4,minmax(0,1fr));
+ grid-template-columns:repeat(5,minmax(0,1fr));
  gap:clamp(6px,2vw,18px)!important;
  overflow:visible!important;
  padding:4px 0 2px!important;
@@ -170,8 +170,8 @@ body.l1017-live-ui #llLanding #llCategories [data-ll-tone="games"] {--ll-tile-ar
 body.l1017-live-ui #llLanding #llCategories [data-ll-tone="gift"] {--ll-tile-art:url("game-covers/featured-gift-20261127.webp");--ll-tile-glow:#f6b447}
 body.l1017-live-ui #llLanding #llCategories [data-ll-tone="subscriptions"] {--ll-tile-glow:#fb628c}
 body.l1017-live-ui #llLanding #llCategories > button[data-ll-category] .ll-category-icon {
- width:clamp(40px,11.5vw,63px)!important;
- height:clamp(40px,11.5vw,63px)!important;
+ width:clamp(40px,10vw,63px)!important;
+ height:clamp(40px,10vw,63px)!important;
  padding:0!important;
  border:0!important;
  border-radius:26%!important;
@@ -288,4 +288,15 @@ body.l1017-live-ui #llLanding #llGiftSection > .ll-section-heading::before {
  inset:auto 13px 5px;
  height:2px;
  background:linear-gradient(90deg,transparent,#f0ae55a0 34%,#bd7c454d 72%,transparent);
+}
+
+body.l1017-live-ui #llLanding #llCategories [data-ll-tone="services"] {--ll-tile-glow:#4cdbc5}
+body.l1017-live-ui #llLanding #llCategories > button[data-ll-category="services"] .ll-category-icon {
+ background:linear-gradient(145deg,#258475,#14534f 58%,#112d35)!important;
+ color:#e0fffa;
+}
+body.l1017-live-ui #llLanding #llCategories > button[data-ll-category="services"] .ll-category-icon svg {
+ opacity:1;
+ width:55%;
+ height:55%;
 }

@@ -13,6 +13,7 @@
     chevron: '<path d="m14 6-6 6 6 6"/>',
     menu: '<path d="M4 6h16M4 12h16M4 18h16"/>'
   };
+  ICONS.services = '<rect x="3" y="7" width="18" height="14" rx="3"/><path d="M8 7V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M3 13h18m-11 0v2h4v-2"/>';
   ICONS.gift = '<path d="M3 10h18v11H3zM2 6h20v4H2zM12 6v15M12 6c-2.4-4-6.5-5.2-7.5-2.2C3.6 6 7 7 12 6Zm0 0c2.4-4 6.5-5.2 7.5-2.2C20.4 6 17 7 12 6Z"/>';
   ICONS.grid = '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>';
   ICONS.games = '<path d="M8 7h8a4 4 0 0 1 4 3l1 5a2 2 0 0 1-3 2l-2-2H8l-2 2a2 2 0 0 1-3-2l1-5a4 4 0 0 1 4-3Z"/><path d="M8 10v4m-2-2h4m6-1h.01m2 2h.01"/>';
@@ -28,7 +29,7 @@
     pubg: {name:"PUBG Mobile",tag:"ببجي موبايل",color:"gold",art:"UC"},
     psn: {name:"PlayStation Store",tag:"بطاقات بلايستيشن",color:"blue",art:"PS"}
   };
-  const FILTERS = [["all","الجميع","grid"],["games","الألعاب","games"],["cards","بطاقات الهدايا","gift"],["subscriptions","الاشتراكات","subscriptions"]];
+  const FILTERS = [["all","الجميع","grid"],["games","الألعاب","games"],["cards","بطاقات الهدايا","gift"],["subscriptions","الاشتراكات","subscriptions"],["services","الخدمات","services"]];
   const HEROES = [
     {
       eyebrow:"ROBLOX • GAME TOP-UP",headline:"عالم روبلوكس",highlight:"باقات شحن لكل لاعب",
@@ -313,7 +314,9 @@
     }
     const showSubscriptions=subscriptionCards.some(card=>!card.hidden);
     subscriptionsSection.hidden=!showSubscriptions;
-    const subscriptionsOnly=chosen==="subscriptions";
+    const servicesOnly=chosen==="services";
+    q("#llServicesSection").hidden=!servicesOnly;
+    const standaloneCategory=servicesOnly||chosen==="subscriptions";
     const gifts=q("#llGiftCatalog");
     const extra=madar?null:window.L1017nCompleteCatalog;
     const catalogStatus=madar?"ready":extra?.status?.()||"loading";
@@ -327,21 +330,21 @@
     const visibleRoblox=(madar||matchesSection(SHOP_SECTIONS[0]))&&(madar||showDirectLinks||catalog().some(p=>gameKey(p)==="roblox")||robloxSupplierCount>0);
     const visiblePubg=!madar&&matchesPubg()&&(showDirectLinks||pubgCount>0);
     const visiblePsn=!madar&&matchesPsn()&&(showDirectLinks||psnCount>0);
-    const games=subscriptionsOnly?"":(visibleRoblox?robloxParentCard(waitingForCatalog?null:robloxPackageCount(madar,robloxSupplierCount)):"")+(visiblePubg?pubgParentCard(waitingForCatalog?null:pubgCount):"")+(extra?.homeCards("games",query,chosen)||"");
+    const games=standaloneCategory?"":(visibleRoblox?robloxParentCard(waitingForCatalog?null:robloxPackageCount(madar,robloxSupplierCount)):"")+(visiblePubg?pubgParentCard(waitingForCatalog?null:pubgCount):"")+(extra?.homeCards("games",query,chosen)||"");
     // No active Roblox gift-card code products in the verified store inventory.
     // Keep the old code page and data intact; do not promote an unavailable gift card.
-    const giftCards=madar||subscriptionsOnly?"":(visiblePsn?psnParentCard(waitingForCatalog?null:psnCount):"")+(extra?.homeCards("cards",query,chosen)||"");
+    const giftCards=madar||standaloneCategory?"":(visiblePsn?psnParentCard(waitingForCatalog?null:psnCount):"")+(extra?.homeCards("cards",query,chosen)||"");
     // Lower-demand catalogs remain at the supplier/admin level instead of crowding the homepage.
     const moreSections=["local","voice","other"].map(section=>[section,""]);
     const compact=!madar&&chosen==="all"&&!query;
-    const hasResults=Boolean(showSubscriptions||games||giftCards||moreSections.some(([,cards])=>Boolean(cards)));
+    const hasResults=Boolean(servicesOnly||showSubscriptions||games||giftCards||moreSections.some(([,cards])=>Boolean(cards)));
     const status=q("#llCatalogStatus");
-    status.hidden=subscriptionsOnly||!waitingForCatalog;
+    status.hidden=standaloneCategory||!waitingForCatalog;
     status.querySelector("p").textContent=catalogStatus==="error"
       ?"تعذّر تحميل قائمة الباقات. جرّب إعادة المحاولة."
       :"جاري تحميل الباقات…";
     q("#llCatalogRetry").hidden=catalogStatus!=="error";
-    q("#llCatalogEmpty").hidden=(!subscriptionsOnly&&waitingForCatalog)||hasResults;
+    q("#llCatalogEmpty").hidden=(!standaloneCategory&&waitingForCatalog)||hasResults;
     const nextCatalog=JSON.stringify([compact,games,giftCards,moreSections]);
     if(nextCatalog===lastCatalog)return;
     lastCatalog=nextCatalog;
@@ -474,6 +477,8 @@
       + '<div class="ll-catalog" id="llGiftCatalog" aria-live="polite"></div></section>'
       + '<section id="llSubscriptionsSection" aria-labelledby="llSubscriptionsHeading" hidden>' + sectionHeading("llSubscriptionsHeading","subscriptions","الاشتراكات")
       + '<div class="ll-catalog"></div></section>'
+      + '<section id="llServicesSection" aria-labelledby="llServicesHeading" hidden>' + sectionHeading("llServicesHeading","services","الخدمات")
+      + '<p class="ll-empty">ما فيش خدمات معروضة حاليًا.</p></section>'
       + [["local","local","البطاقات المحلية"],["voice","voice","الخدمات الصوتية"],["other","grid","خدمات أخرى"]].map(([key,icon,title]) =>
         '<section data-ll-section="' + key + '" aria-labelledby="ll-section-' + key + '">' + sectionHeading("ll-section-" + key,icon,title) + '<div class="ll-catalog" aria-live="polite"></div></section>').join("")
       + '<button type="button" class="sc-all-link" id="llAllSupplierProducts" data-supplier-all hidden>جميع منتجات المتجر</button>'

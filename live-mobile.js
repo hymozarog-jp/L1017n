@@ -167,9 +167,9 @@
     clearTimeout(n._timer);
     n._timer = setTimeout(() => n.classList.remove("visible"), 3200);
   }
-  function routeView(view) {
+  function routeView(view, scrollBehavior) {
     if (typeof switchView !== "function") { notify("جاري تهيئة المتجر. حاول مرة ثانية."); return; }
-    switchView(view);
+    switchView(view, scrollBehavior);
     if (view === "home" && chosen === "services") setCategory("all");
     updateNavigation(view);
   }
@@ -656,7 +656,7 @@
       const btn=e.target.closest("[data-ll-nav]");
       if (!btn) return;
       const wasActive=btn.classList.contains("active");
-      try { routeView(btn.dataset.llNav); }
+      try { routeView(btn.dataset.llNav, "instant"); }
       catch (error) {
         console.error("[live-ui] Navigation",error);
         notify("تعذّر فتح القسم. حاول مرة أخرى.");
@@ -664,14 +664,10 @@
       }
       if(wasActive||!btn.classList.contains("active"))return;
       if (e.isTrusted) navigator.vibrate?.(18);
-      if(reduceMotion())return;
       navFeedback?.cancel();
-      navFeedback=btn.querySelector(".ll-nav-icon svg")?.animate?.([
-        {transform:"translateX(0) rotate(0)"},
-        {transform:"translateX(-1px) rotate(-6deg)"},
-        {transform:"translateX(1px) rotate(4deg)"},
-        {transform:"translateX(0) rotate(0)"}
-      ],{duration:240,easing:"ease-out"});
+      if(reduceMotion())return;
+      const section = q("#app > :is(#storeView,#ordersView,#leaderboardView,#walletView,#accountView):not(.hidden)");
+      navFeedback = section?.animate?.([{opacity:.9}, {opacity:1}], {duration:160,easing:"ease-out"});
     });
     // Keep custom nav highlighting consistent with existing account/wallet/drawer navigation.
     document.addEventListener("click", e => {

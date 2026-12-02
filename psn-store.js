@@ -127,8 +127,10 @@
     const seq = ++requestSeq; const api = db();
     if (!api) { root.querySelector('.psn-status').textContent = 'تعذر الاتصال بخدمة البطاقات.'; return; }
     if (!quiet) root.querySelector('.psn-status').textContent = 'جاري تحديث قائمة بطاقات البلايستيشن…';
+    const controller = new AbortController();
+    const deadline = setTimeout(() => controller.abort(), 8000);
     try {
-      const {data,error} = await api.rpc('get_public_omnex_psn_catalog');
+      const {data,error} = await api.rpc('get_public_omnex_psn_catalog').abortSignal(controller.signal);
       if (seq!==requestSeq || root.hidden) return;
       if (error) throw error;
       entries = (data?.products || []).filter(p =>
@@ -139,7 +141,9 @@
       draw();
       if (!data?.enabled) root.querySelector('.psn-status').textContent = 'شراء البطاقات متوقف مؤقتًا.';
     } catch (_) {
-      if (seq===requestSeq) root.querySelector('.psn-status').textContent = 'تعذر تحميل بطاقات PlayStation. أعد فتح القسم لاحقًا.';
+      if (seq===requestSeq && !root.hidden) root.querySelector('.psn-status').textContent = 'تعذّر الاتصال بخدمة بطاقات PlayStation. أعد فتح القسم بعد قليل.';
+    } finally {
+      clearTimeout(deadline);
     }
   }
   setInterval(() => { if (root && !root.hidden && !document.hidden) void reload(true); }, 60000);

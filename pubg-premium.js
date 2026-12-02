@@ -34,8 +34,14 @@
   }
   async function fetchPubgProducts(root, quiet = false) {
     const requestId=++catalogRequest;
-    if(!quiet)catalogReady=false;
+    if(!quiet){
+      catalogReady=false;
+      root.querySelectorAll("[data-pubg-count]").forEach(label=>{label.textContent="جاري التحميل…";});
+      if(root.classList.contains("pubg-inner-page"))setCategory(root,currentCategory,false);
+    }
     catalogError="";
+    const controller=new AbortController();
+    const deadline=setTimeout(()=>controller.abort(),8000);
     const refresh=()=> {
       if(!root.isConnected||!root.classList.contains("visible")||requestId!==catalogRequest)return;
       root.querySelectorAll("[data-pubg-category]").forEach(button=>{
@@ -48,7 +54,7 @@
       if(typeof supabaseClient==="undefined")throw new Error("خدمة المنتجات غير جاهزة");
       // Supplier catalog comes from the server-backed read-only RPC, not direct browser calls
       // to Omnex. No API keys, supplier purchase requests or financial writes in the browser.
-      const supplier=await supabaseClient.rpc("get_public_omnex_pubg_catalog");
+      const supplier=await supabaseClient.rpc("get_public_omnex_pubg_catalog").abortSignal(controller.signal);
       if(requestId!==catalogRequest)return;
       if(!supplier.error && supplier.data?.enabled && Array.isArray(supplier.data.products)){
         omnexLive=true;
@@ -69,9 +75,11 @@
       pubgCatalog=[];
       omnexLive=false;
       catalogReady=true;
-      catalogError="تعذر تحميل باقات ببجي. تأكد من اتصال الإنترنت وأعد المحاولة.";
+      catalogError="تعذّر الاتصال بخدمة باقات ببجي. أعد المحاولة بعد قليل.";
       console.warn("[pubg] Live catalog loading failed",error);
       refresh();
+    } finally {
+      clearTimeout(deadline);
     }
   }
   function categoryFor(p) {

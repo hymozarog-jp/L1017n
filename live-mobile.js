@@ -402,22 +402,6 @@
     });
     renderCatalog();
   }
-  // One translucent rounded rectangle glides between the white active icons. Measuring its position against
-  // the real nav means it stays aligned in RTL, on all iPhones and on resize.
-  function moveNavigationGlider(nav) {
-    if (!nav) return;
-    const glider = nav.querySelector(".ll-nav-glider");
-    const icon = nav.querySelector('button[data-ll-nav].active .ll-nav-icon');
-    if (!glider) return;
-    if (!icon) { glider.classList.remove("is-ready"); return; }
-    const rect = icon.getBoundingClientRect();
-    const base = nav.getBoundingClientRect();
-    if (!rect.width || !base.width || !glider.offsetWidth) return;
-    const x = Math.round(rect.left - base.left - nav.clientLeft + (rect.width - glider.offsetWidth) / 2);
-    const y = Math.round(rect.top - base.top - nav.clientTop + (rect.height - glider.offsetHeight) / 2);
-    glider.style.transform = "translate3d(" + x + "px," + y + "px,0)";
-    glider.classList.add("is-ready");
-  }
   function updateNavigation(view) {
     const which = (view === "store" || view === "offers") ? "home" : view;
     const nav = q("#llBottomNav");
@@ -426,7 +410,6 @@
       button.classList.toggle("active", active);
       button.setAttribute("aria-current", active ? "page" : "false");
     });
-    moveNavigationGlider(nav);
   }
   function goSearch() {
     routeView("home");
@@ -500,7 +483,7 @@
     const nav = document.createElement("nav");
     nav.id = "llBottomNav";
     nav.setAttribute("aria-label", "التنقل الرئيسي");
-    nav.innerHTML = '<span class="ll-nav-glider" aria-hidden="true"></span>' + [
+    nav.innerHTML = [
       ["home", "الرئيسية", "home"],
       ["orders", "طلباتي", "orders"],
       ["leaderboard", "التصنيف", "leaderboard"],
@@ -528,9 +511,6 @@
       bar.appendChild(searchButton);
     }
     document.body.classList.add("l1017-live-ui");
-    requestAnimationFrame(() => moveNavigationGlider(nav));
-    window.addEventListener("resize", () => requestAnimationFrame(() => moveNavigationGlider(nav)), {passive:true});
-    window.addEventListener("orientationchange", () => requestAnimationFrame(() => moveNavigationGlider(nav)));
     // Keep the five-tab mobile dock visible at all scroll positions.
     // Only authentication and full-screen overlays may hide the navigation.
     nav.classList.remove('ll-nav-scroll-away');

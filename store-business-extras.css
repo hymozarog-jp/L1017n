@@ -181,3 +181,12 @@ dialog#l1017Loyalty.points-page{position:fixed;inset:0;width:100%;height:100%;he
 #l1017Loyalty .points-conversion{margin:20px 0 17px;border:1px solid #bfa2dd45;border-radius:17px;background:linear-gradient(120deg,#46325233,#20283c);padding:18px}
 #l1017Loyalty #pointsCreditPreview{font-size:27px;font-weight:800;color:#dbc1ff;font-variant-numeric:tabular-nums}
 @media(prefers-reduced-motion:reduce){#l1017Loyalty .e-progress i{transition:none!important}}
+
+#l1017Loyalty #loyaltyStatus.e-success{
+ padding:12px;
+ border:1px solid #70dab778;
+ border-radius:13px;
+ background:linear-gradient(120deg,#184339,#232a43);
+ text-align:center;
+ font-weight:750;
+}

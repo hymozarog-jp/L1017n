@@ -38,9 +38,9 @@
        +'<div class="points-total"><span>إجمالي النقاط المكتسبة</span><strong id="loyaltyEarned">—</strong></div>'
        +'<section class="points-panel"><div class="points-section-heading"><div><span class="points-eyebrow">استبدال النقاط</span><h3>من نقاط… إلى رصيد</h3></div><span class="points-wallet-art">'+pointsIcons.wallet+'</span></div>'
        +'<p class="e-sub" id="loyaltyProgressText">كل 100 نقطة = 1 د.ل</p><div class="points-goal-count"><strong id="loyaltyGoalCount">0 / 100 نقطة</strong><span id="loyaltyGoalReward">هدفك: 1 د.ل</span></div><div class="e-progress" role="progressbar" aria-label="التقدم نحو مكافأتك" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="loyaltyProgressTrack"><i id="loyaltyProgress" style="width:0%"></i></div>'
-       +'<label for="loyaltyRedeemAmount">عدد النقاط</label><div class="points-input-wrap"><input id="loyaltyRedeemAmount" inputmode="numeric" type="number" min="1" max="10000" step="1" value="100" aria-describedby="pointsInputHint"><span>نقطة</span></div>'
-       +'<small id="pointsInputHint">مضاعفات 100 · حتى 10,000 نقطة في المرة</small>'
-       +'<div class="points-conversion"><span id="pointsConversionLabel">قيمة النقاط</span><strong id="pointsCreditPreview">1.00 د.ل</strong></div>'
+       +'<label for="loyaltyRedeemAmount">عدد النقاط</label><div class="points-input-wrap"><input id="loyaltyRedeemAmount" inputmode="numeric" type="number" min="1" max="10000" step="1" value="1" aria-describedby="pointsInputHint"><span>نقطة</span></div>'
+       +'<small id="pointsInputHint">من نقطة واحدة إلى 10,000 نقطة في المرة</small>'
+       +'<div class="points-conversion"><span id="pointsConversionLabel">قيمة النقاط</span><strong id="pointsCreditPreview">0.01 د.ل</strong></div>'
        +'<button class="e-button" type="button" id="loyaltyRedeemBtn" disabled>تحويل إلى المحفظة</button>'
        +'<p id="loyaltyStatus" class="e-status" role="status" aria-live="polite">جاري جلب النقاط…</p></section>'
        +'<section class="points-guide"><h3>رحلة مكافأتك</h3><div class="points-journey"><article><div class="points-step-art">'+pointsIcons.bag+'</div><b>تسوّق</b><p>أكمل طلبك من المتجر</p></article><article><div class="points-step-art">'+pointsIcons.coin+'</div><b>اجمع</b><p>كل دينار = نقطة</p></article><article><div class="points-step-art">'+pointsIcons.wallet+'</div><b>استبدل</b><p>100 نقطة = 1 د.ل</p></article></div></section></div>';
@@ -116,18 +116,18 @@
    root.innerHTML=[1,2,3,4,5].map(n=>'<button type="button" class="e-star'+(n<=reviewRating?' is-on':'')+
      '" data-review-star="'+n+'" aria-label="'+n+' نجوم" aria-pressed="'+(n===reviewRating?'true':'false')+'">★</button>').join("");
  }
+ function isRedeemAmount(amount){
+   return Number.isSafeInteger(amount)&&amount>=1&&amount<=10000;
+ }
  function updatePointsPreview(){
    const raw=q("#loyaltyRedeemAmount")?.value||"",amount=Number(raw);
-   const valid=raw.trim()!==""&&Number.isSafeInteger(amount)&&amount>=0&&amount<=10000;
+   const valid=isRedeemAmount(amount);
    q("#pointsCreditPreview").textContent=valid?cash(amount/100):"—";
-   const eligible=valid&&amount>=100&&amount%100===0;
    const enough=loyaltyBalanceValue!==null&&amount<=loyaltyBalanceValue;
-   const button=q("#loyaltyRedeemBtn");if(button)button.disabled=loyaltyRedeeming||!eligible||!enough;
-   const label=q("#pointsConversionLabel");if(label)label.textContent=eligible?"يُضاف إلى محفظتك":"قيمة النقاط";
+   const button=q("#loyaltyRedeemBtn");if(button)button.disabled=loyaltyRedeeming||!valid||!enough;
+   const label=q("#pointsConversionLabel");if(label)label.textContent=valid?"يُضاف إلى محفظتك":"قيمة النقاط";
    const hint=q("#pointsInputHint");
    if(hint)hint.textContent=!valid?"اكتب من 1 إلى 10,000 نقطة لعرض قيمتها."
-     :amount<100?"كل نقطة = 0.01 د.ل · التحويل يبدأ من 100 نقطة."
-     :amount%100!==0?"للتحويل، اختار عددًا من مضاعفات 100."
      :!enough?"رصيد نقاطك لا يكفي للتحويل حاليًا.":"جاهز للتحويل إلى محفظتك.";
  }
  function paintAccountPoints(message,percent=0){
@@ -166,10 +166,10 @@
      const {goal,percent}=paintPointsGoal(balance);
      paintAccountPoints(qty(balance)+" من "+qty(goal)+" نقطة",percent);
      const input=q("#loyaltyRedeemAmount");
-     if(input&&balance>=100&&Number(input.value)>balance)input.value=String(Math.min(10000,Math.floor(balance/100)*100));
+     if(input&&balance>0&&Number(input.value)>balance)input.value=String(Math.min(10000,balance));
      updatePointsPreview();
 
-     setMessage("#loyaltyStatus",balance>=100?'تقدر تستبدل النقاط الآن، وتنضاف لمحفظتك فورًا.':'نقاطك تزيد بعد اكتمال كل طلب. الطلبات السابقة للتفعيل لا تمنح نقاطًا بأثر رجعي.');
+     setMessage("#loyaltyStatus",balance>0?'تقدر تستبدل النقاط الآن، وتنضاف لمحفظتك فورًا.':'نقاطك تزيد بعد اكتمال كل طلب. الطلبات السابقة للتفعيل لا تمنح نقاطًا بأثر رجعي.');
    }catch(e){
      loyaltyBalanceValue=null;updatePointsPreview();q("#loyaltyRedeemBtn").disabled=true;
      paintAccountPoints("تعذّر جلب النقاط. اضغط للمحاولة.");
@@ -179,17 +179,26 @@
  async function redeemLoyalty(){
    const input=q("#loyaltyRedeemAmount"),button=q("#loyaltyRedeemBtn");
    const amount=Number(input?.value);
-   if(!Number.isSafeInteger(amount)||amount<100||amount>10000||amount%100!==0){
-     setMessage("#loyaltyStatus","اكتب عدد نقاط من مضاعفات 100، بحد أقصى 10,000 في المرة.","warning");return;
+   if(loyaltyRedeeming)return;
+   if(!isRedeemAmount(amount)){
+     setMessage("#loyaltyStatus","اكتب عددًا صحيحًا من 1 إلى 10,000 نقطة.","warning");return;
    }
    if(!window.crypto?.randomUUID){setMessage("#loyaltyStatus","حدّث المتصفح للمشاركة في المكافآت.","warning");return}
    loyaltyRedeeming=true;button.disabled=true;button.textContent="جاري الاستبدال…";
    try{
      const d=await getRpc("redeem_store_loyalty",{p_points:amount,p_request_key:window.crypto.randomUUID()});
 
+     if(!d?.ok)throw new Error("unconfirmed_redemption");
      if(typeof renderWallet==="function")void renderWallet().catch(()=>{});
      await loadLoyalty();
-     setMessage("#loyaltyStatus","تم تحويل "+cash(d.wallet_credit)+" إلى محفظتك بنجاح.","success");
+     setMessage("#loyaltyStatus","✓ تم تحويل "+cash(d.wallet_credit)+" إلى محفظتك بنجاح.","success");
+     if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+       q("#loyaltyStatus").animate?.([
+         {opacity:.3,transform:"translateY(8px) scale(.97)"},
+         {opacity:1,transform:"translateY(0) scale(1.03)",offset:.65},
+         {opacity:1,transform:"translateY(0) scale(1)"}
+       ],{duration:560,easing:"ease-out"});
+     }
    }catch(e){
      setMessage("#loyaltyStatus",e?.message?.includes("insufficient_reward_points")?"نقاطك غير كافية. حدّث الرصيد.":"تعذر الاستبدال الآن. تأكد من النقاط وحاول مجددًا.","warning");
    }finally{loyaltyRedeeming=false;updatePointsPreview();button.textContent="تحويل إلى المحفظة"}

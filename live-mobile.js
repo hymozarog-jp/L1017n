@@ -412,9 +412,9 @@
     if (!icon) { glider.classList.remove("is-ready"); return; }
     const rect = icon.getBoundingClientRect();
     const base = nav.getBoundingClientRect();
-    if (!rect.width || !base.width) return;
-    const x = Math.round(rect.left - base.left + (rect.width - glider.offsetWidth) / 2);
-    const y = Math.round(rect.top - base.top + (rect.height - glider.offsetHeight) / 2);
+    if (!rect.width || !base.width || !glider.offsetWidth) return;
+    const x = Math.round(rect.left - base.left - nav.clientLeft + (rect.width - glider.offsetWidth) / 2);
+    const y = Math.round(rect.top - base.top - nav.clientTop + (rect.height - glider.offsetHeight) / 2);
     glider.style.transform = "translate3d(" + x + "px," + y + "px,0)";
     glider.classList.add("is-ready");
   }
@@ -500,7 +500,7 @@
     const nav = document.createElement("nav");
     nav.id = "llBottomNav";
     nav.setAttribute("aria-label", "التنقل الرئيسي");
-    nav.innerHTML = [
+    nav.innerHTML = '<span class="ll-nav-glider" aria-hidden="true"></span>' + [
       ["home", "الرئيسية", "home"],
       ["orders", "طلباتي", "orders"],
       ["leaderboard", "التصنيف", "leaderboard"],

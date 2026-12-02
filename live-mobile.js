@@ -516,32 +516,6 @@
     toast.setAttribute("role", "status");
     toast.setAttribute("aria-live", "polite");
     document.body.appendChild(toast);
-    // Screen-level navigation feedback: never render loading/decoration beneath the dock.
-    const navScreenLoader = document.createElement("div");
-    navScreenLoader.id = "l1017nScreenNavLoader";
-    navScreenLoader.hidden = true;
-    navScreenLoader.setAttribute("role", "status");
-    navScreenLoader.setAttribute("aria-live", "polite");
-    navScreenLoader.setAttribute("aria-label", "فتح القسم");
-    navScreenLoader.innerHTML = '<div class="ll-screen-load-card"><span class="ll-screen-load-ring" aria-hidden="true"></span><span class="ll-screen-load-label">جاري فتح القسم…</span></div>';
-    document.body.appendChild(navScreenLoader);
-    let navScreenTimer = 0, navScreenHideTimer = 0;
-    function showNavScreenLoading(label) {
-      if (reduceMotion()) return;
-      const loader = navScreenLoader;
-      const text = loader.querySelector(".ll-screen-load-label");
-      if (text) text.textContent = "جاري فتح " + (label || "القسم") + "…";
-      clearTimeout(navScreenTimer);
-      clearTimeout(navScreenHideTimer);
-      loader.hidden = false;
-      requestAnimationFrame(() => loader.classList.add("is-visible"));
-      // Navigation uses the existing synchronous switchView; this brief in-screen
-      // transition must not pretend an async payment or request has completed.
-      navScreenTimer = setTimeout(() => {
-        loader.classList.remove("is-visible");
-        navScreenHideTimer = setTimeout(() => { if (!loader.classList.contains("is-visible")) loader.hidden = true; }, 190);
-      }, 330);
-    }
     // Prefer existing site's functional animated hamburger drawer.
     const bar = q(".topbar");
     if (bar && !q("#llHeaderSearch")) {
@@ -561,7 +535,7 @@
     // Only authentication and full-screen overlays may hide the navigation.
     nav.classList.remove('ll-nav-scroll-away');
     nav.dataset.scrollMotion='visible';
-    bindEvents(container, nav, showNavScreenLoading, navScreenLoader);
+    bindEvents(container, nav);
     window.dispatchEvent(new Event("l1017n:catalog-shell-ready"));
     if(location.hash==="#llServicesSection"){
       setCategory("services");
@@ -582,7 +556,7 @@
   }
   // Scroll events intentionally do not change #llBottomNav visibility.
   // Its fixed layout stays visible while scrolling up or down.
-  function bindEvents(container, nav, showNavScreenLoading, navScreenLoader) {
+  function bindEvents(container, nav) {
     q("#llCatalogRetry").addEventListener("click",()=>window.L1017nCompleteCatalog?.refresh());
     const search = q("#llSearch");
     search.addEventListener("input", () => {
@@ -702,11 +676,8 @@
       if (!btn) return;
       if (e.isTrusted && typeof navigator.vibrate === "function") navigator.vibrate(12);
       const wasActive=btn.classList.contains("active");
-      if(!wasActive)showNavScreenLoading(btn.getAttribute("aria-label") || btn.dataset.llNav);
       try { routeView(btn.dataset.llNav); }
       catch (error) {
-        navScreenLoader.classList.remove("is-visible");
-        navScreenLoader.hidden=true;
         console.error("[live-ui] Navigation",error);
         notify("تعذّر فتح القسم. حاول مرة أخرى.");
         return;

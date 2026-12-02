@@ -654,7 +654,6 @@
     nav.addEventListener("click", e => {
       const btn=e.target.closest("[data-ll-nav]");
       if (!btn) return;
-      if (e.isTrusted && typeof navigator.vibrate === "function") navigator.vibrate(12);
       const wasActive=btn.classList.contains("active");
       try { routeView(btn.dataset.llNav); }
       catch (error) {
@@ -662,7 +661,9 @@
         notify("تعذّر فتح القسم. حاول مرة أخرى.");
         return;
       }
-      if(wasActive||!btn.classList.contains("active")||reduceMotion())return;
+      if(wasActive||!btn.classList.contains("active"))return;
+      if (e.isTrusted) navigator.vibrate?.(18);
+      if(reduceMotion())return;
       navFeedback?.cancel();
       navFeedback=btn.querySelector(".ll-nav-icon svg")?.animate?.([
         {transform:"translateX(0) rotate(0)"},

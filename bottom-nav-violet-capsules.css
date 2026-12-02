@@ -1,17 +1,17 @@
-/* Compact mobile navigation with matching slots for all five buttons. */
+/* Blue mobile dock with matching slots for all five buttons. */
 @media (max-width:680px) {
   html body.l1017-live-ui:not(.auth-screen) #llBottomNav {
     align-items:center!important;
     left:max(8px,env(safe-area-inset-left,0px))!important;
     right:max(8px,env(safe-area-inset-right,0px))!important;
     bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;
-    height:60px!important;
-    min-height:60px!important;
+    height:64px!important;
+    min-height:64px!important;
     padding:4px!important;
-    border:1px solid #a999d53d!important;
-    border-radius:21px!important;
-    background:rgba(17,21,39,.86)!important;
-    box-shadow:0 8px 26px #0006,inset 0 1px #ffffff12!important;
+    border:1px solid #468dce!important;
+    border-radius:22px!important;
+    background:linear-gradient(155deg,#153a65,#0c2342 62%,#0a1a32)!important;
+    box-shadow:0 7px 22px #020815a3,0 0 18px #2784d82b,inset 0 1px #8bc5ff24!important;
     -webkit-backdrop-filter:blur(16px) saturate(135%);
     backdrop-filter:blur(16px) saturate(135%);
   }
@@ -22,14 +22,15 @@
     gap:3px!important;
     padding:2px 0!important;
     border-radius:14px!important;
-    color:#b9bed2!important;
+    color:#b9c8db!important;
     touch-action:manipulation;
     -webkit-tap-highlight-color:transparent;
   }
   html body.l1017-live-ui #llBottomNav > button[data-ll-nav] .ll-nav-icon {
-    width:38px!important;
-    height:27px!important;
-    min-height:27px!important;
+    width:min(54px,100%)!important;
+    height:29px!important;
+    min-height:29px!important;
+    border-radius:999px!important;
     background:transparent!important;
     box-shadow:none!important;
   }
@@ -47,14 +48,18 @@
     white-space:nowrap!important;
   }
   html body.l1017-live-ui #llBottomNav > button[data-ll-nav][aria-current="page"] {
-    color:#d9bbff!important;
+    color:#78c3ff!important;
   }
   html body.l1017-live-ui #llBottomNav > button[data-ll-nav][aria-current="page"] :is(svg,small) {
-    color:#d9bbff!important;
+    color:#78c3ff!important;
     fill:none!important;
   }
+  html body.l1017-live-ui #llBottomNav > button[data-ll-nav][aria-current="page"] .ll-nav-icon {
+    background:linear-gradient(150deg,#28689e,#184879)!important;
+    box-shadow:inset 0 1px #9cd5ff30!important;
+  }
   html body.l1017-live-ui #llBottomNav > button[data-ll-nav]:focus-visible {
-    outline:2px solid #eac8ff!important;
+    outline:2px solid #a6d6ff!important;
     outline-offset:-2px!important;
   }
   html {scroll-padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}

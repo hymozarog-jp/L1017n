@@ -199,8 +199,8 @@ body.l1017-rank-privacy-open{overflow:hidden!important;overscroll-behavior:none}
 /* Keep the ranking scroll area and the mobile dock separated on the same viewport. */
 @media(max-width:680px){
   body.l1017-rank-open{
-    --rank-dock-height:78px;
-    --rank-dock-bottom:calc(12px + env(safe-area-inset-bottom,0px));
+    --rank-dock-height:64px;
+    --rank-dock-bottom:calc(8px + env(safe-area-inset-bottom,0px));
     --rank-dock-gap:12px;
   }
   html body.l1017-rank-open.l1017-live-ui:not(.auth-screen) #llBottomNav{

@@ -10,11 +10,22 @@
     padding:4px!important;
     border:1px solid #468dce!important;
     border-radius:22px!important;
-    background:linear-gradient(155deg,#153a65,#0c2342 62%,#0a1a32)!important;
+    background:linear-gradient(155deg,transparent,#07182ca8 62%,#061225d9) var(--dock-tint,#153a65)!important;
     box-shadow:0 7px 22px #020815a3,0 0 18px #2784d82b,inset 0 1px #8bc5ff24!important;
     -webkit-backdrop-filter:blur(16px) saturate(135%);
     backdrop-filter:blur(16px) saturate(135%);
   }
+  @media (prefers-reduced-motion:no-preference) {
+    html body.l1017-live-ui:not(.auth-screen) #llBottomNav {
+      transition:background-color 320ms ease-in-out!important;
+    }
+  }
+
+  #llBottomNav:has(> [data-ll-nav="orders"][aria-current="page"]) { --dock-tint:#1b416d; }
+  #llBottomNav:has(> [data-ll-nav="leaderboard"][aria-current="page"]) { --dock-tint:#254a80; }
+  #llBottomNav:has(> [data-ll-nav="wallet"][aria-current="page"]) { --dock-tint:#155473; }
+  #llBottomNav:has(> [data-ll-nav="account"][aria-current="page"]) { --dock-tint:#1b365c; }
+
   html body.l1017-live-ui #llBottomNav > button[data-ll-nav] {
     flex:1 1 0!important;
     min-height:50px!important;

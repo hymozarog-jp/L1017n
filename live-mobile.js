@@ -170,6 +170,7 @@
   function routeView(view) {
     if (typeof switchView !== "function") { notify("جاري تهيئة المتجر. حاول مرة ثانية."); return; }
     switchView(view);
+    if (view === "home" && chosen === "services") setCategory("all");
     updateNavigation(view);
   }
   function openGame(key) {
@@ -517,10 +518,10 @@
     nav.dataset.scrollMotion='visible';
     bindEvents(container, nav);
     window.dispatchEvent(new Event("l1017n:catalog-shell-ready"));
-    if(location.hash==="#llServicesSection"){
-      setCategory("services");
-      requestAnimationFrame(()=>q("#llServicesSection").scrollIntoView({block:"nearest"}));
-    }else renderCatalog();
+    if (location.hash === "#llServicesSection") {
+      history.replaceState(history.state, "", location.pathname + location.search);
+    }
+    renderCatalog();
     reveal([...container.querySelectorAll(".ll-reveal:not(.ll-shown)")]);
 
     const legacyGrid = q("#productGrid");

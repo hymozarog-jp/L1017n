@@ -17,8 +17,10 @@ h1 {margin:26px 0 18px;font-size:clamp(24px,6vw,38px)}
 .ranks {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,3vw,20px);list-style:none;margin:0;padding:0}
 .ranks li {min-width:0;overflow:hidden;border:1px solid var(--accent);border-radius:16px;background:#181e30}
 .ranks img {display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover}
-h2 {margin:0;padding:10px 4px;text-align:center;font-size:clamp(13px,3.6vw,18px);border-top:2px solid var(--accent)}
-.champ {--accent:#b07aff}.diamond {--accent:#59cffe}.gold {--accent:#ffcc61}.silver {--accent:#c3d0df}
+.rank-details {padding:10px 6px 12px;text-align:center;border-top:2px solid var(--accent)}
+.rank-details h2 {margin:0;font-size:clamp(13px,3.6vw,18px)}
+.rank-price {margin:4px 0 0;color:var(--accent);font-weight:750;font-variant-numeric:tabular-nums}
+.champ {--accent:#b07aff}.diamond {--accent:#59cffe}.gold {--accent:#ffcc61}.platinum {--accent:#82e8d0}
 </style>
 </head>
 <body>
@@ -26,10 +28,34 @@ h2 {margin:0;padding:10px 4px;text-align:center;font-size:clamp(13px,3.6vw,18px)
 <header><a href="./">‹ المتجر</a><strong dir="ltr">L1017n</strong></header>
 <h1>رانكات روكيت ليق</h1>
 <ul class="ranks">
-  <li class="champ"><img src="rocket-rank-champ.webp" width="480" height="480" alt=""><h2>رانك تشامب</h2></li>
-  <li class="diamond"><img src="rocket-rank-diamond.webp" width="480" height="480" alt=""><h2>رانك دايموند</h2></li>
-  <li class="gold"><img src="rocket-rank-gold.webp" width="480" height="480" alt=""><h2>رانك قولد</h2></li>
-  <li class="silver"><img src="rocket-rank-silver.webp" width="480" height="480" alt=""><h2>رانك سيلفر</h2></li>
+  <li class="gold">
+    <img src="rocket-rank-gold.webp" width="480" height="480" alt="">
+    <div class="rank-details">
+      <h2>رانك قولد</h2>
+      <p class="rank-price">5 د.ل</p>
+    </div>
+  </li>
+  <li class="platinum">
+    <img src="rocket-rank-platinum.webp" width="480" height="480" alt="">
+    <div class="rank-details">
+      <h2>رانك بلاتينيوم</h2>
+      <p class="rank-price">10 د.ل</p>
+    </div>
+  </li>
+  <li class="diamond">
+    <img src="rocket-rank-diamond.webp" width="480" height="480" alt="">
+    <div class="rank-details">
+      <h2>رانك دايموند</h2>
+      <p class="rank-price">15 د.ل</p>
+    </div>
+  </li>
+  <li class="champ">
+    <img src="rocket-rank-champ.webp" width="480" height="480" alt="">
+    <div class="rank-details">
+      <h2>رانك تشامب</h2>
+      <p class="rank-price">50 د.ل</p>
+    </div>
+  </li>
 </ul>
 </main>
 </body>

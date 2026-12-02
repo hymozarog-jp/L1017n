@@ -30,7 +30,7 @@
     psn: {name:"PlayStation Store",tag:"بطاقات بلايستيشن",color:"blue",art:"PS"}
   };
   const FILTERS = [["all","الجميع","grid"],["games","الألعاب","games"],["cards","بطاقات الهدايا","gift"],["subscriptions","الاشتراكات","subscriptions"],["services","الخدمات","services"]];
-  const ROCKET_RANKS = ["تشامب","دايموند","قولد","سيلفر"];
+  const ROCKET_RANKS = ["قولد","بلاتينيوم","دايموند","تشامب"];
   const HEROES = [
     {
       eyebrow:"ROBLOX • GAME TOP-UP",headline:"عالم روبلوكس",highlight:"باقات شحن لكل لاعب",

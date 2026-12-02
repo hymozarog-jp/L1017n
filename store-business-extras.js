@@ -25,7 +25,7 @@
    if(account&&!q("#l1017Loyalty")){
      const entry=document.createElement("button");
      entry.id="openMyPoints";entry.type="button";entry.className="points-entry";
-     entry.innerHTML='<span class="points-entry-icon" aria-hidden="true">'+pointsIcons.coin+'</span><span><b>نقاطي</b><small>مكافآت مشترياتك · حوّلها لرصيد</small></span><span class="points-entry-arrow" aria-hidden="true">‹</span>';
+     entry.innerHTML='<span class="points-entry-icon" aria-hidden="true">'+pointsIcons.coin+'</span><span><b>نقاطي</b><small id="accountPointsBalance">جاري جلب النقاط…</small><span class="points-entry-track" aria-hidden="true"><span id="accountPointsProgress"></span></span></span><span class="points-entry-arrow" aria-hidden="true">‹</span>';
      const accountMenu=account.querySelector(".account-core-settings");
      if(accountMenu)accountMenu.prepend(entry);
      else account.prepend(entry);
@@ -130,6 +130,10 @@
      :amount%100!==0?"للتحويل، اختار عددًا من مضاعفات 100."
      :!enough?"رصيد نقاطك لا يكفي للتحويل حاليًا.":"جاهز للتحويل إلى محفظتك.";
  }
+ function paintAccountPoints(message,percent=0){
+   q("#accountPointsBalance").textContent=message;
+   q("#accountPointsProgress").style.width=percent+"%";
+ }
  function paintPointsGoal(balance){
    const goal=Math.max(100,Math.ceil(balance/100)*100);
    const percent=Math.min(100,Math.max(0,balance/goal*100));
@@ -140,6 +144,7 @@
    q("#loyaltyProgressText").textContent=balance>=goal?"وصلت للهدف! حوّل نقاطك لرصيد."
      :balance===0?"أول طلب مكتمل يبدأ رحلة مكافأتك."
      :"باقي "+qty(goal-balance)+" نقطة وتوصل إلى "+cash(goal/100)+"!";
+   return {goal,percent};
  }
  async function loadLoyalty(){
    if(loyaltyLoading||!q("#l1017Loyalty"))return;
@@ -148,6 +153,7 @@
      if(!await getCurrentUser()){
        setMessage("#loyaltyStatus","سجّل دخولك عشان تظهر نقاطك.");
        loyaltyBalanceValue=0;paintPointsGoal(0);updatePointsPreview();
+       paintAccountPoints("سجّل دخولك لعرض نقاطك.");
        q("#loyaltyBalance").textContent="0";q("#loyaltyEarned").textContent="0";
        q("#loyaltyRedeemBtn").disabled=true;q("#loyaltyProgress").style.width="0%";
        q("#loyaltyProgressText").textContent="سجّل دخولك لعرض رصيد مكافآتك.";return;
@@ -156,7 +162,9 @@
      const balance=Math.max(0,Number(d?.points_balance)||0);
      q("#loyaltyBalance").textContent=qty(balance);
      q("#loyaltyEarned").textContent=qty(d?.points_earned);
-     loyaltyBalanceValue=balance;paintPointsGoal(balance);
+     loyaltyBalanceValue=balance;
+     const {goal,percent}=paintPointsGoal(balance);
+     paintAccountPoints(qty(balance)+" من "+qty(goal)+" نقطة",percent);
      const input=q("#loyaltyRedeemAmount");
      if(input&&balance>=100&&Number(input.value)>balance)input.value=String(Math.min(10000,Math.floor(balance/100)*100));
      updatePointsPreview();
@@ -164,6 +172,7 @@
      setMessage("#loyaltyStatus",balance>=100?'تقدر تستبدل النقاط الآن، وتنضاف لمحفظتك فورًا.':'نقاطك تزيد بعد اكتمال كل طلب. الطلبات السابقة للتفعيل لا تمنح نقاطًا بأثر رجعي.');
    }catch(e){
      loyaltyBalanceValue=null;updatePointsPreview();q("#loyaltyRedeemBtn").disabled=true;
+     paintAccountPoints("تعذّر جلب النقاط. اضغط للمحاولة.");
      setMessage("#loyaltyStatus","تعذر جلب النقاط. اضغط تحديث.", "warning");
    }finally{loyaltyLoading=false}
  }

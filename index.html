@@ -1073,12 +1073,14 @@ window.openDedicatedTopup=openDedicatedTopup;
 <script src="gamebox-all-package-menus.js?v=unified-package-back-20261124-1&all-packs1&package-back=2"></script>
 <link rel="stylesheet" href="robux-direct-menu.css?v=compact-checkout-20261110-1&open-menu2">
 <style>
-#robuxModal.robux-fixed-packs .robux-quantity-calculator[data-extra-robux]{display:block!important}
-#robuxModal [data-extra-robux] .rqc-step{font:700 30px/1 system-ui,sans-serif}
-#robuxModal [data-extra-robux] #robuxCustomQuantity{display:grid;place-items:center;background:#10172b!important}
-#robuxModal [data-extra-robux] .rqc-select{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+#robuxPurchaseScreen .robux-pack-multiplier{display:grid;grid-template-columns:minmax(0,1fr) 44px 34px 44px;align-items:center;gap:6px;margin:12px 0;padding:9px 12px;border:1px solid #695887;border-radius:14px;background:#211a35;color:#f3edff;font-weight:700}
+#robuxPurchaseScreen .robux-pack-multiplier button{min-width:44px;min-height:44px;border:1px solid #947ec2;border-radius:10px;background:#543b80;color:white;font:700 23px/1 system-ui,sans-serif;touch-action:manipulation}
+#robuxPurchaseScreen .robux-pack-multiplier button:disabled{opacity:.45}
+#robuxPurchaseScreen .robux-pack-multiplier output{text-align:center;font-variant-numeric:tabular-nums}
+#robuxPurchaseScreen .robux-pack-multiplier small{grid-column:1/-1;color:#e4d4fa}
+#robuxPurchaseScreen .robux-pack-multiplier small:empty{display:none}
 </style>
-<script src="robux-direct-menu.js?v=quantity-plus-20261204&checkout-sheet-20261118&compact-checkout-20261110-1&custom-qty-20261108-1"></script>
+<script src="robux-direct-menu.js?v=double-in-checkout-20261204&checkout-sheet-20261118&compact-checkout-20261110-1&custom-qty-20261108-1"></script>
 <script>
 (function(){
   const form=document.getElementById('topupForm');

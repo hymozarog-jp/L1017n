@@ -141,7 +141,7 @@ function walletTransactionRows(list){
  }).join('');
 }
 function initWalletShowcase(){const btn=$('#walletActionTopup');if(!btn||btn.dataset.ready)return;btn.dataset.ready='1';btn.onclick=()=>{const form=$('#topupForm'),gate=$('#libyanaTopupGate');(form&&form.style.display!=='none'?form:gate||form)?.scrollIntoView({behavior:'smooth',block:'start'})};$('#walletActionTransfer').onclick=()=>window.L1017nWalletLuxe?.openSend?.();$('#walletActionSend').onclick=()=>{if(window.L1017nWalletLuxe?.openSend)window.L1017nWalletLuxe.openSend();else toast('خدمة إرسال الرصيد غير مفعّلة حالياً')};$$('[data-wallet-filter]').forEach(b=>b.addEventListener('click',()=>{$$('[data-wallet-filter]').forEach(x=>x.classList.toggle('active',x===b));applyWalletTransactionFilter()}))}
-async function refreshHomeShowcase(){try{const user=await currentUser();const name=$('#homeGreetingName');if(name)name.textContent=user?(user.user_metadata?.full_name||user.user_metadata?.name||user.email?.split('@')[0]||'بك'):'بك';let balance=0;if(user){const {data}=await supabaseClient.from('wallet_accounts').select('balance').eq('user_id',user.id).maybeSingle();balance=Number(data?.balance||0)}if($('#homeBalanceValue'))$('#homeBalanceValue').textContent=balance.toFixed(3);if($('#homeMainBalance'))$('#homeMainBalance').textContent=balance.toFixed(3)+' د.ل'}catch(e){console.warn('Home wallet summary unavailable',e)}}
+async function refreshHomeShowcase(){try{const user=await currentUser();const name=$('#homeGreetingName');if(name)name.textContent=user?storeAccountDisplayName(user,'بك'):'بك';let balance=0;if(user){const {data}=await supabaseClient.from('wallet_accounts').select('balance').eq('user_id',user.id).maybeSingle();balance=Number(data?.balance||0)}if($('#homeBalanceValue'))$('#homeBalanceValue').textContent=balance.toFixed(3);if($('#homeMainBalance'))$('#homeMainBalance').textContent=balance.toFixed(3)+' د.ل'}catch(e){console.warn('Home wallet summary unavailable',e)}}
 $('#homeNoticeBtn')?.addEventListener('click',()=>toast('لا توجد إشعارات جديدة'));
 let topupModalProvider='libyana';
 function openTopupModal(){const m=$('#topupModal');if(!m)return;topupModalProvider='libyana';document.querySelectorAll('[data-modal-provider]').forEach(b=>b.classList.toggle('selected',b.dataset.modalProvider==='libyana'));m.classList.remove('hidden');document.body.classList.add('topup-modal-open');$('#topupModalClose')?.focus()}
@@ -828,6 +828,15 @@ async function renderCustomerHeaderWallet(user){
   amount.setAttribute('aria-label',error?'تعذر عرض رصيد المحفظة':shownBalance+' دينار ليبي');
   queueCustomerHeaderBalanceFit();
 }
+function storeAccountDisplayName(user,fallback='مستخدم'){
+ const meta=user.user_metadata||{};
+ const google=user.identities?.find(identity=>identity.provider==='google')?.identity_data||{};
+ const candidates=[meta.full_name,meta.name,google.full_name,google.name,meta.given_name,google.given_name,user.email?.split('@')[0]];
+ return candidates.find(value=>typeof value==='string'&&value.trim())?.trim()||fallback;
+}
+function storeAccountInitial(name){
+ return (name.match(/\p{L}/u)?.[0]||'م').toUpperCase();
+}
 // Trust only Google avatar hosts or the signed-in user's own uploaded Supabase image.
 function approvedProfilePhoto(user){
  if(!user)return '';
@@ -853,9 +862,8 @@ function renderGoogleHeaderAvatar(user){
    if(welcomeName)welcomeName.textContent='';
    btn.classList.add('hidden','no-image');img.removeAttribute('src');return;
  }
- const meta=user.user_metadata||{};
- const name=String(meta.full_name||meta.name||meta.given_name||user.email?.split('@')[0]||'م').trim();
- fallback.textContent=name.slice(0,1).toUpperCase()||'م';
+ const name=storeAccountDisplayName(user);
+ fallback.textContent=storeAccountInitial(name);
  if(welcomeName)welcomeName.textContent=name;
  if(welcome)welcome.classList.remove('hidden');
  const photo=approvedProfilePhoto(user);
@@ -895,7 +903,7 @@ function paintGoldAccountIdentity(user,name){
  }
  const shortId=document.getElementById('accountModernId');
  if(shortId)shortId.textContent=accountDisplayPhone||'—';
- const initial=String(name||'م').slice(0,1).toUpperCase();
+ const initial=storeAccountInitial(name);
  const photo=approvedProfilePhoto(user);
  avatar.textContent=initial;
  if(photo){
@@ -958,7 +966,7 @@ async function refreshAccountBalanceSummary(user){
  })();
  await Promise.all([walletTask,spendTask]);
 }
-async function renderAccountCore(){const user=await currentUser();void refreshAccountBalanceSummary(user);renderGoogleHeaderAvatar(user);const modernCard=document.getElementById('accountModern');if(modernCard){modernCard.classList.toggle('hidden',!user);if(user){const m=user.user_metadata||{};const name=m.full_name||m.name||user.email?.split('@')[0]||'مستخدم';document.getElementById('accountModernName').textContent=name;document.getElementById('accountModernEmail').textContent=user.email||'';paintGoldAccountIdentity(user,name);document.getElementById('accountMemberSince').textContent=user.created_at?new Date(user.created_at).toLocaleDateString('ar-LY',{month:'2-digit',year:'numeric'}):'—';}}document.body.classList.toggle('auth-screen',!user&&!$('#accountView')?.classList.contains('hidden'));renderCustomerHeaderWallet(user);let profile=$('#signedInProfile');if(!profile){profile=document.createElement('div');profile.id='signedInProfile';profile.style.cssText='display:flex;align-items:center;gap:14px;text-align:right;padding:14px;margin:12px 0;border:1px solid var(--border-color,#ddd);border-radius:16px';const title=$('#accountTitle');title.parentNode.insertBefore(profile,title.nextSibling)}const accountBtn=$('#accountBtn');if(user){const meta=user.user_metadata||{};const displayName=meta.full_name||meta.name||meta.given_name||user.email?.split('@')[0]||'مستخدم';const {data:nickData}=await supabaseClient.from('leaderboard_profiles').select('nickname').eq('user_id',user.id).maybeSingle();const nickname=nickData?.nickname||'';if(accountBtn)accountBtn.textContent=nickname||'حسابي ↗';const avatar=meta.avatar_url||meta.picture||'';profile.classList.remove('hidden');profile.innerHTML=(avatar?'<img src="'+escapeHtml(avatar)+'" alt="الصورة الشخصية" referrerpolicy="no-referrer" style="width:64px;height:64px;border-radius:50%;object-fit:cover;flex-shrink:0" onerror="this.style.display=&quot;none&quot;">':'<div style="width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--surface-2,#eee);font-size:24px;flex-shrink:0">'+escapeHtml((nickname||displayName).slice(0,1).toUpperCase())+'</div>')+'<div style="min-width:0"><strong style="display:block;font-size:1.05rem">'+escapeHtml(nickname||displayName)+'</strong><span style="display:block;overflow-wrap:anywhere;opacity:.8">'+escapeHtml(user.email||'')+'</span><small style="opacity:.7">تم تسجيل الدخول بنجاح</small></div>';$('#accountTitle').textContent='أهلاً بيك في L1017n';$('#accountText').textContent='حسابك وطلباتك محفوظة مع تسجيل دخولك. أهلاً بعودتك.';$('#authForm').classList.add('hidden');$('#googleSignInBtn')?.classList.add('hidden');$('#logoutBtn').classList.remove('hidden')}else{if(accountBtn)accountBtn.textContent='حسابي ↗';profile.classList.add('hidden');profile.innerHTML='';$('#accountTitle').textContent='أهلاً بيك في L1017n';$('#accountText').textContent='إذا دخلت قبل، اختار نفس حساب Google أو بريدك السابق، وبترجع إلى حسابك وطلباتك.';$('#authForm').classList.remove('hidden');$('#googleSignInBtn')?.classList.remove('hidden');$('#logoutBtn').classList.add('hidden')}// Phone is a unique account identifier, not proof of SIM ownership.
+async function renderAccountCore(){const user=await currentUser();void refreshAccountBalanceSummary(user);renderGoogleHeaderAvatar(user);const modernCard=document.getElementById('accountModern');if(modernCard){modernCard.classList.toggle('hidden',!user);if(user){const name=storeAccountDisplayName(user);document.getElementById('accountModernName').textContent=name;document.getElementById('accountModernEmail').textContent=user.email||'';paintGoldAccountIdentity(user,name);document.getElementById('accountMemberSince').textContent=user.created_at?new Date(user.created_at).toLocaleDateString('ar-LY',{month:'2-digit',year:'numeric'}):'—';}}document.body.classList.toggle('auth-screen',!user&&!$('#accountView')?.classList.contains('hidden'));renderCustomerHeaderWallet(user);let profile=$('#signedInProfile');if(!profile){profile=document.createElement('div');profile.id='signedInProfile';profile.style.cssText='display:flex;align-items:center;gap:14px;text-align:right;padding:14px;margin:12px 0;border:1px solid var(--border-color,#ddd);border-radius:16px';const title=$('#accountTitle');title.parentNode.insertBefore(profile,title.nextSibling)}const accountBtn=$('#accountBtn');if(user){const meta=user.user_metadata||{};const displayName=storeAccountDisplayName(user);const {data:nickData}=await supabaseClient.from('leaderboard_profiles').select('nickname').eq('user_id',user.id).maybeSingle();const nickname=nickData?.nickname||'';if(accountBtn)accountBtn.textContent=nickname||'حسابي ↗';const avatar=meta.avatar_url||meta.picture||'';profile.classList.remove('hidden');profile.innerHTML=(avatar?'<img src="'+escapeHtml(avatar)+'" alt="الصورة الشخصية" referrerpolicy="no-referrer" style="width:64px;height:64px;border-radius:50%;object-fit:cover;flex-shrink:0" onerror="this.style.display=&quot;none&quot;">':'<div style="width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--surface-2,#eee);font-size:24px;flex-shrink:0">'+escapeHtml(storeAccountInitial(nickname||displayName))+'</div>')+'<div style="min-width:0"><strong style="display:block;font-size:1.05rem">'+escapeHtml(nickname||displayName)+'</strong><span style="display:block;overflow-wrap:anywhere;opacity:.8">'+escapeHtml(user.email||'')+'</span><small style="opacity:.7">تم تسجيل الدخول بنجاح</small></div>';$('#accountTitle').textContent='أهلاً بيك في L1017n';$('#accountText').textContent='حسابك وطلباتك محفوظة مع تسجيل دخولك. أهلاً بعودتك.';$('#authForm').classList.add('hidden');$('#googleSignInBtn')?.classList.add('hidden');$('#logoutBtn').classList.remove('hidden')}else{if(accountBtn)accountBtn.textContent='حسابي ↗';profile.classList.add('hidden');profile.innerHTML='';$('#accountTitle').textContent='أهلاً بيك في L1017n';$('#accountText').textContent='إذا دخلت قبل، اختار نفس حساب Google أو بريدك السابق، وبترجع إلى حسابك وطلباتك.';$('#authForm').classList.remove('hidden');$('#googleSignInBtn')?.classList.remove('hidden');$('#logoutBtn').classList.add('hidden')}// Phone is a unique account identifier, not proof of SIM ownership.
 let phoneGate=$('#accountPhoneGate');
 if(!phoneGate){phoneGate=document.createElement('div');phoneGate.id='accountPhoneGate';phoneGate.className='panel';phoneGate.style.cssText='padding:16px;margin:14px 0';profile.parentNode.insertBefore(phoneGate,profile.nextSibling)}
 if(user){
@@ -980,7 +988,7 @@ if(user){
  if(phoneError)phoneGate.innerHTML='<p>تعذر التحقق من رقم الهاتف. حاول تحديث الصفحة.</p>';
 }else{phoneGate.innerHTML='';phoneGate.classList.add('hidden')}
 if(user)phoneGate.classList.remove('hidden');
-const modern=$('#accountModern');if(modern){modern.classList.toggle('hidden',!user);if(user){const m=user.user_metadata||{};const display=m.full_name||m.name||user.email?.split('@')[0]||'مستخدم';$('#accountModernName').textContent=display;$('#accountModernEmail').textContent=user.email||'';paintGoldAccountIdentity(user,display);$('#accountMemberSince').textContent=user.created_at?new Date(user.created_at).toLocaleDateString('ar-LY',{month:'2-digit',year:'numeric'}):'—';}}if(typeof window.renderLeaderboardProfile==='function'){
+const modern=$('#accountModern');if(modern){modern.classList.toggle('hidden',!user);if(user){const display=storeAccountDisplayName(user);$('#accountModernName').textContent=display;$('#accountModernEmail').textContent=user.email||'';paintGoldAccountIdentity(user,display);$('#accountMemberSince').textContent=user.created_at?new Date(user.created_at).toLocaleDateString('ar-LY',{month:'2-digit',year:'numeric'}):'—';}}if(typeof window.renderLeaderboardProfile==='function'){
   try{await window.renderLeaderboardProfile()}catch(err){console.warn('[account/leaderboard] Optional rank widget failed:',err)}
  }
  if(typeof window.renderResalaOtp==='function'){
@@ -1232,8 +1240,7 @@ function showKnownSessionQuickly(user){
  if(modern){
   modern.classList.toggle('hidden',!user);
   if(user){
-   const meta=user.user_metadata||{};
-   const display=String(meta.full_name||meta.name||meta.given_name||user.email?.split('@')[0]||'مستخدم');
+   const display=storeAccountDisplayName(user);
    const name=$('#accountModernName'),email=$('#accountModernEmail');
    if(name)name.textContent=display;
    if(email)email.textContent=user.email||'';
@@ -1242,7 +1249,7 @@ function showKnownSessionQuickly(user){
  }
  const greeting=$('#homeGreetingName');
  if(greeting)greeting.textContent=user?
-  (user.user_metadata?.full_name||user.user_metadata?.name||user.email?.split('@')[0]||'بك'):'بك';
+  storeAccountDisplayName(user,'بك'):'بك';
  if(!RECOVERY_LINK){
   $('#authForm')?.classList.toggle('hidden',!!user);
   $('#googleSignInBtn')?.classList.toggle('hidden',!!user);
@@ -1870,14 +1877,14 @@ async function openPersonalDetails(options={}){
  const {data:localAuth}=await supabaseClient.auth.getSession();
  const user=localAuth?.session?.user||await currentUser();
  if(!user)return;
- const meta=user.user_metadata||{},name=meta.full_name||meta.name||user.email?.split('@')[0]||'مستخدم';
+ const name=storeAccountDisplayName(user);
  if(!page){page=document.createElement('div');page.id='personalDetailsPage';document.body.appendChild(page)}
  page.innerHTML=
   '<div class="personal-page-shell">'+
    '<div class="personal-page-header"><button type="button" id="personalBack" aria-label="رجوع إلى حسابي">'+
     '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>'+
     '<div><small>إعدادات حسابك</small><h2>المعلومات الشخصية</h2></div></div>'+
-   '<div class="personal-page-user"><div class="personal-page-avatar">'+escapeHtml(name.slice(0,1).toUpperCase())+'</div>'+
+   '<div class="personal-page-user"><div class="personal-page-avatar">'+escapeHtml(storeAccountInitial(name))+'</div>'+
     '<div><strong id="personalDisplayName">'+escapeHtml(name)+'</strong><span dir="ltr">'+escapeHtml(user.email||'')+'</span></div></div>'+
    '<div class="personal-page-group-heading"><h3>بيانات الحساب</h3><span>معلوماتك الخاصة</span></div>'+
    '<form id="personalDetailsForm"><div class="personal-page-fields">'+
@@ -1941,8 +1948,8 @@ async function openPersonalDetails(options={}){
    status.textContent='تم حفظ الاسم بنجاح';
    page.querySelector('#personalDisplayName').textContent=value;
    const avatarInitial=page.querySelector('.premium-avatar-initial');
-   if(avatarInitial)avatarInitial.textContent=value.slice(0,1).toUpperCase();
-   else page.querySelector('.personal-page-avatar').textContent=value.slice(0,1).toUpperCase();
+   if(avatarInitial)avatarInitial.textContent=storeAccountInitial(value);
+   else page.querySelector('.personal-page-avatar').textContent=storeAccountInitial(value);
    document.getElementById('accountModernName').textContent=value;
    paintGoldAccountIdentity(user,value);
    try{const updated=(await supabaseClient.auth.getUser()).data?.user;if(updated)renderGoogleHeaderAvatar(updated)}catch(_){}

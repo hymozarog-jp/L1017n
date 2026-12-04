@@ -17,9 +17,9 @@
     controls.className='robux-pack-multiplier';
     controls.setAttribute('aria-label','عدد الباقات');
     controls.innerHTML='<span>عدد الباقات</span>'
-      +'<button type="button" data-pack-minus aria-label="الرجوع إلى باقة واحدة" disabled>−</button>'
+      +'<button type="button" data-pack-minus aria-label="إنقاص باقة واحدة" disabled>−</button>'
       +'<output aria-label="عدد الباقات">1</output>'
-      +'<button type="button" data-pack-plus aria-label="مضاعفة كمية الباقة">+</button>'
+      +'<button type="button" data-pack-plus aria-label="إضافة باقة أخرى">+</button>'
       +'<small role="status"></small>';
     summary.after(controls);
     const minus=controls.querySelector('[data-pack-minus]');
@@ -29,8 +29,13 @@
     let count=1;
     let changing=false;
     async function change(next){
-      if(changing||next===count||box.querySelector('#submitRobloxPurchase')?.textContent.startsWith('جاري'))return;
+      if(changing||next<1||next===count||box.querySelector('#submitRobloxPurchase')?.textContent.startsWith('جاري'))return;
+      const control=next>count?plus:minus;
       const quantity=baseQuantity*next;
+      if(quantity>100000){
+        status.textContent='الحد الأقصى للطلب 100,000 روبوكس.';
+        return;
+      }
       if(!canBuyRobuxPackage({amount:quantity})){
         status.textContent='الكمية المطلوبة تتجاوز المخزون المتاح.';
         return;
@@ -79,12 +84,12 @@
         box.inert=false;
         changing=false;
         minus.disabled=count===1;
-        plus.disabled=count===2;
-        if(screen.isConnected)(count===1?plus:minus).focus({preventScroll:true});
+        plus.disabled=false;
+        if(screen.isConnected)(control.disabled?plus:control).focus({preventScroll:true});
       }
     }
-    plus.addEventListener('click',()=>void change(2));
-    minus.addEventListener('click',()=>void change(1));
+    plus.addEventListener('click',()=>void change(count+1));
+    minus.addEventListener('click',()=>void change(count-1));
   }
   function openMenu(tile){
     if(busy||!tile||tile.disabled)return;

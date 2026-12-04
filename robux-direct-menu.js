@@ -4,88 +4,88 @@
   'use strict';
   document.documentElement.classList.add('gb-robux-direct-menu');
   var busy=false;
-  function mountQuantityPicker(modal){
-    const grid=modal.querySelector('.robux-store-box .package-grid');
-    if(!grid||modal.dataset.checkoutWallet!=='libyana'||modal.querySelector('[data-extra-robux]'))return;
-    const panel=document.createElement('section');
-    panel.className='robux-quantity-calculator';
-    panel.setAttribute('data-extra-robux','');
-    panel.setAttribute('aria-labelledby','extraRobuxHeading');
-    panel.innerHTML='<h2 class="rqc-label" id="extraRobuxHeading">اختار كمية الروبوكس</h2>'
-      +'<div class="rqc-picker">'
-      +'<button type="button" class="rqc-step" data-change="25" aria-label="زيادة الكمية 25 روبوكس">+</button>'
-      +'<output id="robuxCustomQuantity" class="rqc-input-box" aria-label="كمية الروبوكس">100</output>'
-      +'<button type="button" class="rqc-step" data-change="-25" aria-label="خفض الكمية 25 روبوكس">−</button></div>'
-      +'<p class="rqc-stock-hint" role="status"></p>'
-      +'<button type="button" class="rqc-select robux-custom-package" disabled><strong>100 روبوكس</strong><small></small><span>متابعة</span></button>';
-    grid.before(panel);
-    const amount=panel.querySelector('output');
-    const status=panel.querySelector('[role="status"]');
-    const increase=panel.querySelector('[data-change="25"]');
-    const decrease=panel.querySelector('[data-change="-25"]');
-    const buy=panel.querySelector('.robux-custom-package');
-    let quantity=100;
-    let revision=0;
-    let timer;
-    function limit(){
-      if(!robuxStockLoaded)return 0;
-      return robuxUnlimited?100000:Math.min(robuxAvailable,100000);
-    }
-    function update(){
-      const quoteRevision=++revision;
-      const maximum=limit();
-      clearTimeout(timer);
-      amount.textContent=String(quantity);
-      increase.disabled=quantity>=maximum;
-      decrease.disabled=quantity<=100;
-      buy.disabled=true;
-      delete buy.dataset.robux;
-      delete buy.dataset.customPrice;
-      buy.querySelector('strong').textContent=quantity+' روبوكس';
-      buy.querySelector('small').textContent='';
-      if(!robuxStockLoaded){status.textContent='جاري التحقق من المخزون…';return;}
-      if(quantity>maximum){status.textContent='الكمية المختارة تتجاوز المخزون المتاح.';return;}
-      status.textContent='جاري حساب السعر…';
-      timer=setTimeout(async()=>{
-        if(!panel.isConnected||modal.classList.contains('hidden'))return;
-        try{
+  function mountPackMultiplier({modal,tile,box,screen,sheet,summary,product,price}){
+    const wallet=modal.dataset.checkoutWallet;
+    if(wallet!=='libyana')return;
+    const packages=robuxPackagesForWallet(wallet);
+    const base=packages.find(pack=>String(pack.id)===tile.dataset.robux);
+    if(!base)return;
+    const baseQuantity=Number(base.amount);
+    const home=modal.querySelector('.robux-store-box');
+    if(!home)return;
+    const controls=document.createElement('section');
+    controls.className='robux-pack-multiplier';
+    controls.setAttribute('aria-label','عدد الباقات');
+    controls.innerHTML='<span>عدد الباقات</span>'
+      +'<button type="button" data-pack-minus aria-label="الرجوع إلى باقة واحدة" disabled>−</button>'
+      +'<output aria-label="عدد الباقات">1</output>'
+      +'<button type="button" data-pack-plus aria-label="مضاعفة كمية الباقة">+</button>'
+      +'<small role="status"></small>';
+    summary.after(controls);
+    const minus=controls.querySelector('[data-pack-minus]');
+    const plus=controls.querySelector('[data-pack-plus]');
+    const amount=controls.querySelector('output');
+    const status=controls.querySelector('[role="status"]');
+    let count=1;
+    let changing=false;
+    async function change(next){
+      if(changing||next===count||box.querySelector('#submitRobloxPurchase')?.textContent.startsWith('جاري'))return;
+      const quantity=baseQuantity*next;
+      if(!canBuyRobuxPackage({amount:quantity})){
+        status.textContent='الكمية المطلوبة تتجاوز المخزون المتاح.';
+        return;
+      }
+      changing=true;
+      plus.disabled=minus.disabled=true;
+      box.inert=true;
+      status.textContent='جاري تحديث الكمية…';
+      let custom;
+      try{
+        const fixed=next===1?base:packages.find(pack=>Number(pack.amount)===quantity);
+        let total=Number(fixed?.price);
+        let id=String(fixed?.id||'');
+        if(!fixed){
           const {data,error}=await supabaseClient.rpc('quote_custom_robux',{p_amount:quantity});
-          if(quoteRevision!==revision||!panel.isConnected)return;
-          const total=Number(data);
-          if(error||!Number.isFinite(total)||total<=0)throw new Error('quote_unavailable');
-          const price=total.toFixed(2)+' د.ل';
-          buy.dataset.robux='custom:'+quantity;
-          buy.dataset.customPrice=String(total);
-          buy.querySelector('small').textContent=price;
-          buy.setAttribute('aria-label','متابعة شراء '+quantity+' روبوكس بسعر '+price);
-          status.textContent='الإجمالي '+price;
-          buy.disabled=false;
-        }catch(_){
-          if(quoteRevision===revision&&panel.isConnected)status.textContent='تعذّر حساب السعر. غيّر الكمية وحاول مرة ثانية.';
+          if(error)throw error;
+          total=Number(data);
+          id='custom:'+quantity;
         }
-      },160);
+        if(!screen.isConnected)return;
+        if(!Number.isFinite(total)||total<=0||!canBuyRobuxPackage({amount:quantity}))throw new Error('quantity_unavailable');
+        const username=box.querySelector('#robloxUsername')?.value;
+        if(!fixed){
+          custom=document.createElement('span');
+          custom.hidden=true;
+          custom.className='robux-custom-package selected';
+          custom.dataset.robux=id;
+          custom.dataset.customPrice=String(total);
+          home.appendChild(custom);
+        }
+        home.appendChild(box);
+        const prepared=window.selectPackage(id);
+        sheet.appendChild(box);
+        if(await prepared===false||!box.querySelector('#purchaseForm'))throw new Error('checkout_unavailable');
+        const input=box.querySelector('#robloxUsername');
+        if(input&&username)input.value=username;
+        count=next;
+        amount.textContent=String(count);
+        product.textContent=quantity+' روبوكس';
+        price.textContent=total.toFixed(2)+' د.ل';
+        status.textContent='';
+      }catch(_){
+        status.textContent='تعذّر تحديث الكمية. حاول مرة ثانية.';
+      }finally{
+        custom?.remove();
+        box.inert=false;
+        changing=false;
+        minus.disabled=count===1;
+        plus.disabled=count===2;
+        if(screen.isConnected)(count===1?plus:minus).focus({preventScroll:true});
+      }
     }
-    increase.addEventListener('click',()=>{quantity=Math.min(quantity+25,limit());update();});
-    decrease.addEventListener('click',()=>{quantity=Math.max(quantity-25,100);update();});
-    panel.addEventListener('robux-refresh-quote',update);
-    update();
+    plus.addEventListener('click',()=>void change(2));
+    minus.addEventListener('click',()=>void change(1));
   }
-  let observedModal;
-  const modalObserver=new MutationObserver(()=>mountQuantityPicker(observedModal));
-  function watchRobuxModal(){
-    const modal=document.getElementById('robuxModal');
-    if(modal===observedModal)return;
-    modalObserver.disconnect();
-    observedModal=modal;
-    if(!modal)return;
-    mountQuantityPicker(modal);
-    modalObserver.observe(modal,{childList:true});
-  }
-  new MutationObserver(watchRobuxModal).observe(document.body,{childList:true});
-  watchRobuxModal();
-  document.addEventListener('robux-inventory-updated',event=>{
-    event.target.querySelector('[data-extra-robux]')?.dispatchEvent(new Event('robux-refresh-quote'));
-  },true);
   function openMenu(tile){
     if(busy||!tile||tile.disabled)return;
     var modal=tile.closest('#robuxModal');
@@ -93,7 +93,7 @@
     if(!modal||!box)return;
     busy=true;
     tile.setAttribute('aria-busy','true');
-    modal.querySelectorAll('.robux-package,.robux-custom-package').forEach(function(item){
+    modal.querySelectorAll('.robux-package').forEach(function(item){
       var on=item===tile;
       item.classList.toggle('selected',on);
       var marker=item.querySelector('.robux-plus');
@@ -141,6 +141,7 @@
       var sheet=document.createElement('div');
       sheet.className='robux-purchase-sheet';
       sheet.append(top,heading,summary,box);
+      mountPackMultiplier({modal,tile,box,screen,sheet,summary,product,price});
       screen.appendChild(sheet);
       box.style.display='block';
       var close=function(){
@@ -148,7 +149,7 @@
         if(home&&box.isConnected)home.appendChild(box);
         box.style.display='none';
         screen.remove();
-        modal.querySelectorAll('.robux-package.selected,.robux-custom-package.selected').forEach(function(item){
+        modal.querySelectorAll('.robux-package.selected').forEach(function(item){
           item.classList.remove('selected');
           var marker=item.querySelector('.robux-plus');
           if(marker)marker.textContent='＋';
@@ -170,7 +171,7 @@
     });
   }
   document.addEventListener('click',function(event){
-    var tile=event.target&&event.target.closest&&event.target.closest('#robuxModal :is(.robux-package,.robux-custom-package)[data-robux]');
+    var tile=event.target&&event.target.closest&&event.target.closest('#robuxModal .robux-package[data-robux]');
     if(!tile||tile.disabled)return;
     event.preventDefault();
     event.stopPropagation();

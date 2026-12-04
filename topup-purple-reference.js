@@ -333,10 +333,16 @@
       clearTimeout(timeout);
     }
     if(transferDetails.hidden||receiverInput.value!==receiver)return;
-    copyFeedback.dataset.kind=copied?'success':'error';
-    copyFeedback.textContent=copied
-      ?'✓ تم نسخ رقم ليبيانا للمتجر.'
-      :'تعذّر النسخ التلقائي. اضغط مطوّلًا على الرقم لنسخه.';
+    const tone=copied?'success':'error';
+    const notice=copied?'تم نسخ رقم المتجر':'تعذّر نسخ الرقم';
+    const detail=copied?'الرقم جاهز للصق في تطبيق التحويل.':'اضغط مطوّلًا على الرقم لنسخه.';
+    if(window.L1017nToast){
+      copyFeedback.textContent='';
+      window.L1017nToast.show(notice,tone,{detail});
+    }else{
+      copyFeedback.dataset.kind=tone;
+      copyFeedback.textContent=notice+'. '+detail;
+    }
     if(!copied){receiverInput.focus({preventScroll:true});receiverInput.select();}
   });
   function sync(){

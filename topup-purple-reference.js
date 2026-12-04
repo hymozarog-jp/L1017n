@@ -64,7 +64,7 @@
     '<section class="dt-card dt-purple-form" aria-labelledby="dtPurpleTitle">'+
       '<div class="dt-purple-form-top"><span class="dt-purple-form-icon" aria-hidden="true">'+illustration('ussd')+'</span><span class="dt-manual-logo" aria-hidden="true" hidden>'+illustration('manual')+'</span><div class="dt-transfer-heading-copy"><h2 id="dtPurpleTitle" tabindex="-1">بيانات التحويل</h2><p>اختر رقمك وحدّد مبلغ التحويل</p></div><button type="button" class="dt-manual-close" data-manual-back aria-label="الرجوع لطرق الشحن" hidden>'+svg('close')+'</button></div>'+
       '<div class="dt-purple-field dt-sender-field"><label for="dtPickSender"><span class="dt-purple-field-icon">'+svg('user')+'</span><span>الرقم المحوّل منه</span></label><div class="dt-sender-picker"><select id="dtSender" hidden disabled><option value="">جاري تحميل أرقامك…</option></select><button id="dtPickSender" type="button" aria-haspopup="dialog" aria-describedby="dtSenderCount" disabled><span>جاري تحميل أرقامك…</span>'+svg('chevron')+'</button><button id="dtAddSender" type="button">'+svg('addPhone')+'<span>إضافة رقم</span></button></div><small id="dtSenderCount" class="dt-sender-count" role="status"></small></div>'+
-      '<div class="dt-purple-field"><label for="dtReceiver"><span class="dt-purple-field-icon">'+svg('exchange')+'</span><span>الرقم المحوّل إليه</span></label><div class="dt-purple-receiver"><input id="dtReceiver" type="text" dir="ltr" value="—" readonly aria-label="رقم المتجر المحوّل إليه"><button class="dt-copy" type="button" aria-label="نسخ رقم المتجر" title="نسخ الرقم">'+svg('copy')+'<span class="dt-copy-label" hidden>نسخ</span></button></div></div>'+
+      '<div class="dt-purple-field"><label for="dtReceiver"><span class="dt-purple-field-icon">'+svg('exchange')+'</span><span>الرقم المحوّل إليه</span></label><div class="dt-purple-receiver"><input id="dtReceiver" type="text" dir="ltr" value="—" readonly aria-label="رقم المتجر المحوّل إليه"><button class="dt-copy" type="button" aria-label="نسخ رقم المتجر" title="نسخ الرقم">'+svg('copy')+'<span class="dt-copy-label" hidden>نسخ</span></button></div><p id="dtCopyFeedback" class="dt-copy-feedback" role="status" aria-atomic="true"></p></div>'+
       '<div class="dt-purple-field"><label for="dtAmount"><span class="dt-purple-field-icon">'+svg('coins')+'</span><span>المبلغ المحوّل</span></label><div class="dt-purple-amount"><input id="dtAmount" type="text" inputmode="numeric" autocomplete="off" dir="ltr" placeholder="مثال: 10" maxlength="5" aria-label="قيمة المبلغ بالدينار الليبي"><span>د.ل</span></div></div>'+
       '<p class="dt-purple-message" id="dtPhoneStatus" role="status" aria-live="polite">اختار طريقة شحن ليبيانا أولًا.</p>'+
       '<div class="dt-transfer-actions"><button class="dt-purple-submit" id="dtConfirm" type="button">'+svg('check')+'<span>متابعة الشحن</span></button><button type="button" class="dt-manual-cancel" data-manual-back hidden>إلغاء</button></div>'+
@@ -136,6 +136,7 @@
   const msg=panel.querySelector('#dtPhoneStatus');
   const confirm=panel.querySelector('#dtConfirm');
   const copy=panel.querySelector('.dt-copy');
+  const copyFeedback=panel.querySelector('#dtCopyFeedback');
   const fallback=panel.querySelector('#dtFallback');
   const methodMenu=panel.querySelector('.dt-topup-methods');
   const transferDetails=panel.querySelector('#dtTransferDetails');
@@ -242,6 +243,7 @@
     event.preventDefault();
     const previous=method;
     method=null;
+    copyFeedback.textContent='';
     transferDetails.hidden=true;
     refreshMethodActions();
     openMethodMenu();
@@ -315,14 +317,34 @@
     message(helperText(),'');
   });
   copy.addEventListener('click',async()=>{
-    const receiver=window.L1017nDirectTransfer?.receiver;
-    if(!receiver)return;
-    try{await navigator.clipboard.writeText(receiver);window.L1017nToast?.show("تم نسخ رقم شحن ليبيانا","success",{detail:"الرقم جاهز للصق في تطبيق التحويل."});}
-    catch(_){receiverInput.focus();receiverInput.select();window.L1017nToast?.show("تعذّر النسخ. حدّد الرقم وانسخه يدويًا.","error");}
+    const receiver=receiverInput.value;
+    if(!normalize(receiver))return;
+    let copied=false;
+    let timeout;
+    try{
+      await Promise.race([
+        navigator.clipboard.writeText(receiver),
+        new Promise((_,reject)=>{timeout=setTimeout(reject,1800);})
+      ]);
+      copied=true;
+    }catch(_){
+      // Keep the displayed number selectable when clipboard permission fails.
+    }finally{
+      clearTimeout(timeout);
+    }
+    if(transferDetails.hidden||receiverInput.value!==receiver)return;
+    copyFeedback.dataset.kind=copied?'success':'error';
+    copyFeedback.textContent=copied
+      ?'✓ تم نسخ رقم ليبيانا للمتجر.'
+      :'تعذّر النسخ التلقائي. اضغط مطوّلًا على الرقم لنسخه.';
+    if(!copied){receiverInput.focus({preventScroll:true});receiverInput.select();}
   });
   function sync(){
     const receiver=window.L1017nDirectTransfer?.receiver;
-    if(receiver&&receiverInput.value!==receiver)receiverInput.value=receiver;
+    if(receiver&&receiverInput.value!==receiver){
+      receiverInput.value=receiver;
+      copyFeedback.textContent='';
+    }
     const shop=normalize(receiver);
     if(shop&&normalize(sender.value)===shop){
       sender.value='';

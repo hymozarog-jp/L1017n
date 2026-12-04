@@ -1464,3 +1464,20 @@ html,body{
   background: #291e3a;
   color: #f0e5ff;
 }
+
+
+#topupDedicatedPage .dt-copy-feedback {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+#topupDedicatedPage .dt-copy-feedback:not(:empty) {
+  margin-top: 7px;
+}
+#topupDedicatedPage .dt-copy-feedback[data-kind="success"] {
+  color: #abf1cd;
+}
+#topupDedicatedPage .dt-copy-feedback[data-kind="error"] {
+  color: #ffc6c4;
+}

@@ -1072,7 +1072,13 @@ window.openDedicatedTopup=openDedicatedTopup;
 <link rel="stylesheet" href="gamebox-all-package-menus.css?v=all-packs2">
 <script src="gamebox-all-package-menus.js?v=unified-package-back-20261124-1&all-packs1&package-back=2"></script>
 <link rel="stylesheet" href="robux-direct-menu.css?v=compact-checkout-20261110-1&open-menu2">
-<script src="robux-direct-menu.js?v=checkout-sheet-20261118&compact-checkout-20261110-1&custom-qty-20261108-1"></script>
+<style>
+#robuxModal.robux-fixed-packs .robux-quantity-calculator[data-extra-robux]{display:block!important}
+#robuxModal [data-extra-robux] .rqc-step{font:700 30px/1 system-ui,sans-serif}
+#robuxModal [data-extra-robux] #robuxCustomQuantity{display:grid;place-items:center;background:#10172b!important}
+#robuxModal [data-extra-robux] .rqc-select{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+</style>
+<script src="robux-direct-menu.js?v=quantity-plus-20261204&checkout-sheet-20261118&compact-checkout-20261110-1&custom-qty-20261108-1"></script>
 <script>
 (function(){
   const form=document.getElementById('topupForm');

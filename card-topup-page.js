@@ -136,7 +136,7 @@
      $(".ct-success").hidden=false;
      $(".ct-current-step").textContent="تم إرسال الطلب للمراجعة";
      $$(".ct-card-code").forEach(input=>{input.value=""});
-     setMessage("تم تسجيل طلب الكروت بأمان. أرقامها محفوظة مشفّرة في لوحة مسؤول المتجر.");
+     setMessage("تم استلام طلبك. الرصيد يُضاف لمحفظة ليبيانا بعد اعتماد الكروت.");
      // The backend has encrypted the submitted codes; wipe input values locally.
    }catch(e){
      setMessage((e.message||"تعذر إتمام الطلب.")+(e.saved?" لا تغيّر الكروت واضغط تسجيل الطلب مرة ثانية لإعادة المحاولة.":""),true);

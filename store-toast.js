@@ -1,7 +1,8 @@
 /* Shared feedback for storefront actions and startup failures. */
 (function(){
  "use strict";
- let node,timer,hideTimer,frame,revision=0;
+ let node,timer,frame,active=null;
+ const queue=[];
  const marks={
   removed:"<path d='M6 12h12'/>",
   success:"<path d='m5 12 4 4 10-10'/>",
@@ -16,10 +17,11 @@
   if(/^(?:تم |تمت |نسخ )|بنجاح/.test(match))return "success";
   return "info";
  }
- function show(message,tone,{detail="",duration}={}){
-  const text=String(message||"").trim();
-  if(!text||!document.body)return;
-  if(!Object.hasOwn(marks,tone))tone=guessTone(text);
+ function presentNext(){
+  if(active||!queue.length)return;
+  const notice=queue.shift();
+  active=notice;
+  const {text,tone,detail,duration}=notice;
   if(!node){
    node=document.createElement("div");
    node.id="l1017StoreNotice";
@@ -29,10 +31,6 @@
     +'<span class="store-notice-copy"><span class="store-notice-text"></span>'
     +'<small class="store-notice-detail" hidden></small></span>';
   }
-  clearTimeout(timer);
-  clearTimeout(hideTimer);
-  cancelAnimationFrame(frame);
-  const current=++revision;
   const dialogs=document.querySelectorAll("dialog[open]");
   const host=dialogs[dialogs.length-1]||document.body;
   if(node.parentNode!==host)host.append(node);
@@ -49,19 +47,37 @@
    try{node.showPopover();}catch(_){node.removeAttribute("popover");}
   }
   frame=requestAnimationFrame(()=>node.classList.add("is-visible"));
-  function dismiss(){
-   if(current!==revision)return;
-   cancelAnimationFrame(frame);
-   clearTimeout(timer);
-   clearTimeout(hideTimer);
-   node.classList.remove("is-visible");
-   hideTimer=setTimeout(()=>{
-    if(node.hasAttribute("popover")&&node.matches(":popover-open"))node.hidePopover();
-    node.hidden=true;
-   },220);
+  timer=setTimeout(()=>dismiss(notice),duration??(tone==="error"||tone==="warning"?4300:3200));
+ }
+ function dismiss(notice){
+  if(active!==notice){
+   const index=queue.indexOf(notice);
+   if(index!==-1)queue.splice(index,1);
+   return;
   }
-  timer=setTimeout(dismiss,duration??(tone==="error"||tone==="warning"?4300:3200));
-  return dismiss;
+  if(notice.closing)return;
+  notice.closing=true;
+  cancelAnimationFrame(frame);
+  clearTimeout(timer);
+  node.classList.remove("is-visible");
+  setTimeout(()=>{
+   if(node.hasAttribute("popover")&&node.matches(":popover-open"))node.hidePopover();
+   node.hidden=true;
+   active=null;
+   notice.onDismiss?.();
+   presentNext();
+  },220);
+ }
+ function show(message,tone,{detail="",duration,onDismiss}={}){
+  const text=String(message||"").trim();
+  if(!text||!document.body)return;
+  if(!Object.hasOwn(marks,tone))tone=guessTone(text);
+  const matches=notice=>notice&&!notice.closing&&notice.text===text&&notice.tone===tone&&notice.detail===detail;
+  if(!onDismiss&&(matches(active)||queue.some(matches)))return;
+  const notice={text,tone,detail,duration,onDismiss};
+  queue.push(notice);
+  presentNext();
+  return ()=>dismiss(notice);
  }
  window.L1017nToast=Object.freeze({show});
 })();

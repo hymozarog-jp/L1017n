@@ -37,8 +37,10 @@
   const product=label(row),amount=moneyText(row);
   if(row.kind==='topup'){
    if(row.status!=='approved')return [];
-   return [{kind:'credit',title:'تم تعبئة الرصيد بنجاح',body:amount?
-    'تم اعتماد الشحن وإضافة '+amount+' إلى محفظتك.':'تم اعتماد شحن محفظتك بنجاح.',badge:'تم الشحن'}];
+   const carrier=row.method==='libyana'?'ليبيانا':['madar','almadar'].includes(row.method)?'المدار':'';
+   const title=carrier?'تم شحن محفظة '+carrier:'تم شحن المحفظة';
+   return [{kind:'credit',title,body:amount?
+    'انضاف '+amount+' لرصيدك المتاح.':'رصيد الشحن متاح في محفظتك.',badge:'تم الشحن'}];
   }
   if(row.status==='completed')return [
    {kind:'delivered',title:'تم تسليم طلبك بنجاح',body:'اكتمل تسليم طلب '+product+'.',badge:'تم التسليم'},
@@ -227,13 +229,19 @@
  }
  let toastQueue=[],toastTimer=0,dismissStatusToast;
  function showNextToast(){
-  if(toastTimer||!toastQueue.length)return;
+  if(toastTimer||dismissStatusToast||!toastQueue.length)return;
   const next=toastQueue.shift();
   if(!next||next.userId!==observedUser){showNextToast();return;}
   if(window.L1017nToast){
    const {title,body,kind}=next.message;
-   dismissStatusToast=window.L1017nToast.show(title,kind==='accepted'?'info':'success',{detail:body,duration:5200});
-   toastTimer=setTimeout(advanceToast,5550);
+   const dismiss=window.L1017nToast.show(title,kind==='accepted'?'info':'success',{
+    detail:body,duration:5200,onDismiss(){
+     if(dismissStatusToast!==dismiss)return;
+     dismissStatusToast=undefined;
+     showNextToast();
+    }
+   });
+   dismissStatusToast=dismiss;
    return;
   }
   let node=document.getElementById('l1017StatusToast');

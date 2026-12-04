@@ -317,7 +317,7 @@
   copy.addEventListener('click',async()=>{
     const receiver=window.L1017nDirectTransfer?.receiver;
     if(!receiver)return;
-    try{await navigator.clipboard.writeText(receiver);window.L1017nToast?.show("تم نسخ رقم المتجر","success");}
+    try{await navigator.clipboard.writeText(receiver);window.L1017nToast?.show("تم نسخ رقم شحن ليبيانا","success",{detail:"الرقم جاهز للصق في تطبيق التحويل."});}
     catch(_){receiverInput.focus();receiverInput.select();window.L1017nToast?.show("تعذّر النسخ. حدّد الرقم وانسخه يدويًا.","error");}
   });
   function sync(){

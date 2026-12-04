@@ -168,9 +168,19 @@
     const value = code.textContent;
     try {
       await navigator.clipboard.writeText(value);
-      if (token === revision && code.textContent === value) status.textContent = 'تم نسخ الكود. الصقه في لوحة الاتصال واختر شريحة المدار.';
+      if (token !== revision || code.textContent !== value) return;
+      if (window.L1017nToast) {
+        window.L1017nToast.show('تم نسخ كود المدار', 'success', {detail:'الصقه في لوحة الاتصال واختر شريحة المدار.'});
+      } else {
+        status.textContent = 'تم نسخ كود المدار. الصقه في لوحة الاتصال.';
+      }
     } catch {
-      if (token === revision && code.textContent === value) status.textContent = 'اضغط مطولًا على الكود لنسخه والصقه في لوحة الاتصال.';
+      if (token !== revision || code.textContent !== value) return;
+      if (window.L1017nToast) {
+        window.L1017nToast.show('تعذّر نسخ كود المدار', 'error', {detail:'اضغط مطولًا على الكود لنسخه يدويًا.'});
+      } else {
+        status.textContent = 'اضغط مطولًا على الكود لنسخه يدويًا.';
+      }
     }
   });
   form.addEventListener('submit', async event => {
@@ -190,7 +200,7 @@
       if (request === pending) request = null;
       if (token === revision) {
         submitted = true;
-        status.textContent = 'تم تسجيل الطلب وهو قيد المراجعة. تابع حالته من «طلباتي».';
+        status.textContent = 'طلب شحن المدار قيد المراجعة. تقدر تتابع حالته من «طلباتي».';
       }
       if (typeof renderWallet === 'function') void renderWallet().catch(() => {});
     } catch (error) {

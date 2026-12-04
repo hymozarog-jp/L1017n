@@ -186,8 +186,8 @@
       root.dataset.state='approved';
       const value=Number(data.amount);
       const amount=Number.isFinite(value)&&value>0?' بقيمة '+value.toFixed(2)+' د.ل':'';
-      inlineTopupStatus('approved','تم الشحن ✓',
-        'تم تأكيد وصول التحويل واعتماد رصيد محفظتك'+amount+'.');
+      inlineTopupStatus('approved','تم شحن محفظة ليبيانا',
+        'تمت إضافة الرصيد إلى محفظتك'+amount+'.');
       forgetVerifier();
       clearDialHandoff();
       return;
@@ -467,12 +467,11 @@
       copy.addEventListener('click',async()=>{
         try{
           await navigator.clipboard.writeText(codeFor(amount));
-          window.L1017nToast?.show("تم نسخ كود التحويل","success");
+          window.L1017nToast?.show("تم نسخ كود ليبيانا","success",{detail:"الصقه في لوحة الاتصال واختر شريحة ليبيانا."});
           armDialHandoff(intent.request_id,amount);
           showVerifier(intent.request_id,amount);
-          setIconText(copy,'check','تم نسخ الكود — افتح تطبيق المكالمات');
         }
-        catch(_){window.L1017nToast?.show("تعذّر النسخ التلقائي. انسخ الكود يدويًا.","error");window.prompt('انسخ كود الاتصال إلى تطبيق الهاتف:',codeFor(amount))}
+        catch(_){window.prompt('انسخ كود ليبيانا والصقه في لوحة الاتصال:',codeFor(amount))}
       });
       panel.append(copy);
       const status=el('div','auto-topup-status','⏳ طلب التحويل جاهز. إكمال التحويل مطلوب قبل إضافة الرصيد للمحفظة.');

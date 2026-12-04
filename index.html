@@ -189,17 +189,20 @@
  <div class="recent-purchase-shell">
   <header class="recent-purchase-header">
    <div class="recent-purchase-heading">
-    <span class="recent-purchase-eyebrow">L1017N · REAL PURCHASES</span>
-    <h2 id="recentPurchasesHeading">آخر المشتريات</h2>
-    <p>مشتريات حقيقية من المتجر، بالقيمة وحالة الطلب. أسماء العملاء تظهر بموافقتهم فقط.</p>
+    <h2 id="recentPurchasesHeading"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-3-2-4 2-4-2-3 2zM8 8h8M8 12h8M8 16h4"/></svg> آخر المشتريات</h2>
    </div>
    <div class="recent-purchase-tools">
-    <span class="recent-purchase-live" aria-label="القسم يتحدث باستمرار">LIVE</span>
     <button type="button" id="recentPurchaseRefresh" class="recent-purchase-refresh" aria-label="تحديث المشتريات" title="تحديث المشتريات"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.4 9A8 8 0 0 1 19.2 6L20 7M4 17l.8 1A8 8 0 0 0 18.6 15"/></svg></button>
    </div>
   </header>
+  <div id="recentPurchaseFilters" class="recent-purchase-filters" role="group" aria-label="تصفية آخر المشتريات" hidden>
+   <button type="button" data-category="all" aria-pressed="true">الكل</button>
+   <button type="button" data-category="games" aria-pressed="false">الألعاب</button>
+   <button type="button" data-category="gifts" aria-pressed="false">بطاقات الهدايا</button>
+   <button type="button" data-category="subscriptions" aria-pressed="false">الاشتراكات</button>
+  </div>
   <div id="storeRecentPurchaseList" class="recent-purchase-list" aria-live="polite"><p class="recent-purchase-empty">جاري تحميل المشتريات الحقيقية…</p></div>
-  <div class="recent-purchase-bottom"><button type="button" id="recentPurchaseMore" aria-expanded="false" hidden>عرض المزيد من المشتريات</button><span id="recentPurchaseUpdated">جاري التحديث…</span><span id="recentPurchaseCount">آخر المشتريات</span></div>
+  <div class="recent-purchase-bottom"><button type="button" id="recentPurchaseMore" aria-expanded="false" aria-controls="storeRecentPurchaseList" hidden>عرض المزيد</button><span id="recentPurchaseUpdated">جاري التحديث…</span><span id="recentPurchaseCount">آخر المشتريات</span></div>
   <p class="recent-purchase-disclaimer">العمليات المدفوعة فقط. أي طلب مرفوض أو مبلغ شحن محفظة لا يظهر هنا، ولا تُعرض أرقام الهواتف أو معرفات الطلبات.</p>
  </div>
 </section>
@@ -590,7 +593,7 @@
 <script src="phone-verification-page.js?v=phone-feedback-20261118&confirm-delete-20261118&phone-cards-20261118&saved-sender-20261118&extra-contact-20261118&phone-save-only-20261118&phone-registration-20261118&verified-sender-picker-20261110-1&three-verified-phones-20261110-1&edit-number-inline-20261105-1"></script>
 
 
-<script src="recent-purchases.js?v=privacy-beside-ranking-20261109-1" defer></script>
+<script src="recent-purchases.js?v=product-cards-1" defer></script>
 <script src="purchase-phone.js?v=netflix-wallet-20261129&saved-phone-checkout-20261118"></script>
 <script src="instant-code.js?v=copy-top-20261128-2&clipboard-fix-20261103-1&balance-dialog=1"></script>
 <script src="nav-bubble.js?v=account-recovery9"></script>
@@ -986,7 +989,7 @@ window.openDedicatedTopup=openDedicatedTopup;
 <link rel="stylesheet" href="phone-change-page.css?v=change-phone-verified-20261105-1">
 
 
-<link rel="stylesheet" href="recent-purchases.css?v=privacy-beside-ranking-20261109-1">
+<link rel="stylesheet" href="recent-purchases.css?v=product-cards-1">
 <link rel="stylesheet" href="storefront-polish.css?v=navback-gameboxly2">
 <link rel="stylesheet" href="brainrot-store.css?v=garama-four-stock-20261105-1&variant-picker=1">
 <link rel="stylesheet" href="pubg-premium.css?v=pubg-unified-full-cover-20261114-2">

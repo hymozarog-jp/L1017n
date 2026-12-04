@@ -9,8 +9,23 @@
  const timestamp=feed.querySelector("#recentPurchaseUpdated");
  const more=feed.querySelector("#recentPurchaseMore");
  const refresh=feed.querySelector("#recentPurchaseRefresh");
- let entries=[],expanded=false,loading=false,lastStamp="",lastRefresh=0,loadAttempts=0;
- const nameLimit=6;
+ const filters=feed.querySelector("#recentPurchaseFilters");
+ let entries=[],category="all",expanded=false,loading=false,lastStamp="",lastRefresh=0,loadAttempts=0;
+ const initialLimit=3;
+ const relativeTime=new Intl.RelativeTimeFormat("ar-LY",{numeric:"always"});
+ const productArt=[
+   [/netflix|نتفلكس|نتفليكس/i,"subscriptions","netflix-monthly.webp"],
+   [/cloudflare|كلاود فلير|كلود فلير/i,"subscriptions","cloudflare-pro-monthly.webp"],
+   [/chat\s*gpt|شات جي[بي]+تي|اشتراك/i,"subscriptions",""],
+   [/playstation|psn|بلاي\s*ستيشن/i,"gifts","game-covers/packages/psn.webp"],
+   [/gift\s*card|بطاق[ةا]|steam|ستيم|xbox|إكس بوكس/i,"gifts",""],
+   [/robux|روبوكس|roblox|روبلوكس/i,"games","game-covers/roblox-mark.svg","robux"],
+   [/MM2|nightblade|deathshard|elderwood|minty|سلاح/i,"games","game-covers/mm2-nightblade.svg","mm2"],
+   [/دراقون|سرق|brainrot|dragon/i,"games","game-covers/mobile/dragon-card.webp"],
+   [/pubg|ببجي|شدات|شدّات|\buc\b/i,"games","game-covers/mobile/pubg-battlefront.webp"],
+   [/fortnite|فورت نايت|v-bucks|فيبوكس/i,"games","game-covers/fortnite.svg"],
+   [/rocket league|روكيت لي[قغ]/i,"other","rocket-league-ranks.webp"]
+ ];
  const dateFmt=new Intl.DateTimeFormat("ar-LY",{timeZone:"Africa/Tripoli",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
  const priceFmt=new Intl.NumberFormat("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
  const asEl=(tag,cls,txt)=>{
@@ -20,15 +35,16 @@
    return e;
  };
  function storeClient(){return typeof supabaseClient!=="undefined"?supabaseClient:null}
- function labelOf(p){
-   const raw=String(p||"");
-   if(/robux|روبوكس|roblox|روبلوكس/i.test(raw))return {kind:"robux",logo:"game-covers/roblox-mark.svg?v=logo-square1",alt:"Roblox"};
-   if(/MM2|nightblade|deathshard|elderwood|minty|سلاح/i.test(raw))return {kind:"mm2",logo:"game-covers/mm2-nightblade.svg?v=nightblade-20261105-1",alt:"MM2"};
-   if(/دراقون|سرق|brainrot|dragon/i.test(raw))return {kind:"brainrot",logo:"game-covers/dragon-card.webp?v=dragon-photo-20261105-1",alt:"ماب السرقة"};
-   return {kind:"other",logo:"",alt:""};
+ function labelOf(name){
+   const match=productArt.find(([pattern])=>pattern.test(name||""));
+   return match?{category:match[1],image:match[2],style:match[3]||""}:{category:"other",image:"",style:""};
  }
- function stateOf(p){
-   return p==="completed"?"مكتمل":"قيد التنفيذ";
+ function formatTime(when){
+   const minutes=Math.max(0,Math.floor((Date.now()-when.getTime())/60000));
+   if(minutes===0)return "الآن";
+   if(minutes<60)return relativeTime.format(-minutes,"minute");
+   if(minutes<1440)return relativeTime.format(-Math.floor(minutes/60),"hour");
+   return dateFmt.format(when);
  }
  function formatPrice(value){
    const number=Number(value);
@@ -36,22 +52,25 @@
  }
  function show(){
    if(!list)return;
-   const rows=entries.slice(0,expanded?60:nameLimit);
+   const filtered=category==="all"?entries:entries.filter(p=>labelOf(p.product_name).category===category);
+   const rows=expanded?filtered:filtered.slice(0,initialLimit);
    const frag=document.createDocumentFragment();
    if(!rows.length){
-     frag.appendChild(asEl("p","recent-purchase-empty","ما فيش مشتريات معتمدة للعرض حتى الآن."));
+     frag.appendChild(asEl("p","recent-purchase-empty",category==="all"?"ما فيش مشتريات معتمدة للعرض حتى الآن.":"ما فيش مشتريات حديثة في القسم هذا."));
    }
    rows.forEach((p,i)=>{
      const style=labelOf(p.product_name);
      const item=asEl("article","recent-purchase-card");
      item.setAttribute("aria-label","شراء "+String(p.product_name||"")+" بقيمة "+formatPrice(p.purchase_value)+" دينار");
-     if(i===0&&lastStamp&&lastStamp===String(p.purchased_at)+"|"+String(p.product_name)&&Date.now()-lastRefresh<19000){
+     if(i===0&&category==="all"&&lastStamp&&lastStamp===String(p.purchased_at)+"|"+String(p.product_name)&&Date.now()-lastRefresh<19000){
        item.classList.add("recent-purchase-new");
      }
-     const visual=asEl("div","recent-purchase-art recent-purchase-art-"+style.kind);
-     if(style.logo){
+     const visual=asEl("div","recent-purchase-art");
+     visual.setAttribute("aria-hidden","true");
+     if(style.style)visual.classList.add("recent-purchase-art-"+style.style);
+     if(style.image){
        const image=asEl("img");
-       image.src=style.logo;
+       image.src=style.image;
        image.alt="";
        image.loading="lazy";
        image.decoding="async";
@@ -59,17 +78,15 @@
        visual.appendChild(image);
      }else{
        visual.textContent="◈";
-       visual.setAttribute("aria-hidden","true");
      }
      const main=asEl("div","recent-purchase-main");
      main.appendChild(asEl("strong","recent-purchase-product",String(p.product_name||"منتج رقمي").slice(0,100)));
      const sub=asEl("div","recent-purchase-secondary");
-     const user=asEl("span","recent-purchase-buyer",String(p.buyer_name||"مشتري من المتجر").slice(0,36));
-     user.appendChild(asEl("span","recent-purchase-buyer-icon","●"));
-     sub.appendChild(user);
+     if(p.buyer_name)sub.appendChild(asEl("span","recent-purchase-buyer",String(p.buyer_name).slice(0,36)));
      const when=new Date(p.purchased_at);
      if(!Number.isNaN(when.getTime())){
-       const t=asEl("time","recent-purchase-time",dateFmt.format(when));
+       const t=asEl("time","recent-purchase-time",formatTime(when));
+       t.title=dateFmt.format(when);
        t.dateTime=when.toISOString();
        sub.appendChild(t);
      }
@@ -79,15 +96,19 @@
      price.appendChild(asEl("small",""," د.ل"));
      price.dir="ltr";
      side.appendChild(price);
-     const status=asEl("span","recent-purchase-status "+(p.purchase_status==="completed"?"is-completed":"is-progress"),stateOf(p.purchase_status));
+     const completed=p.purchase_status==="completed";
+     const status=asEl("span","recent-purchase-status "+(completed?"is-completed":"is-progress"));
+     const icon=asEl("span","recent-purchase-status-icon",completed?"✓":"◷");
+     icon.setAttribute("aria-hidden","true");
+     status.append(icon,asEl("span","",completed?"تم التسليم":"قيد التنفيذ"));
      side.appendChild(status);
      item.append(visual,main,side);
      frag.appendChild(item);
    });
    list.replaceChildren(frag);
    count.textContent=entries.length?entries.length+" عملية حديثة":"آخر المشتريات";
-   more.hidden=entries.length<=nameLimit;
-   more.textContent=expanded?"عرض آخر 6 مشتريات":"عرض المزيد من المشتريات";
+   more.hidden=filtered.length<=initialLimit;
+   more.textContent=expanded?"عرض أقل":"عرض المزيد";
    more.setAttribute("aria-expanded",String(expanded));
  }
  async function load(silent=false){
@@ -108,12 +129,14 @@
      const changed=!!lastStamp&&newest!==lastStamp;
      lastStamp=newest;
      entries=next;
+     filters.hidden=false;
      lastRefresh=changed?Date.now():0;
      show();
      const now=new Date();
      timestamp.textContent="آخر تحديث "+new Intl.DateTimeFormat("ar-LY",{timeZone:"Africa/Tripoli",hour:"2-digit",minute:"2-digit"}).format(now);
      timestamp.classList.remove("has-error");
    }catch(err){
+     if(!entries.length)filters.hidden=true;
      console.warn("[purchase-feed] Unable to load",err?.message||"unknown");
      if(!entries.length)list.replaceChildren(asEl("p","recent-purchase-empty","تعذر تحميل المشتريات حاليًا. حاول التحديث."));
      timestamp.textContent="تعذر التحديث";
@@ -126,6 +149,16 @@
    if(store?.classList.contains("hidden"))return;
    void load(true);
  }
+ filters.addEventListener("click",event=>{
+   const button=event.target.closest("button[data-category]");
+   if(!button||button.dataset.category===category)return;
+   category=button.dataset.category;
+   expanded=false;
+   filters.querySelectorAll("button").forEach(filter=>{
+     filter.setAttribute("aria-pressed",String(filter===button));
+   });
+   show();
+ });
  more?.addEventListener("click",()=>{expanded=!expanded;show()});
  refresh?.addEventListener("click",()=>void load(false));
  window.addEventListener("focus",updateWhenVisible);

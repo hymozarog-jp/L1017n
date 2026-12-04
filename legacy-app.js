@@ -829,7 +829,7 @@ async function renderCustomerHeaderWallet(user){
   queueCustomerHeaderBalanceFit();
 }
 let storeLegacyProfileName=null;
-function storeAccountDisplayName(user,fallback='مستخدم'){
+function storeSavedAccountName(user){
  const meta=user.user_metadata||{};
  const googleIdentity=user.identities?.find(identity=>identity.provider==='google');
  const google=googleIdentity?.identity_data||{};
@@ -840,8 +840,10 @@ function storeAccountDisplayName(user,fallback='مستخدم'){
   const savedNickname=storeLegacyProfileName?.userId===user.id?storeLegacyProfileName.nickname:'';
   candidates.push(meta.display_name,meta.username,meta.nickname,savedNickname);
  }
- candidates.push(user.email?.split('@')[0]);
- return candidates.find(value=>typeof value==='string'&&value.trim())?.trim()||fallback;
+ return candidates.find(value=>typeof value==='string'&&value.trim())?.trim()||'';
+}
+function storeAccountDisplayName(user,fallback='مستخدم'){
+ return storeSavedAccountName(user)||user.email?.split('@')[0]?.trim()||fallback;
 }
 function storeSavedNickname(value){
  const nickname=typeof value==='string'?value.trim():'';
@@ -985,6 +987,7 @@ if(modernCard&&(modernCard.classList.contains('hidden')||modernCard.dataset.user
 const nickname=nickData?.nickname||'';
 if(!nickError)storeLegacyProfileName={userId:user.id,nickname:storeSavedNickname(nickname)};
 const displayName=storeAccountDisplayName(user);
+syncRequiredAccountName(user);
 if(displayName!==previousDisplayName){
  renderGoogleHeaderAvatar(user);
  const greeting=$('#homeGreetingName');
@@ -1257,7 +1260,70 @@ $('#logoutBtn').addEventListener('click',async()=>{await supabaseClient.auth.sig
 document.addEventListener('click',async e=>{if(e.target.closest('[data-show-topup-code]')){showTopupCode=true;instructions();return}const copyBtn=e.target.closest('[data-copy-ussd]');if(copyBtn){const code=copyBtn.dataset.copyUssd;try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(code);toast('تم نسخ كود ليبيانا','success',{detail:'الصقه في لوحة الاتصال واختر شريحة ليبيانا.'})}else{window.prompt('انسخ كود التحويل وافتح تطبيق الهاتف:',code)}}catch(err){window.prompt('انسخ كود التحويل وافتح تطبيق الهاتف:',code)}return}if(e.target.closest('.home-charge')||e.target.closest('#walletActionTopup')){e.preventDefault();openTopupModal();return}const nav=e.target.closest('[data-view]');if(nav){e.preventDefault();switchView(nav.dataset.view);return}const amt=e.target.closest('[data-amount]');if(amt){$('#topupAmount').value=amt.dataset.amount;instructions();return}const gameCategory=e.target.closest('[data-game-category]');if(gameCategory){toast('قسم فورت نايت قريباً.');return}const product=e.target.closest('[data-product]');if(product){openRobuxPackages();return}if(e.target.closest('[data-close-packages]')){closeRobuxPackages();return}const pkg=e.target.closest('[data-robux]');if(pkg){const modal=document.getElementById('robuxModal');if(modal){modal.querySelectorAll('.robux-package').forEach(b=>{b.classList.toggle('selected',b===pkg);const mark=b.querySelector('.robux-plus');if(mark)mark.innerHTML=b===pkg?uiIcon('check'):'＋'});const box=modal.querySelector('#purchaseBox');box.style.display='none';let bar=modal.querySelector('.robux-checkout-bar');if(!bar){bar=document.createElement('div');bar.className='robux-checkout-bar';bar.innerHTML='<div class="robux-checkout-info"><small class="robux-checkout-name"></small><strong class="robux-checkout-price"></strong></div><button type="button" class="robux-checkout-next">متابعة <span>←</span></button>';modal.appendChild(bar);bar.querySelector('button').addEventListener('click',async(ev)=>{ev.preventDefault();ev.stopPropagation();const selected=modal.querySelector('.robux-package.selected');if(!selected)return;const box=modal.querySelector('#purchaseBox');if(!box)return;box.style.display='block';bar.classList.remove('visible');await selectPackage(selected.dataset.robux);if(box.querySelector('#purchaseForm')){let screen=document.getElementById('robuxPurchaseScreen');if(screen)screen.remove();screen=document.createElement('section');screen.id='robuxPurchaseScreen';screen.setAttribute('dir','rtl');screen.innerHTML='<button type="button" class="robux-purchase-back" aria-label="رجوع">→ رجوع للباقات</button><h2>إكمال طلب روبلوكس</h2>';screen.appendChild(box);document.body.appendChild(screen);screen.querySelector('.robux-purchase-back').onclick=()=>{const home=modal.querySelector('.robux-store-box');if(home)home.appendChild(box);box.style.display='none';screen.remove();bar.classList.add('visible')};screen.querySelector('#robloxUsername')?.focus({preventScroll:true})}else{toast('تعذر فتح تفاصيل الطلب. حاول تحديث الصفحة.')}})}bar.querySelector('.robux-checkout-name').textContent=pkg.querySelector('strong')?.textContent||'';bar.querySelector('.robux-checkout-price').textContent=pkg.querySelector('small:not(.stock-label)')?.textContent||'';bar.classList.add('visible');const oldArrow=modal.querySelector('.robux-scroll-arrow');if(oldArrow)oldArrow.remove()}return}});
 // Local session metadata is used for immediate presentation only. All protected
 // reads, payments and mutations still run with server-authenticated Supabase RLS.
+function syncRequiredAccountName(user){
+ const needsName=Boolean(user&&!RECOVERY_LINK&&!storeSavedAccountName(user));
+ let dialog=$('#requiredAccountName');
+ if(dialog&&(!needsName||dialog.dataset.userId!==user.id)){
+  if(dialog.open)dialog.close();
+  dialog.remove();
+  dialog=null;
+ }
+ if(!needsName||dialog)return;
+ dialog=document.createElement('dialog');
+ dialog.id='requiredAccountName';
+ dialog.dir='rtl';
+ dialog.dataset.userId=user.id;
+ dialog.setAttribute('aria-labelledby','requiredAccountNameTitle');
+ dialog.innerHTML='<form>'
+  +'<span class="account-name-initial" aria-hidden="true">م</span>'
+  +'<h2 id="requiredAccountNameTitle">كمّل اسم حسابك</h2>'
+  +'<label for="requiredAccountNameInput">اسمك في المتجر</label>'
+  +'<input id="requiredAccountNameInput" name="name" autocomplete="name" dir="auto" required minlength="2" maxlength="60" placeholder="مثلاً محمد" autofocus>'
+  +'<p role="status" aria-live="polite"></p>'
+  +'<button type="submit" class="btn btn-primary">حفظ ومتابعة</button>'
+  +'<button type="button" class="btn btn-soft" data-name-sign-out>تسجيل الخروج</button></form>';
+ const form=dialog.querySelector('form');
+ const input=form.querySelector('#requiredAccountNameInput');
+ const preview=form.querySelector('.account-name-initial');
+ const status=form.querySelector('[role="status"]');
+ const save=form.querySelector('[type="submit"]');
+ const logout=form.querySelector('[data-name-sign-out]');
+ const setBusy=busy=>{save.disabled=logout.disabled=input.disabled=busy;};
+ dialog.addEventListener('cancel',event=>event.preventDefault());
+ input.addEventListener('input',()=>{preview.textContent=storeAccountInitial(input.value);status.textContent='';});
+ form.addEventListener('submit',async event=>{
+  event.preventDefault();
+  if(save.disabled)return;
+  const name=input.value.trim().replace(/\s+/g,' ');
+  if(name.length<2||name.length>60||!(/\p{L}/u.test(name))||name.includes('@')){
+   status.textContent='اكتب اسمًا من حرفين إلى 60 حرفًا.';
+   input.focus();
+   return;
+  }
+  setBusy(true);
+  status.textContent='جاري حفظ الاسم…';
+  try{
+   const {data,error}=await supabaseClient.auth.updateUser({data:{full_name:name}});
+   if(error||data?.user?.id!==user.id)throw new Error('name_save_failed');
+   if(dialog.isConnected)showKnownSessionQuickly(data.user);
+  }catch(_){
+   if(dialog.isConnected)status.textContent='تعذّر حفظ الاسم. حاول مرة ثانية.';
+  }finally{setBusy(false);}
+ });
+ logout.addEventListener('click',async()=>{
+  setBusy(true);
+  status.textContent='جاري تسجيل الخروج…';
+  try{
+   const {error}=await supabaseClient.auth.signOut({scope:'local'});
+   if(error)throw error;
+  }catch(_){if(dialog.isConnected)status.textContent='تعذّر تسجيل الخروج. حاول مرة ثانية.';}
+  finally{setBusy(false);}
+ });
+ document.body.appendChild(dialog);
+ dialog.showModal();
+}
 function showKnownSessionQuickly(user){
+ if($('#requiredAccountName'))syncRequiredAccountName(user);
  if(storeLegacyProfileName?.userId!==user?.id)storeLegacyProfileName=null;
  window.L1017nNotifications?.syncUser(user||null);
  renderGoogleHeaderAvatar(user);

@@ -376,7 +376,7 @@
         </div>
         <div class="account-id-reference">
           <button type="button" id="accountCopyId" aria-label="نسخ رقم الهاتف المسجّل كمعرّف الحساب" title="نسخ رقم حسابك"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="7" width="12" height="14" rx="2"/><path d="M16 4V3a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v12a1 1 0 0 0 1 1h1"/></svg></button>
-          <code id="accountModernId" dir="ltr">—</code>
+          <code id="accountModernId" dir="ltr" style="user-select:all;-webkit-user-select:all">—</code>
           <span class="account-id-label">معرّف حسابك · رقم الهاتف المسجّل</span>
           <span class="account-id-reference-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M3 9h18M7 14h4M7 17h7"/></svg></span>
         </div>
@@ -544,7 +544,7 @@
 <div class="toast" id="toast" role="status"></div>
 <script src="gamebox-loading.js?v=skip-dock-loading-20261202&robux-catalog-loading-20261124-1&entry-splash-20261120"></script>
 <link rel="stylesheet" href="store-toast.css?v=favorite-removal-red-20261130&top-feedback-20261130&copy-top-20261128-2">
-<script src="store-toast.js?v=notice-queue-20261204&favorite-removal-red-20261130&top-feedback-20261130&copy-top-20261128-2"></script>
+<script src="store-toast.js?v=copy-confirmation-20261204&notice-queue-20261204&favorite-removal-red-20261130&top-feedback-20261130&copy-top-20261128-2"></script>
 <script>
 (function(){
   function showError(text){window.L1017nToast?.show(text,'error');}
@@ -577,7 +577,7 @@
         };
         document.body.appendChild(script);
       }
-      loadApp('app.js?v=notice-queue-20261204&smooth-dock-20261202&redeem-one-point-20261202&account-points-20261202&top-feedback-20261130&cf-cover-20261130&cloudflare-pro-20261130&general-review-20261130&review-form-state-20261130&review-actions-20261130&netflix-order-delivery-20261129',true);
+      loadApp('app.js?v=copy-confirmation-20261204&notice-queue-20261204&smooth-dock-20261202&redeem-one-point-20261202&account-points-20261202&top-feedback-20261130&cf-cover-20261130&cloudflare-pro-20261130&general-review-20261130&review-form-state-20261130&review-actions-20261130&netflix-order-delivery-20261129',true);
     }catch(e){showError('خطأ أثناء تشغيل المتجر: '+(e.message||e))}
   }
   var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
@@ -586,7 +586,7 @@
 })();
 </script>
 <script src="game-transitions.js?v=robux-cover-free-20261124-1"></script>
-<script src="order-handover.js?v=copy-top-20261128-2&delivery-policy-20261103-1"></script>
+<script src="order-handover.js?v=copy-confirmation-20261204&copy-top-20261128-2&delivery-policy-20261103-1"></script>
 <script src="roblox-checkout-verification.js?v=20261126-1"></script>
 <script src="store-menu.js?v=mm2-icecream-20261128-1&roblox-checkout-verification-20261126-1&available-list-totals-20261124-1&compact-all-packages-20261124-1&roblox-code-art-20261118&mm2-halloween-art=1&mm2-available-only=1&green-buy-20261118&account-hidden-20261110-1&mm2-phantom-40-20261107-1&custom-qty=20261108&product-image-20261109=1&roblox-subcategories-20261111=1&package-back=1&balance-dialog=1&gift-sections=20261116-1"></script>
 <script src="brainrot-store.js?v=stock-quantities-20261128-1&roblox-checkout-verification-20261126-1&available-list-totals-20261124-1&compact-all-packages-20261124-1&green-buy-20261118&garama-four-stock-20261105-1&product-image-20261109=1&dragon-one-stock-20261114=1&balance-dialog=1&variant-picker=1&variant-prices=2&favs-inline=20261122-1" defer></script>
@@ -595,7 +595,7 @@
 
 <script src="recent-purchases.js?v=product-cards-1" defer></script>
 <script src="purchase-phone.js?v=netflix-wallet-20261129&saved-phone-checkout-20261118"></script>
-<script src="instant-code.js?v=copy-top-20261128-2&clipboard-fix-20261103-1&balance-dialog=1"></script>
+<script src="instant-code.js?v=copy-confirmation-20261204&copy-top-20261128-2&clipboard-fix-20261103-1&balance-dialog=1"></script>
 <script src="nav-bubble.js?v=account-recovery9"></script>
 <script>
 /* Reliable checkout navigation: capture Continue before legacy click handlers. */
@@ -1106,7 +1106,7 @@ window.openDedicatedTopup=openDedicatedTopup;
 
 <script src="roblox-methods.js?v=roblox-code-art-20261118&account-hidden-20261110-1&token-art-2&fixed-robux-packs-20261110-1&roblox-3-methods-20261102-1&product-image-20261109=1" defer></script>
 
-<script src="store-referrals.js?v=copy-top-20261128-2&purchase-cash-missions-20261104-1" defer></script>
+<script src="store-referrals.js?v=copy-confirmation-20261204&copy-top-20261128-2&purchase-cash-missions-20261104-1" defer></script>
 <script src="responsive-4k-images.js?v=domain-load-20261124-1&package-art-20261116-1" defer></script>
 <link rel="stylesheet" href="order-status-reference.css?v=three-stages-20261110-1&order-popup-modal-20261103-1">
 <link rel="stylesheet" href="faq-page.css?v=pro-vector-art-20261103-1">
@@ -1375,7 +1375,7 @@ html body #l1017PublicReviews #publicReviewsStatus.e-warning{color:#ffcd8c}
 <script src="card-topup-page.js?v=notice-queue-20261204&topup-art-20261128&restore-cards-1" defer></script>
 <script src="card-topup-admin.js?v=restore-cards-1" defer></script>
 <link rel="stylesheet" href="reseller-api.css?v=supplier-api-20261119-1">
-<script src="reseller-api.js?v=supplier-api-20261119-1" defer></script>
+<script src="reseller-api.js?v=copy-confirmation-20261204&supplier-api-20261119-1" defer></script>
 <link rel="stylesheet" href="catalog-menu.css?v=colored-category-filters-20261124-1">
 <link rel="stylesheet" href="package-spacing.css?v=1">
 <link rel="stylesheet" href="package-catalog.css?v=1">

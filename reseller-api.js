@@ -9,7 +9,14 @@ function notify(message){if(typeof toast==='function')toast(message);else if(pag
 function clearSecret(){liveKey=null;const box=page?.querySelector('[data-api-secret]');if(box){box.querySelector('textarea').value='';box.hidden=true;}}
 function close(fromHistory=false){request++;clearSecret();owner=null;if(page?.open)page.close();if(!fromHistory&&history.state?.l1017nAPI===true)history.back();trigger?.focus({preventScroll:true});}
 async function call(action,id){const c=client();if(!c)throw Error('unavailable');const {data,error}=await c.rpc('my_reseller_api',{p_action:action,...(id?{p_key_id:id}:{})});if(error)throw Error(error.message);return data;}
-async function copy(value){try{await navigator.clipboard.writeText(value);notify('تم النسخ بنجاح')}catch{notify('تعذر النسخ التلقائي. اضغط مطولًا على النص لنسخه.')}}
+async function copy(value,label){
+ let copied=false;
+ try{await navigator.clipboard.writeText(value);copied=true}catch{}
+ const title=(copied?'تم نسخ ':'تعذّر نسخ ')+label;
+ const detail=copied?'جاهز للصق.':'اضغط مطولًا على النص لنسخه يدويًا.';
+ if(window.L1017nToast)window.L1017nToast.show(title,copied?'success':'error',{detail});
+ else notify(title+' · '+detail);
+}
 function createPage(){
  if(page)return;
  page=document.createElement('dialog');page.id='resellerApiPage';page.dir='rtl';page.setAttribute('aria-labelledby','resellerApiTitle');
@@ -41,8 +48,8 @@ function createPage(){
  page.addEventListener('click',async e=>{
   const button=e.target.closest('button');if(!button)return;
   if(button.hasAttribute('data-api-close'))return close();
-  if(button.hasAttribute('data-api-copy-endpoint'))return copy(endpoint);
-  if(button.hasAttribute('data-api-copy-secret')){if(liveKey)return copy(liveKey);return;}
+  if(button.hasAttribute('data-api-copy-endpoint'))return copy(endpoint,'رابط API');
+  if(button.hasAttribute('data-api-copy-secret')){if(liveKey)return copy(liveKey,'مفتاح API');return;}
   if(button.hasAttribute('data-api-refresh'))return refresh();
   if(button.hasAttribute('data-api-revoke')){page.querySelector('[data-api-confirm]').hidden=false;page.querySelector('[data-api-confirm-revoke]').focus();return;}
   if(button.hasAttribute('data-api-cancel')){page.querySelector('[data-api-confirm]').hidden=true;return;}

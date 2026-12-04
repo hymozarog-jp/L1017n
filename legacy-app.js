@@ -1835,7 +1835,9 @@ setTimeout(refreshAdminAccess,0);
    if(!navigator.clipboard?.writeText)throw Error('clipboard_unavailable');
    await navigator.clipboard.writeText(identifier);
    toast('تم نسخ رقم هاتف الحساب','success',{detail:'الرقم جاهز للصق.'});
-  }catch(_){window.prompt('انسخ معرّف حسابك:',identifier)}
+  }catch(_){
+   toast('تعذّر نسخ رقم هاتف الحساب','error',{detail:'اضغط مطولًا على رقم الحساب لنسخه يدويًا.'});
+  }
   return;
  }
  const edit=e.target.closest('#accountEditName');if(edit){editName();return}

@@ -44,6 +44,7 @@
       const text=String(code||'');
       if(!text)return;
       const field=document.createElement('textarea');
+      field.setAttribute('data-store-copy-fallback','');
       field.value=text;field.readOnly=true;
       field.style.cssText='position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none;font-size:16px';
       document.body.appendChild(field);
@@ -57,7 +58,9 @@
       finally{field.remove();}
       const feedback=ok=>{
         if(!copy.isConnected)return;
-        window.L1017nToast?.show(ok?'تم نسخ الكود':'تعذّر النسخ. اضغط مطولًا على الكود لنسخه.',ok?'success':'error');
+        window.L1017nToast?.show(ok?'تم نسخ كود الباقة':'تعذّر نسخ كود الباقة',ok?'success':'error',{
+          detail:ok?'الكود جاهز للصق.':'اضغط مطولًا على الكود لنسخه يدويًا.'
+        });
         if(!ok){
           try{
             const selection=window.getSelection();

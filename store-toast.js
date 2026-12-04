@@ -79,5 +79,17 @@
   presentNext();
   return ()=>dismiss(notice);
  }
+ // Buttons report their own result. Also acknowledge native copying of a selection.
+ document.addEventListener("copy",event=>{
+  if(!event.isTrusted)return;
+  const target=event.target;
+  if(target?.matches?.('input[type="password"],[data-store-copy-fallback]'))return;
+  const selected=target?.matches?.("input,textarea")
+   ?target.selectionStart!==target.selectionEnd
+   :window.getSelection()?.isCollapsed===false;
+  if(selected)setTimeout(()=>{
+   if(!event.defaultPrevented)show("تم نسخ النص","success",{detail:"النص جاهز للصق."});
+  },0);
+ });
  window.L1017nToast=Object.freeze({show});
 })();

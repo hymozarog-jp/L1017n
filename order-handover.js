@@ -100,9 +100,12 @@
     async function copyDetails(){
       try{
         await navigator.clipboard.writeText(draft);
-        window.L1017nToast?.show("تم نسخ تفاصيل الطلب","success");
+        window.L1017nToast?.show("تم نسخ تفاصيل الطلب","success",{detail:"تقدر تلصقها في محادثة الدعم."});
       }catch(_){
-        window.L1017nToast?.show("تعذّر النسخ. حدّد التفاصيل وانسخها يدويًا.","error");
+        details.open=true;
+        textarea.focus({preventScroll:true});
+        textarea.select();
+        window.L1017nToast?.show("تعذّر نسخ تفاصيل الطلب","error",{detail:"التفاصيل محددة للنسخ يدويًا."});
       }
     }
     tg.addEventListener("click",copyDetails);

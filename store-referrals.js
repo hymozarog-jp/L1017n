@@ -492,6 +492,7 @@
   // when clipboard permission hangs. In that case show a manual-copy fallback.
   function legacyCopy(text){
     const field=document.createElement('textarea');
+    field.setAttribute('data-store-copy-fallback','');
     field.value=text;
     field.readOnly=true;
     field.setAttribute('aria-hidden','true');
@@ -526,8 +527,10 @@
     const textNode=button?.querySelector('span');
     const original=textNode?.textContent||'';
     function feedback(ok){
-      window.L1017nToast?.show(ok?'تم نسخ رابط الدعوة':'تعذّر نسخ رابط الدعوة.',ok?'success':'error');
-      uiStatus(ok?'تم نسخ رابط الدعوة بنجاح. أرسله لصديقك.':'تعذر النسخ تلقائيًا. اضغط مطولًا على رابط الدعوة لنسخه.',!ok);
+      const title=ok?'تم نسخ رابط الدعوة':'تعذّر نسخ رابط الدعوة';
+      const detail=ok?'تقدر تبعته لصاحبك.':'اضغط مطولًا على الرابط لنسخه يدويًا.';
+      if(window.L1017nToast)window.L1017nToast.show(title,ok?'success':'error',{detail});
+      else uiStatus(title+' · '+detail,!ok);
       if(!ok)selectReferralLink();
       if(textNode){
         textNode.textContent=ok?'تم النسخ ✓':'انسخ الرابط يدويًا';

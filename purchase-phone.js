@@ -42,11 +42,11 @@
       card.className='pp-card';
       card.innerHTML='<div class="pp-icon" aria-hidden="true"><svg class="l1017-icon"><use href="#l1017-icon-smartphone"></use></svg></div>'+
         '<h2 id="purchasePhoneTitle">أضف رقم هاتفك لإكمال الشراء</h2>'+
-        '<p>قبل تأكيد الطلب، لازم تربط رقم هاتف ليبي بحسابك مرة واحدة فقط.</p>'+
+        '<p>لازم تضيف رقم هاتف ليبي لحسابك مرة واحدة باش تكمل الشراء.</p>'+
         '<form id="purchasePhoneForm"><label for="purchasePhoneInput">رقم هاتفك</label>'+
         '<input id="purchasePhoneInput" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="18" placeholder="09xxxxxxxx" required>'+
         '<div class="pp-actions"><button class="pp-save" type="submit">حفظ ومتابعة الشراء</button><button class="pp-cancel" type="button">إلغاء</button></div>'+
-        '<p class="pp-status" role="status" aria-live="polite"></p></form>'+
+        '<p class="pp-status" role="alert">رقم هاتفك مش مسجّل في الحساب.</p></form>'+
         '<p class="pp-privacy"><svg class="l1017-icon" aria-hidden="true"><use href="#l1017-icon-lock"></use></svg> رقمك يظل خاص بحسابك ولا يظهر في التصنيف أو للمتسوقين.</p>';
       overlay.appendChild(card);
       host.appendChild(overlay);
@@ -94,15 +94,32 @@
     });
   }
 
-  window.ensurePurchasePhone=async function(host=document.body){
+  window.redirectPurchaseSignIn=function(closeCheckout){
+    closeCheckout?.();
+    const account=document.querySelector('[data-ll-nav="account"]');
+    if(account)account.click();
+    else if(typeof switchView==='function')switchView('account');
+    notify('سجّل دخولك قبل ما تكمل الشراء.');
+  };
+
+  function notify(message){
+    if(window.L1017nToast)window.L1017nToast.show(message,'error');
+    else if(typeof toast==='function')toast(message,'error');
+  }
+
+  window.ensurePurchasePhone=async function(host=document.body,closeCheckout){
     if(pending)return pending;
     pending=(async()=>{
       const db=typeof supabaseClient==='undefined'?null:supabaseClient;
-      if(!db)return false;
+      if(!db){notify("المتجر ما زال يتحمّل. جرّب مرة ثانية.");return false;}
       try{
         const auth=await db.auth.getUser();
         const user=auth.data?.user;
-        if(auth.error||!user)return false;
+        if(auth.error && ![400,401,403].includes(auth.error.status) && auth.error.name!=='AuthSessionMissingError')throw auth.error;
+        if(!user){
+          window.redirectPurchaseSignIn(closeCheckout);
+          return false;
+        }
         const check=await db.from('wallet_accounts').select('libyana_phone').eq('user_id',user.id).maybeSingle();
         if(check.error)throw check.error;
         if (!check.data?.libyana_phone) {
@@ -112,7 +129,7 @@
         return true;
       }catch(error){
         console.warn('Purchase phone check unavailable',error);
-        if(typeof toast==='function')toast('تعذر التحقق من رقم الهاتف. حاول ثانية.');
+        notify('تعذّر التحقق من حسابك. جرّب مرة ثانية.');
         return false;
       }
     })();

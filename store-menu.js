@@ -274,7 +274,12 @@ var styleId='robloxGamePageStyles';
   }
 
 
-  function showMm2Checkout(product){
+  async function showMm2Checkout(product){
+    if(typeof window.ensurePurchasePhone!=='function'){
+      if(typeof toast==='function')toast('تعذّر تحميل التحقق من الحساب. حدّث الصفحة.','error');
+      return;
+    }
+    if(!await window.ensurePurchasePhone(document.body,closePage))return;
     var old=document.getElementById('rgpMm2Checkout');if(old)old.remove();
     var overlay=document.createElement('div');overlay.id='rgpMm2Checkout';
     overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');
@@ -313,15 +318,7 @@ var styleId='robloxGamePageStyles';
       syncPurchaseButton();
       state.textContent='جارٍ مراجعة الحساب ورصيد المحفظة…';
       try{
-        var auth=await client.auth.getUser();
-        if(auth.error||!auth.data||!auth.data.user){
-          close();closePage();if(typeof switchView==='function')switchView('account');
-          alert('سجّل دخولك قبل شراء السلاح.');return;
-        }
-        if(typeof window.ensurePurchasePhone!=='function')throw Error('verification_unavailable');
-        if(!await window.ensurePurchasePhone()){
-          close();closePage();return;
-        }
+        if(!await window.ensurePurchasePhone(document.body,()=>{close();closePage()}))return;
         var result=await client.rpc('create_purchase_order',{p_product_id:product.id,p_roblox_username:username});
         if(result.error)throw result.error;
         if(result.data?.id)void client.functions.invoke('l1017n-purchase-notify',{body:{order_id:result.data.id}})

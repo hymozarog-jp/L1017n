@@ -29,8 +29,7 @@
     pubg: {name:"PUBG Mobile",tag:"ببجي موبايل",color:"gold",art:"UC"},
     psn: {name:"PlayStation Store",tag:"بطاقات بلايستيشن",color:"blue",art:"PS"}
   };
-  const FILTERS = [["all","الجميع","grid"],["games","الألعاب","games"],["cards","بطاقات الهدايا","gift"],["subscriptions","الاشتراكات","subscriptions"],["services","الخدمات","services"]];
-  const ROCKET_RANKS = ["قولد","بلاتينيوم","دايموند","تشامب"];
+  const FILTERS = [["all","الجميع","grid"],["games","روبلوكس","games"],["subscriptions","الاشتراكات","subscriptions"]];
   const HEROES = [
     {
       eyebrow:"ROBLOX • GAME TOP-UP",headline:"عالم روبلوكس",highlight:"باقات شحن لكل لاعب",
@@ -39,18 +38,10 @@
       image:"game-covers/packages/roblox-code-card-20261118.webp"
     },
     {
-      eyebrow:"PUBG MOBILE • UC",headline:"شدّات ببجي",highlight:"جهّز حسابك للمعركة",
-      description:"تصفح باقات شدات ببجي المتاحة.",
-      action:"pubg",button:"شوف الشدّات",theme:"gold",
-      image:"game-covers/mobile/pubg-battlefront.webp",
-      imageHigh:"game-covers/4k/pubg-battlefront.webp",imageMobileWidth:640,imageHighWidth:2560
-    },
-    {
-      eyebrow:"PLAYSTATION • GIFT CARDS",headline:"بطاقات بلايستيشن",highlight:"كل الألعاب أقرب لك",
-      description:"اختار البطاقة المناسبة لدولة حسابك.",
-      action:"psn",button:"تصفّح البطاقات",theme:"aqua",
-      image:"game-covers/mobile/psn-user-card.webp",
-      imageHigh:"game-covers/4k/psn-user-card.webp",imageMobileWidth:700,imageHighWidth:2799
+      eyebrow:"الاشتراكات الرقمية",headline:"الاشتراكات",highlight:"اشتراكاتك في مكان واحد",
+      description:"تصفّح اشتراكات المتجر المتوفرة.",
+      action:"subscriptions",button:"تصفّح الاشتراكات",theme:"gold",
+      image:"netflix-monthly.webp"
     }
   ];
   const q = selector => document.querySelector(selector);
@@ -61,7 +52,6 @@
   const normalize = value => String(value ?? "").toLowerCase().normalize("NFKC").replace(/[\u064b-\u065f\u0670]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه");
   const reduceMotion = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const price = value => Number(value || 0).toFixed(2) + " د.ل";
-  let moreGamesExpanded = false;
   let chosen = "all", query = "", lastCatalog = null, activeSlide = 0;
   let observer = null, refreshTimer = null;
 
@@ -98,20 +88,6 @@
     return normalize([section.title,section.subtitle,section.tag,aliases[section.key],
       ...items.map(p=>[p.name,p.game,p.product_key].join(" "))].join(" ")).includes(query);
   }
-  function matchesPubg(){
-    if(!includesFilter("games"))return false;
-    if(!query)return true;
-    const aliases="ببجي ببجي موبايل شدات شدة شحن معرف حساب uid uc pubg mobile";
-    return normalize(aliases).includes(query);
-  }
-  function matchesPsn(){
-    if(!includesFilter("cards"))return false;
-    return !query || normalize("بلايستيشن بلاستيشن بلاي ستيشن بطاقات الهدايا شحن اكواد psn playstation store PS4 PS5 امريكا السعودية تركيا الامارات").includes(query);
-  }
-  function matchesRobloxCodes(){
-    if(!includesFilter("cards"))return false;
-    return !query || normalize("بطاقات الهدايا أكواد روبلوكس بطاقات روبلوكس روبوكس roblox robux gift cards").includes(query);
-  }
   function packageAvailability(count){
     return count == null ? '' : '<small class="ll-stock-count">'+count+' باقة متوفرة</small>';
   }
@@ -128,31 +104,10 @@
     }).length;
     return robuxCount+gameItems+supplierCount;
   }
-  function robloxCodesCard(){
-    return '<article class="ll-game-section ll-game-roblox ll-reveal" dir="rtl">'
-      +'<button type="button" class="ll-game-section-link" data-ll-game="roblox-codes" aria-label="فتح أكواد روبلوكس">'
-      +'<span class="ll-game-section-art"><img src="game-covers/packages/roblox-code-card-20261118.webp" alt="" loading="lazy" decoding="async"></span>'
-      +'<span class="ll-game-section-details"><strong>أكواد روبلوكس</strong></span>'
-      +'</button></article>';
-  }
-  function psnParentCard(count){
-    return '<article class="ll-game-section ll-game-psn ll-reveal" dir="rtl">'
-      +'<button type="button" class="ll-game-section-link" data-ll-game="psn" aria-label="فتح بطاقات بلايستيشن">'
-      +'<span class="ll-game-section-art"><img src="game-covers/packages/psn.webp" alt="PlayStation Store" loading="eager" decoding="async"></span>'
-      +'<span class="ll-game-section-details"><strong>بلايستيشن</strong>' + packageAvailability(count) + '</span>'
-      +'</button></article>';
-  }
-  function pubgParentCard(count){
-    return '<article class="ll-game-section ll-game-pubg ll-reveal" dir="rtl">'
-      +'<button type="button" class="ll-game-section-link" data-ll-game="pubg" aria-label="فتح ببجي موبايل">'
-      +'<span class="ll-game-section-art"><img src="game-covers/pubg-battlefront.webp" alt="" loading="eager" decoding="async"></span>'
-      +'<span class="ll-game-section-details"><strong>ببجي موبايل</strong>' + packageAvailability(count) + '</span>'
-      +'</button></article>';
-  }
   function robloxParentCard(count){
     // The original Robux game-tile layout, with only its visible name changed
     // to Roblox. Checkout options remain inside the Roblox section.
-    return '<article class="ll-game-section ll-game-roblox ll-reveal" dir="rtl">'
+    return '<article class="ll-game-section ll-game-roblox ll-reveal ll-shown" data-ll-accent="roblox" dir="rtl">'
       +'<button type="button" class="ll-game-section-link" data-ll-game="roblox" aria-label="فتح روبلوكس">'
       +'<span class="ll-game-section-art"><img src="game-covers/roblox-mark.svg?v=logo-square1" alt="" loading="eager" decoding="async"></span>'
       +'<span class="ll-game-section-details"><strong>روبلوكس</strong>' + packageAvailability(count) + '</span>'
@@ -170,7 +125,6 @@
   function routeView(view, scrollBehavior) {
     if (typeof switchView !== "function") { notify("جاري تهيئة المتجر. حاول مرة ثانية."); return; }
     switchView(view, scrollBehavior);
-    if (view === "home" && chosen === "services") setCategory("all");
     updateNavigation(view);
   }
   function openGame(key) {
@@ -196,16 +150,9 @@
         else notify("قسم أكواد روبلوكس غير جاهز حاليًا.");
         return;
       }
-      if(key==="psn"){
-        if(typeof window.openPsnStore==="function")window.openPsnStore();
-        else notify("قسم البلايستيشن قيد التحديث، حدّث الصفحة وحاول مجددًا.");
-        return;
-      }
-      if(key==="pubg"){
-        if(typeof window.renderPremiumPubg==="function")window.renderPremiumPubg();
-        else if(typeof openPubgCategories==="function")openPubgCategories();
-        else notify("قسم ببجي مازال يتحمّل، جرّب تحديث الصفحة.");
-        return;
+      if(key==="subscriptions"){
+        setCategory("subscriptions");
+        q("#llSubscriptionsSection")?.scrollIntoView({behavior:reduceMotion()?"auto":"smooth",block:"start"});
       }
     }catch(error){
       console.error("[live-ui] Game navigation",error);
@@ -271,41 +218,10 @@
     }
     elements.forEach(el => observer.observe(el));
   }
-  // Color each category border by its actual game name (not grid position).
-  // Pure presentation: does not change catalog, prices, stock or checkout.
-  function applyCatalogEdgeColors(panel) {
-    if (!panel) return;
-    const colors = [
-      [/روبلوكس|روبوكس|roblox|robux/i,"roblox"],
-      [/ببجي|pubg/i,"pubg"],
-      [/فري\s*فاير|free\s*fire/i,"freefire"],
-      [/جينشن|genshin/i,"genshin"],
-      [/موبايل\s*ليجند|mobile\s*legends/i,"mlbb"],
-      [/يلا\s*لودو|yalla\s*ludo/i,"ludo"],
-      [/بلود\s*سترايك|blood\s*strike/i,"bloodstrike"],
-      [/فورت\s*نايت|fortnite/i,"fortnite"],
-      [/كول\s*اوف\s*ديوتي|call\s*of\s*duty|cod\s*mobile/i,"cod"],
-      [/فالورانت|valorant/i,"valorant"],
-      [/بلايستيشن|playstation|psn/i,"psn"],
-      [/ستيم|steam/i,"steam"],
-      [/ايتونز|آيتونز|itunes|apple/i,"apple"],
-      [/اكس\s*بوكس|إكس\s*بوكس|xbox/i,"xbox"],
-      [/أمازون|امازون|amazon/i,"amazon"],
-      [/نينتندو|nintendo/i,"nintendo"],
-      [/نتفلكس|نيتفليكس|netflix/i,"netflix"]
-    ];
-    panel.querySelectorAll(".ll-game-section").forEach((card,index) => {
-      const title=card.querySelector(".ll-game-section-details strong")?.textContent || "";
-      const matched=colors.find(([pattern]) => pattern.test(title));
-      card.dataset.llAccent=matched ? matched[1] : "other"+(index%6);
-    });
-  }
   function renderCatalog() {
     const root=q("#llCatalog");
     if(!root)return;
-    const madar=document.body.dataset.checkoutWallet==="almadar";
     const gamesSection=q("#llGamesSection");
-    const giftSection=q("#llGiftSection");
     const subscriptionsSection=q("#llSubscriptionsSection");
     const subscriptionCards=[...subscriptionsSection.querySelectorAll(".subs-service")];
     for(const card of subscriptionCards){
@@ -316,83 +232,18 @@
     }
     const showSubscriptions=subscriptionCards.some(card=>!card.hidden);
     subscriptionsSection.hidden=!showSubscriptions;
-    const servicesOnly=chosen==="services";
-    const showServices=servicesOnly&&normalize("رانكات روكيت ليق روكيت ليف Rocket League ranks الخدمات "+ROCKET_RANKS.join(" ")).includes(query);
-    q("#llServicesSection").hidden=!showServices;
-    const standaloneCategory=servicesOnly||chosen==="subscriptions";
-    const gifts=q("#llGiftCatalog");
-    const extra=madar?null:window.L1017nCompleteCatalog;
-    const catalogStatus=madar?"ready":extra?.status?.()||"loading";
-    const waitingForCatalog=catalogStatus!=="ready";
-    const showDirectLinks=waitingForCatalog&&!query;
-    const available=extra?.categories?.()||[];
-    const supplierCount=game=>available.reduce((total,p)=>p.game===game?total+(Number(p.count)||0):total,0);
-    const pubgCount=supplierCount("pubg");
-    const psnCount=supplierCount("psn");
-    const robloxSupplierCount=supplierCount("roblox");
-    const visibleRoblox=(madar||matchesSection(SHOP_SECTIONS[0]))&&(madar||showDirectLinks||catalog().some(p=>gameKey(p)==="roblox")||robloxSupplierCount>0);
-    const visiblePubg=!madar&&matchesPubg()&&(showDirectLinks||pubgCount>0);
-    const visiblePsn=!madar&&matchesPsn()&&(showDirectLinks||psnCount>0);
-    const games=standaloneCategory?"":(visibleRoblox?robloxParentCard(waitingForCatalog?null:robloxPackageCount(madar,robloxSupplierCount)):"")+(visiblePubg?pubgParentCard(waitingForCatalog?null:pubgCount):"")+(extra?.homeCards("games",query,chosen)||"");
-    // No active Roblox gift-card code products in the verified store inventory.
-    // Keep the old code page and data intact; do not promote an unavailable gift card.
-    const giftCards=madar||standaloneCategory?"":(visiblePsn?psnParentCard(waitingForCatalog?null:psnCount):"")+(extra?.homeCards("cards",query,chosen)||"");
-    // Lower-demand catalogs remain at the supplier/admin level instead of crowding the homepage.
-    const moreSections=["local","voice","other"].map(section=>[section,""]);
-    const compact=!madar&&chosen==="all"&&!query;
-    const hasResults=Boolean(showServices||showSubscriptions||games||giftCards||moreSections.some(([,cards])=>Boolean(cards)));
-    const status=q("#llCatalogStatus");
-    status.hidden=standaloneCategory||!waitingForCatalog;
-    status.querySelector("p").textContent=catalogStatus==="error"
-      ?"تعذّر تحميل قائمة الباقات. جرّب إعادة المحاولة."
-      :"جاري تحميل الباقات…";
-    q("#llCatalogRetry").hidden=catalogStatus!=="error";
-    q("#llCatalogEmpty").hidden=(!standaloneCategory&&waitingForCatalog)||hasResults;
-    const nextCatalog=JSON.stringify([compact,games,giftCards,moreSections]);
-    if(nextCatalog===lastCatalog)return;
-    lastCatalog=nextCatalog;
-    for(const [section,cards] of moreSections){
-      const panel=q('[data-ll-section="' + section + '"]');
-      panel.hidden=!cards;
-      panel.querySelector(".ll-catalog").innerHTML=cards;
-    }
-    const showGames=Boolean(games);
-    const showGifts=Boolean(giftCards);
-    gamesSection.hidden=!showGames;
-    giftSection.hidden=!showGifts;
-    q("#llAllSupplierProducts").hidden=!compact||!moreSections.some(([,cards])=>Boolean(cards));
+
+    const showRoblox=SHOP_SECTIONS.some(matchesSection);
+    const madar=document.body.dataset.checkoutWallet==="almadar";
+    const extra=window.L1017nCompleteCatalog;
+    const hasStockData=typeof robuxAvailable!=="undefined"&&typeof robuxUnlimited!=="undefined";
+    const supplierCount=madar?0:(extra?.categories?.()||[]).reduce((total,p)=>p.game==="roblox"?total+(Number(p.count)||0):total,0);
+    const games=showRoblox?robloxParentCard(hasStockData?robloxPackageCount(madar,supplierCount):null):"";
+    gamesSection.hidden=!showRoblox;
+    q("#llCatalogEmpty").hidden=showRoblox||showSubscriptions;
+    if(games===lastCatalog)return;
+    lastCatalog=games;
     root.innerHTML=games;
-    window.L1017nSortGamesBySales?.(root);
-    applyCatalogEdgeColors(root);
-    // Keep six prominent games up front; reveal the remaining categories on request.
-    let more=q("#llMoreGames");
-    if(!more){
-      root.insertAdjacentHTML("afterend",'<div id="llMoreGames"><button type="button" class="sc-all-link" id="llMoreGamesButton" aria-expanded="false" aria-controls="llMoreGamesGrid">المزيد من الألعاب</button><div class="ll-catalog" id="llMoreGamesGrid" hidden></div></div>');
-      more=q("#llMoreGames");
-      q("#llMoreGamesButton").addEventListener("click",()=>{
-        moreGamesExpanded=!moreGamesExpanded;
-        const grid=q("#llMoreGamesGrid"), button=q("#llMoreGamesButton");
-        grid.hidden=!moreGamesExpanded;
-        button.setAttribute("aria-expanded",String(moreGamesExpanded));
-        button.textContent=moreGamesExpanded?"عرض ألعاب أقل":"المزيد من الألعاب";
-      });
-    }
-    const moreGrid=q("#llMoreGamesGrid"), moreButton=q("#llMoreGamesButton");
-    moreGrid.replaceChildren();
-    const remaining=[]; // All selected popular game categories fit on the homepage.
-    if(remaining.length)moreGrid.append(...remaining);
-    more.hidden=!remaining.length;
-    moreGrid.hidden=!moreGamesExpanded;
-    moreButton.textContent=moreGamesExpanded?"عرض ألعاب أقل":"المزيد من الألعاب";
-    moreButton.setAttribute("aria-expanded",String(moreGamesExpanded));
-    const heading=q("#llGamesHeading");
-    if(heading)heading.textContent="أشهر 10 ألعاب للشحن";
-    gifts.innerHTML=giftCards;
-    window.L1017nSortGiftCardsByPopularity?.(gifts);
-    applyCatalogEdgeColors(gifts);
-    const giftHeading=q("#llGiftHeading");
-    if(giftHeading)giftHeading.textContent="أشهر 10 بطاقات هدايا";
-    q("#llLanding").querySelectorAll(".ll-catalog .ll-reveal").forEach(card=>card.classList.add("ll-shown"));
   }
   function setCategory(key) {
     chosen = key;
@@ -414,7 +265,6 @@
   }
   function goSearch() {
     routeView("home");
-    q("#llCatalogRetry").addEventListener("click",()=>window.L1017nCompleteCatalog?.refresh());
     const search = q("#llSearch");
     if (!search) return;
     q("#llSearchWrap")?.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "center" });
@@ -452,24 +302,14 @@
       + '<strong>تيليجرام المتجر</strong><span class="ll-telegram-info">انضم الآن</span>'
       + SVG("chevron") + '</a>'
       + '<div class="ll-search-wrap" id="llSearchWrap">' + SVG("search")
-      + '<label class="ll-sr-only" for="llSearch">ابحث عن منتج أو خدمة</label>'
-      + '<input id="llSearch" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="ابحث عن منتج أو خدمة…"></div>'
+      + '<label class="ll-sr-only" for="llSearch">ابحث في روبلوكس والاشتراكات</label>'
+      + '<input id="llSearch" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="ابحث في روبلوكس والاشتراكات…"></div>'
       + '<div class="ll-categories" id="llCategories" role="group" aria-label="تصفية الباقات">'
       + FILTERS.map(([key,label,icon]) => '<button type="button" data-ll-category="' + key + '" data-ll-tone="' + icon + '" aria-pressed="' + (key==="all") + '" class="' + (key==="all"?"selected":"") + '"><span class="ll-category-icon">' + SVG(icon) + '</span><span class="ll-category-indicator" aria-hidden="true"></span><span>' + label + '</span></button>').join("") + '</div>'
-      + '<div id="llCatalogStatus" class="ll-empty" hidden><p role="status"></p><button type="button" class="btn btn-soft" id="llCatalogRetry" hidden>إعادة المحاولة</button></div>'
-      + '<section id="llGamesSection" aria-labelledby="llGamesHeading">' + sectionHeading("llGamesHeading","games","شحن الألعاب")
+      + '<section id="llGamesSection" aria-labelledby="llGamesHeading">' + sectionHeading("llGamesHeading","games","روبلوكس")
       + '<div class="ll-catalog" id="llCatalog" aria-live="polite"></div></section>'
-      + '<section id="llGiftSection" aria-labelledby="llGiftHeading">' + sectionHeading("llGiftHeading","gift","بطاقات الهدايا")
-      + '<div class="ll-catalog" id="llGiftCatalog" aria-live="polite"></div></section>'
       + '<section id="llSubscriptionsSection" aria-labelledby="llSubscriptionsHeading" hidden>' + sectionHeading("llSubscriptionsHeading","subscriptions","الاشتراكات")
       + '<div class="ll-catalog"></div></section>'
-      + '<section id="llServicesSection" aria-labelledby="llServicesHeading" hidden>' + sectionHeading("llServicesHeading","services","الخدمات")
-      + '<a class="ll-rocket-service" href="rocket-league.html">'
-      + '<img src="rocket-league-ranks.webp" width="900" height="600" alt="" loading="lazy" decoding="async">'
-      + '<span class="ll-rocket-title">رانكات روكيت ليق' + SVG("chevron") + '</span></a></section>'
-      + [["local","local","البطاقات المحلية"],["voice","voice","الخدمات الصوتية"],["other","grid","خدمات أخرى"]].map(([key,icon,title]) =>
-        '<section data-ll-section="' + key + '" aria-labelledby="ll-section-' + key + '">' + sectionHeading("ll-section-" + key,icon,title) + '<div class="ll-catalog" aria-live="polite"></div></section>').join("")
-      + '<button type="button" class="sc-all-link" id="llAllSupplierProducts" data-supplier-all hidden>جميع منتجات المتجر</button>'
       + '<div id="llCatalogEmpty" hidden><p class="ll-empty">ما فيش نتائج هنا. جرّب كلمة ثانية أو اختَر «الجميع».</p></div>'
       + '<p class="ll-safety-note">الأسعار والتوفر يُعرضان داخل كل قسم، ويتأكد الطلب عند الدفع.</p>'
       + '<section class="ll-help ll-reveal"><div><h2>تحتاج مساعدة؟</h2><p>تابع الطلبات من حسابك، أو افتح القائمة للوصول إلى المحفظة والدعم.</p></div>'
@@ -538,7 +378,6 @@
   // Scroll events intentionally do not change #llBottomNav visibility.
   // Its fixed layout stays visible while scrolling up or down.
   function bindEvents(container, nav) {
-    q("#llCatalogRetry").addEventListener("click",()=>window.L1017nCompleteCatalog?.refresh());
     const search = q("#llSearch");
     search.addEventListener("input", () => {
       query = normalize(search.value.trim());

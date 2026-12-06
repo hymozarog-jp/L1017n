@@ -1,6 +1,6 @@
 (function(){
   var s=document.createElement('script');
-  s.src='legacy-app.js?v=required-account-name-20261205&copy-confirmation-20261204&notice-queue-20261204&smooth-dock-20261202&cf-cover-20261130&cloudflare-pro-20261130&netflix-order-delivery-20261129';
+  s.src='legacy-app.js?v=store-names-20261206&copy-confirmation-20261204&notice-queue-20261204&smooth-dock-20261202&cf-cover-20261130&cloudflare-pro-20261130&netflix-order-delivery-20261129';
   s.onerror=function(){console.error('تعذر تحميل وظائف المتجر')};
   s.onload=function(){
     var auto=document.createElement('script');
@@ -8,7 +8,7 @@
     auto.onerror=function(){console.error('تعذر تحميل الشحن الآلي');var b=document.getElementById('transferInstructions');if(b)b.textContent='تعذر تحميل خدمة الشحن الآلي؛ لا تحوّل حتى يتم إصلاحها.'};
     document.body.appendChild(auto);
     var ranking=document.createElement('script');
-    ranking.src='google-leaderboard.js?v=public-friends-tabs-20261106-1';
+    ranking.src='google-leaderboard.js?v=store-names-20261206';
     ranking.onerror=function(){console.error('تعذر تحميل عرض التصنيف')};
     document.body.appendChild(ranking);
     // Record first-party anonymous browser sessions only after the store API loads.

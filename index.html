@@ -348,6 +348,7 @@
         </button>
         
         <div class="auth-returning-tip" role="note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 7v6c0 5 3 7 8 9 5-2 8-4 8-9V7l-8-4Z" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="m9 13 2 2 4-5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>لو عندك حساب، استخدم نفس بريدك عشان ترجع طلباتك ورصيدك.</span></div>
+        <p class="form-note">لو تنشئ حساب جديد عبر Google، اسمك وصورتك يظهروا لزوّار التصنيف. تقدر تخفيهم من إعدادات التصنيف.</p>
         <div class="auth-google-divider" aria-hidden="true"><span>أو باستخدام البريد الإلكتروني</span></div>
       </div>
       <div class="auth-field"><label for="authEmail">البريد الإلكتروني</label><div class="auth-input-wrap">
@@ -358,9 +359,10 @@
         <div class="auth-field"><label for="authPublicName">اسمك في المتجر</label><div class="auth-input-wrap">
           <input id="authPublicName" name="public_name" type="text" maxlength="40" minlength="2" autocomplete="nickname" placeholder="اكتب الاسم اللي تبي يظهر في حسابك" required disabled>
         </div></div>
-        <label class="gb-share-check" for="authPublicIdentity"><input type="checkbox" id="authPublicIdentity">
-          <span>إظهار اسمي وصورتي في التصنيف</span>
+        <label class="gb-share-check" for="authPublicIdentity"><input type="checkbox" id="authPublicIdentity" checked aria-describedby="authPublicIdentityHelp">
+          <span>إظهار اسمي وصورتي لزوّار التصنيف</span>
         </label>
+        <p id="authPublicIdentityHelp" class="form-note">تقدر تطفّي الخيار توا أو من إعدادات التصنيف بعد التسجيل.</p>
       </div>
       <div class="auth-field"><label for="authPassword">كلمة المرور</label><div class="auth-input-wrap">
         <input id="authPassword" name="password" type="password" dir="ltr" placeholder="••••••••" minlength="6" autocomplete="current-password" aria-describedby="authStatus" required>

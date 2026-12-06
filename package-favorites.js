@@ -66,8 +66,10 @@
   function showSavedPackages(){
     const grid=dialog.querySelector(".account-favorites-grid");
     grid.replaceChildren();
-    dialog.querySelector(".account-favorites-empty").hidden=!!favorites.size;
-    for(const id of favorites){
+    const visibleKinds=new Set(["robux","roblox-codes","mm2","brainrot","subscription"]);
+    const visibleFavorites=[...favorites].filter(id=>visibleKinds.has(id.slice(0,id.indexOf(":"))));
+    dialog.querySelector(".account-favorites-empty").hidden=!!visibleFavorites.length;
+    for(const id of visibleFavorites){
       const colon=id.indexOf(":");
       const kind=id.slice(0,colon);
       const key=id.slice(colon+1);

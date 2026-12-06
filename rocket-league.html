@@ -1,106 +1,13 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#10121b">
-<title>رانكات روكيت ليق | L1017n</title>
-<style>
-* {box-sizing:border-box}
-body {margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#222443,#10121b 65%);color:#f6f5ff;font:16px/1.55 system-ui,sans-serif}
-main {max-width:840px;margin:auto;padding:clamp(16px,5vw,42px)}
-header {display:flex;justify-content:space-between;align-items:center;gap:12px}
-header a {display:inline-block;color:#f6f5ff;text-decoration:none;padding:8px 14px;border:1px solid #8872b1;border-radius:12px;background:#26223b}
-header a:focus-visible {outline:2px solid #dfc8ff;outline-offset:3px}
-header strong {color:#e5d3ff}
-h1 {margin:26px 0 18px;font-size:clamp(24px,6vw,38px)}
-.ranks {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,3vw,20px);list-style:none;margin:0;padding:0}
-.ranks li {min-width:0;overflow:hidden;border:1px solid var(--accent);border-radius:16px;background:#181e30}
-.ranks img {display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover}
-.rank-details {padding:10px 6px 12px;text-align:center;border-top:2px solid var(--accent)}
-.rank-details h2 {margin:0;font-size:clamp(13px,3.6vw,18px)}
-.rank-price {margin:4px 0 0;color:var(--accent);font-weight:750;font-variant-numeric:tabular-nums}
-.rank-picker {display:grid;justify-items:center;gap:5px;margin:10px 0 0}
-.rank-picker > span {color:#b9c2d9;font-size:.8rem}
-.rank-stepper {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;width:min(138px,100%);border:1px solid #536078;border-radius:12px;background:#101827}
-.rank-stepper button {min-width:0;min-height:44px;border:0;border-radius:10px;background:#26344e;color:var(--accent);font:700 1.25rem/1 system-ui;cursor:pointer;touch-action:manipulation}
-.rank-stepper button:disabled {background:transparent;color:#9ba5b8;opacity:.6;cursor:default}
-.rank-stepper button:focus-visible {outline:2px solid var(--accent);outline-offset:-3px}
-.rank-stepper output {font-weight:700;font-variant-numeric:tabular-nums}
-.rank-total {margin:9px 0 0;font-size:.85rem;font-weight:700;color:#edf2ff}
-.champ {--accent:#b07aff}.diamond {--accent:#59cffe}.gold {--accent:#ffcc61}.platinum {--accent:#82e8d0}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta http-equiv="refresh" content="0; url=./">
+  <title>متجر L1017n</title>
 </head>
 <body>
-<main>
-<header><a href="./">‹ المتجر</a><strong dir="ltr">L1017n</strong></header>
-<h1>رانكات روكيت ليق</h1>
-<ul class="ranks">
-  <li class="gold">
-    <img src="rocket-rank-gold.webp" width="480" height="480" alt="">
-    <div class="rank-details">
-      <h2>رانك قولد</h2>
-      <p class="rank-price"><data value="5">5 د.ل</data></p>
-    </div>
-  </li>
-  <li class="platinum">
-    <img src="rocket-rank-platinum.webp" width="480" height="480" alt="">
-    <div class="rank-details">
-      <h2>رانك بلاتينيوم</h2>
-      <p class="rank-price"><data value="10">10 د.ل</data></p>
-    </div>
-  </li>
-  <li class="diamond">
-    <img src="rocket-rank-diamond.webp" width="480" height="480" alt="">
-    <div class="rank-details">
-      <h2>رانك دايموند</h2>
-      <p class="rank-price"><data value="15">15 د.ل</data></p>
-    </div>
-  </li>
-  <li class="champ">
-    <img src="rocket-rank-champ.webp" width="480" height="480" alt="">
-    <div class="rank-details">
-      <h2>رانك تشامب</h2>
-      <p class="rank-price"><data value="50">50 د.ل</data></p>
-    </div>
-  </li>
-</ul>
-</main>
-<template id="rank-quantity-template">
-  <div class="rank-picker">
-    <span>الكمية</span>
-    <div class="rank-stepper" role="group" dir="ltr">
-      <button type="button" data-step="-1" aria-label="نقص الكمية" disabled>−</button>
-      <output>1</output>
-      <button type="button" data-step="1" aria-label="زيادة الكمية">+</button>
-    </div>
-  </div>
-  <p class="rank-total" role="status">الإجمالي <bdi></bdi></p>
-</template>
-<script>
-  const template = document.getElementById('rank-quantity-template');
-  document.querySelectorAll('.rank-details').forEach(card => {
-    const unitPrice = Number(card.querySelector('data').value);
-    const controls = template.content.cloneNode(true);
-    const stepper = controls.querySelector('.rank-stepper');
-    const decrease = stepper.querySelector('[data-step="-1"]');
-    const count = stepper.querySelector('output');
-    const total = controls.querySelector('.rank-total bdi');
-    let quantity = 1;
-
-    stepper.setAttribute('aria-label', 'الكمية لـ ' + card.querySelector('h2').textContent);
-    total.textContent = unitPrice + ' د.ل';
-    stepper.addEventListener('click', event => {
-      const button = event.target.closest('button[data-step]');
-      if (!button || button.disabled) return;
-
-      quantity = Math.max(1, quantity + Number(button.dataset.step));
-      count.value = quantity;
-      total.textContent = (quantity * unitPrice) + ' د.ل';
-      decrease.disabled = quantity === 1;
-    });
-    card.append(controls);
-  });
-</script>
+  <p><a href="./">الرجوع للمتجر</a></p>
 </body>
 </html>

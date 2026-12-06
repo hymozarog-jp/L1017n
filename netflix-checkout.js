@@ -69,8 +69,14 @@
       requestId=null;
       try{sessionStorage.removeItem(requestKey);}catch{}
     }
-    function openCheckout(){
+    async function openCheckout(){
       if(document.getElementById("netflixCheckout")||!offer?.active||Number(offer.stock_quantity)<1)return;
+      if(typeof window.ensurePurchasePhone!=="function"){
+        window.L1017nToast?.show("تعذّر تحميل التحقق من الحساب. حدّث الصفحة.","error");
+        return;
+      }
+      if(!await window.ensurePurchasePhone())return;
+      if(document.getElementById("netflixCheckout"))return;
       const expectedPrice=Number(offer.price);
       const dialog=document.createElement("dialog");
       dialog.id="netflixCheckout";
@@ -109,11 +115,8 @@
         try{
           const api=client();
           if(!api)throw Error("store_unavailable");
-          const {data:auth,error:authError}=await api.auth.getUser();
-          if(authError||!auth?.user)throw Error("not_authenticated");
-          if(typeof window.ensurePurchasePhone!=="function")throw Error("store_unavailable");
-          if(!await window.ensurePurchasePhone(dialog)){
-            report("أضف رقم هاتفك في حسابك قبل الدفع.","warning");
+          if(!await window.ensurePurchasePhone(dialog,()=>dialog.close())){
+            if(dialog.open)result.textContent="كمّل بيانات حسابك قبل الدفع.";
             return;
           }
 
@@ -156,7 +159,7 @@
             submit.remove();
             void refresh();
           }else if(/not_authenticated/.test(reason)){
-            report("سجّل الدخول إلى حسابك ثم أعد المحاولة.","warning");
+            window.redirectPurchaseSignIn(()=>dialog.close());
           }else{
             report("تعذّر تأكيد الدفع. راجع طلباتي أو أعد المحاولة من نفس النافذة.","error");
           }

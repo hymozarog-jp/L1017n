@@ -238,7 +238,11 @@ function addRankPrivacyToggle(root,user,isVisible) {
   toggle.setAttribute('aria-label','إخفاء حسابي من التصنيف');
   row.append(title,toggle);
   root.appendChild(row);
-  root.appendChild(node('p','lb-hide-notice','تقدر تتحكم في ظهور اسمك وصورتك من «حسابي ← خصوصية التصنيف»؛ البريد والهاتف خاصّان.'));
+  const privacyButton=node('button','btn btn-soft','إعدادات ظهور اسمي في التصنيف');
+  privacyButton.type='button';
+  privacyButton.dataset.accountAction='ranking-privacy';
+  root.appendChild(privacyButton);
+  root.appendChild(node('p','lb-hide-notice','فعّل «إظهار اسمي وصورتي» لو تبي يظهر اسمك للزوار.'));
   const status=node('p','lb-hide-status');
   status.setAttribute('role','status');
   status.setAttribute('aria-live','polite');

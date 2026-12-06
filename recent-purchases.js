@@ -17,14 +17,9 @@
    [/netflix|نتفلكس|نتفليكس/i,"subscriptions","netflix-monthly.webp"],
    [/cloudflare|كلاود فلير|كلود فلير/i,"subscriptions","cloudflare-pro-monthly.webp"],
    [/chat\s*gpt|شات جي[بي]+تي|اشتراك/i,"subscriptions",""],
-   [/playstation|psn|بلاي\s*ستيشن/i,"gifts","game-covers/packages/psn.webp"],
-   [/gift\s*card|بطاق[ةا]|steam|ستيم|xbox|إكس بوكس/i,"gifts",""],
    [/robux|روبوكس|roblox|روبلوكس/i,"games","game-covers/roblox-mark.svg","robux"],
    [/MM2|nightblade|deathshard|elderwood|minty|سلاح/i,"games","game-covers/mm2-nightblade.svg","mm2"],
    [/دراقون|سرق|brainrot|dragon/i,"games","game-covers/mobile/dragon-card.webp"],
-   [/pubg|ببجي|شدات|شدّات|\buc\b/i,"games","game-covers/mobile/pubg-battlefront.webp"],
-   [/fortnite|فورت نايت|v-bucks|فيبوكس/i,"games","game-covers/fortnite.svg"],
-   [/rocket league|روكيت لي[قغ]/i,"other","rocket-league-ranks.webp"]
  ];
  const dateFmt=new Intl.DateTimeFormat("ar-LY",{timeZone:"Africa/Tripoli",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
  const priceFmt=new Intl.NumberFormat("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -124,7 +119,7 @@
    try{
      const {data,error}=await db.rpc("get_public_purchase_activity",{p_limit:60});
      if(error)throw error;
-     const next=Array.isArray(data)?data:[];
+     const next=Array.isArray(data)?data.filter(p=>labelOf(p.product_name).category!=="other"):[];
      const newest=next[0]?String(next[0].purchased_at)+"|"+String(next[0].product_name):"";
      const changed=!!lastStamp&&newest!==lastStamp;
      lastStamp=newest;

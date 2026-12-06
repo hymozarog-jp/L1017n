@@ -169,7 +169,13 @@ function getClient(){
     const x=document.getElementById("sabCheckout");
     if(x)x.remove();
   }
-  function openCheckout(item,variants){
+  async function openCheckout(item,variants){
+    const closeForSignIn=()=>{closeCheckout();document.getElementById('robloxGamePage')?.remove()};
+    if(typeof window.ensurePurchasePhone!=='function'){
+      if(typeof toast==='function')toast('تعذّر تحميل التحقق من الحساب. حدّث الصفحة.','error');
+      return;
+    }
+    if(!await window.ensurePurchasePhone(document.body,closeForSignIn))return;
     const defaultProduct=variants.get("normal")||variants.values().next().value;
     const picture=productImageSrc(defaultProduct?.image_url)||item.image;
     const initial=MUTATIONS.find(([key])=>quantityLimit(variants.get(key))>0)?.[0]||"normal";
@@ -252,14 +258,7 @@ function getClient(){
       update();
       status.textContent="جارٍ مراجعة الحساب والرصيد…";
       try{
-        const auth=await client.auth.getUser();
-        if(auth.error||!auth.data?.user) {
-          status.textContent="سجّل دخولك أولًا، ثم أعد المحاولة.";return;
-        }
-        if(typeof window.ensurePurchasePhone!=="function"){
-          status.textContent="خدمة التحقق من الهاتف غير جاهزة. حدّث الصفحة.";return;
-        }
-        if(!await window.ensurePurchasePhone())return;
+        if(!await window.ensurePurchasePhone(document.body,closeForSignIn))return;
         const r=await client.rpc("create_brainrot_purchase",{p_product_id:product.id,p_roblox_username:username,p_quantity:quantity,p_unit_price:Number(product.price)});
         if(r.error)throw r.error;
         if(r.data?.id)void client.functions.invoke('l1017n-purchase-notify',{body:{order_id:r.data.id}})

@@ -105,6 +105,9 @@
       if(marker)marker.innerHTML=on?'<svg class="l1017-icon" aria-hidden="true"><use href="#l1017-icon-check"></use></svg>':'＋';
     });
     Promise.resolve().then(async function(){
+      if(typeof window.ensurePurchasePhone!=='function')throw new Error('نموذج الطلب غير جاهز');
+      if(!await window.ensurePurchasePhone(document.body,closeRobuxCheckoutForSignIn))return;
+      if(!modal.isConnected||modal.classList.contains('hidden'))return;
       if(typeof window.selectPackage!=='function')throw new Error('نموذج الطلب غير جاهز');
       const prepared=await window.selectPackage(tile.getAttribute('data-robux'));
       if(prepared===false||!box.querySelector('#purchaseForm'))throw new Error('تعذر فتح قائمة الطلب');

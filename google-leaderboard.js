@@ -47,6 +47,10 @@ function formatDinar(amount) {
 function publicName(item,rank){
   return String(item?.display_name||'').trim()||('متسوق المركز '+rank);
 }
+function rankAvatarFallback(tag,className,item){
+  const name=normalizeStoreAccountName(item?.display_name);
+  return name?node(tag,className,storeAccountInitial(name)):iconLabel(tag,className,'user','');
+}
 function attachImage(container,url,alt){
   const safe=photoUrl(url);
   if(!safe)return;
@@ -97,7 +101,7 @@ function makePodiumCard(item,rank,topValue){
   const style=rank===1?'lb-first':rank===2?'lb-second':'lb-third';
   const card=node('div','lb-podium-card '+style+(item?'':' lb-empty'));
   const avatar=node('div','lb-podium-avatar');
-  avatar.appendChild(iconLabel('span','','user',''));
+  avatar.appendChild(rankAvatarFallback('span','',item));
   if(item)attachImage(avatar,item.avatar_url,'صورة المتسوق');
   avatar.appendChild(node('span','lb-podium-medal',String(rank)));
   card.appendChild(avatar);
@@ -110,7 +114,7 @@ function makePodiumCard(item,rank,topValue){
 function makeOtherRow(item,rank,topValue){
   const row=node('div','lb-other-row');
   row.appendChild(node('span','lb-other-position',String(rank)));
-  const avatar=iconLabel('span','lb-other-avatar','user','');
+  const avatar=rankAvatarFallback('span','lb-other-avatar',item);
   attachImage(avatar,item.avatar_url,'صورة المتسوق');
   row.appendChild(avatar);
   const info=node('div','lb-other-info');
@@ -128,7 +132,8 @@ async function renderOwnRank(){
   const user=await currentUser();
   if(!user){root.classList.add('hidden');root.replaceChildren();return}
   const meta=user.user_metadata||{};
-  const realName=String(meta.full_name||meta.name||meta.given_name||user.email?.split('@')[0]||'متسوق').trim();
+  if(!storeSavedAccountName(user))await loadStoreLegacyProfileName(user);
+  const realName=storeAccountDisplayName(user,'متسوق');
   const {data,error}=await supabaseClient.rpc('get_my_store_leaderboard_rank');
   const own=(!error&&Array.isArray(data))?data[0]:null;
   if(error)console.warn('Personal rank unavailable',error);
@@ -138,7 +143,7 @@ async function renderOwnRank(){
   const participating=!!own?.participating;
   const top=node('div','lb-self-top');
   const who=node('div','lb-self-user');
-  const avatar=node('span','lb-self-avatar',realName.slice(0,1).toUpperCase());
+  const avatar=node('span','lb-self-avatar',storeAccountInitial(realName));
   attachImage(avatar,meta.avatar_url||meta.picture,'صورتك الشخصية');
   who.appendChild(avatar);
   const whoText=node('span','lb-self-name');

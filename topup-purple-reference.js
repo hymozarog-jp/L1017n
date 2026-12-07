@@ -21,12 +21,14 @@
   const methodArt={
     ussd:'<rect x="9" y="4" width="17" height="27" rx="4" fill="currentColor" fill-opacity=".18"/><path d="M14 8h7m-8 16h9m-9-4h9m-6-3-2 10m7-10-2 10"/><path d="M29 9c2 1.5 3 3.5 3 6m-4-3c1 .7 1.5 1.7 1.5 3" opacity=".8"/>',
     manual:'<path d="m6 13 18-7a3 3 0 0 1 4 2l1 5" fill="currentColor" fill-opacity=".35"/><rect x="4" y="12" width="26" height="17" rx="4" fill="currentColor" fill-opacity=".2"/><path d="M30 18h-7a3 3 0 0 0 0 6h7a2 2 0 0 0 2-2v-2a2 2 0 0 0-2-2Z" fill="currentColor" fill-opacity=".26"/><circle cx="24" cy="21" r="1" fill="currentColor" stroke="none"/><path d="M8 25h6" opacity=".65"/>',
+    madar:'<rect x="8" y="4" width="20" height="28" rx="4" fill="currentColor" fill-opacity=".18"/><path d="M12 12h12m-12 6h12m-6-3-3 3 3 3m-3-3h8m-8 9h6"/>',
     cards:'<rect x="6" y="7" width="23" height="15" rx="3" transform="rotate(-14 17.5 14.5)" fill="currentColor" fill-opacity=".25"/><rect x="5" y="13" width="26" height="17" rx="4" fill="var(--art-bg, #362821)"/><path d="M5 18h26M10 24h8m6 0h2"/><path d="m31 5 1 2.5 2.5 1L32 9.5 31 12l-1-2.5-2.5-1 2.5-1Z" fill="currentColor" stroke="none"/>'
   };
   const illustration=(method)=>'<svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+methodArt[method]+'</svg>';
   function topupMethod(method,title,badge,steps){
     const id='dtMethod-'+method;
-    const controls=method==='cards'?'':' aria-controls="dtTransferDetails"';
+    const controls=method==='madar'?' aria-haspopup="dialog" aria-controls="madarTopupDialog"':
+      method==='cards'?'':' aria-controls="dtTransferDetails"';
     const instructions=steps.map((step,index)=>
       '<span class="dt-method-step"><span aria-hidden="true">'+(index+1)+'</span>'+step+'</span>'
     ).join('');
@@ -53,6 +55,10 @@
           'اختار رقمك والمبلغ وسجّل طلب التحويل.',
           'انسخ رقم المتجر وحوّل نفس المبلغ من الرقم اللي اخترته.',
           'تابع حالة الطلب في المحفظة.'
+        ])+
+        topupMethod('madar','شحن المدار','بمراجعة الإدارة',[
+          'اختار رقم خط المدار والمبلغ.',
+          'حوّل الرصيد وسجّل الطلب للمراجعة.'
         ])+
         topupMethod('cards','تعبئة كروت ليبيانا','كروت',[
           'اختار قيمة كرت ليبيانا.',
@@ -205,6 +211,10 @@
   });
   methodButtons.forEach(button=>button.addEventListener('click',()=>{
     if(busy)return;
+    if(button.dataset.topupMethod==='madar'){
+      window.openMadarTopup?.();
+      return;
+    }
     if(button.dataset.topupMethod==='cards'){
       if(typeof window.openCardTopupPage!=='function'){
         message('تعبئة الكروت غير جاهزة الآن. حدّث الصفحة وحاول مرة ثانية.','error');

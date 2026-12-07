@@ -128,3 +128,22 @@
 
 body[data-checkout-wallet="almadar"] #llLanding > :is(.ll-carousel,#llSearchWrap,#llCategories),
 body[data-checkout-wallet="almadar"] #llHeaderSearch { display: none!important; }
+
+#madarTopupDialog .madar-sender-hint {
+  margin: -6px 0 0;
+  color: #c9bed8;
+  font-size: .85rem;
+}
+#madarTopupDialog .madar-save-sender:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: .875rem;
+}
+#madarTopupDialog .madar-save-sender input {
+  width: 18px;
+  min-height: 18px;
+  padding: 0;
+  margin: 0;
+  accent-color: var(--madar-mint);
+}

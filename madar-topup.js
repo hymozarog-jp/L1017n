@@ -192,18 +192,6 @@
   copyCode.addEventListener('click', () => {
     if (code.textContent) void copyTransferValue(code.textContent, 'كود المدار');
   });
-  async function notifyAdmin(requestId) {
-    try {
-      const {data, error} = await supabaseClient.functions.invoke('l1017n-topup-notify', {
-        body: {request_id: requestId}
-      });
-      if (!error && data?.ok) return;
-    } catch {
-      // The request is already recorded for review.
-    }
-    console.warn('[madar top-up] Telegram notification could not be confirmed.');
-  }
-
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (submit.disabled || submitted || !customer) return;
@@ -238,16 +226,21 @@
         sender.value = phone;
         window.dispatchEvent(new Event('l1017n:account-phones-updated'));
       }
-      const {data, error} = await supabaseClient.rpc('submit_madar_topup', {
-        p_request_id: pending.id, p_amount: value, p_sender_phone: phone
+      const {data, error} = await supabaseClient.functions.invoke('l1017n-topup-notify', {
+        body: {action: 'submit_madar', request_id: pending.id, amount: value, sender_phone: phone}
       });
-      if (error || !data) throw error || new Error('request_not_created');
+      if (error || data?.request_id !== pending.id) {
+        const result = await error?.context?.json?.().catch(() => null);
+        throw new Error(result?.error || 'madar_submission_failed');
+      }
+      if (data.notification?.error) {
+        console.warn('[madar top-up] Review request saved, notification pending.');
+      }
       if (request === pending) request = null;
       if (token === revision) {
         submitted = true;
         setStatus('تم إرسال طلب الشحن للإدارة. تقدر تتابع حالته من «طلباتي».', 'success');
       }
-      void notifyAdmin(data);
       if (typeof renderWallet === 'function') void renderWallet().catch(() => {});
     } catch (error) {
       if (token !== revision) return;

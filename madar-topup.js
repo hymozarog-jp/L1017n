@@ -6,8 +6,7 @@
   const amount = form.elements.amount;
   const sender = form.elements.sender;
   const savedSenders = document.getElementById('madarSavedSenders');
-  const saveSender = form.elements.saveSender;
-  const saveSenderLabel = saveSender.closest('label');
+  const senderHint = document.getElementById('madarSenderHint');
   const fields = form.querySelector('.madar-transfer-fields');
   const submit = form.querySelector('[type="submit"]');
   const codeDetails = form.querySelector('[data-madar-code-details]');
@@ -18,6 +17,7 @@
   const code = form.querySelector('output');
   const status = dialog.querySelector('#madarTransferStatus');
   const manage = dialog.querySelector('[data-madar-manage]');
+  const orders = dialog.querySelector('[data-madar-orders]');
   let customer = null;
   let request = null;
   let loading = false;
@@ -28,39 +28,83 @@
   let hasPrimary = false;
   let phonesLoaded = false;
 
-  function normalizeSender(value) {
-    const digits = value
+  function westernDigits(value) {
+    return value
       .replace(/[٠-٩]/g, digit => '٠١٢٣٤٥٦٧٨٩'.indexOf(digit))
-      .replace(/[۰-۹]/g, digit => '۰۱۲۳۴۵۶۷۸۹'.indexOf(digit))
+      .replace(/[۰-۹]/g, digit => '۰۱۲۳۴۵۶۷۸۹'.indexOf(digit));
+  }
+
+  function normalizeSender(value) {
+    const digits = westernDigits(value)
       .replace(/[\s()-]/g, '')
-      .replace(/^(?:\+218|00218|218)(?=9[13][0-9]{7}$)/, '0');
+      .replace(/^(?:\+218|00218|218)?(?=9[13][0-9]{7}$)/, '0');
     return /^09[13][0-9]{7}$/.test(digits) && digits !== receiver ? digits : '';
   }
 
+  function transferAmount() {
+    const digits = westernDigits(amount.value).trim().replace(/[٫,]/g, '.');
+    const value = /^\d{1,2}(?:\.0+)?$/.test(digits) ? Number(digits) : 0;
+    return value >= 1 && value <= 20 ? value : 0;
+  }
+
+  function setStatus(message, state = 'info') {
+    status.textContent = message;
+    status.dataset.state = state;
+  }
+
   function render() {
-    const value = amount.valueAsNumber;
-    const valid = Number.isInteger(value) && value >= 1 && value <= 20;
+    const value = transferAmount();
     const phone = normalizeSender(sender.value);
-    const needsSave = Boolean(phone) && !savedNumbers.has(phone);
-    const canEdit = Boolean(customer) && phonesLoaded && !loading;
-    const ready = canEdit && !submitted && valid && Boolean(phone) && (!needsSave || saveSender.checked);
-    saveSenderLabel.hidden = !needsSave;
-    saveSender.disabled = !canEdit;
-    fields.hidden = submitted;
-    submit.hidden = submitted;
-    submit.disabled = !ready;
-    submit.textContent = sending ? 'جاري تسجيل الطلب…' : 'إرسال للمراجعة';
-    copyNumber.disabled = loading || !customer;
-    codeDetails.hidden = !ready;
-    code.textContent = ready ? '*140*4*1*1*' + receiver + '*' + value + '#' : '';
-    sender.disabled = !canEdit;
-    amount.disabled = !canEdit;
+    const saveOnSubmit = phonesLoaded && Boolean(phone) && !savedNumbers.has(phone);
+    const showCode = Boolean(customer && value && !sending);
+    senderHint.textContent = saveOnSubmit
+      ? 'الرقم جديد. بالضغط على «حفظ الرقم وإرسال الطلب»، ينحفظ في حسابك.'
+      : 'رقم مدار يبدأ بـ 091 أو 093.';
+    fields.hidden = submitted || (!customer && !loading);
+    submit.hidden = submitted || (!customer && !loading);
+    orders.hidden = !submitted;
+    submit.disabled = sending || loading;
+    submit.textContent = sending ? 'جاري إرسال الطلب…'
+      : loading ? 'جاري تحميل الحساب…'
+      : !phonesLoaded ? 'إعادة تحميل الأرقام'
+      : saveOnSubmit ? 'حفظ الرقم وإرسال الطلب' : 'إرسال للمراجعة';
+    copyNumber.disabled = !customer || sending;
+    codeDetails.hidden = !showCode;
+    code.textContent = showCode ? '*140*4*1*1*' + receiver + '*' + value + '#' : '';
+    sender.disabled = !customer || sending;
+    amount.disabled = !customer || sending;
     for (const button of closeButtons) button.disabled = sending;
   }
 
-  function changeTransfer() {
-    status.textContent = '';
+  function editTransfer(event) {
+    event.currentTarget.removeAttribute('aria-invalid');
+    if (phonesLoaded) setStatus('');
     render();
+  }
+
+  async function loadPhones(token) {
+    loading = true;
+    setStatus('جاري تحميل الأرقام المحفوظة…');
+    render();
+    try {
+      const {data, error} = await supabaseClient.rpc('get_my_saved_sender_phones');
+      if (token !== revision) return;
+      if (error) throw error;
+      const phones = Array.isArray(data) ? data : [];
+      hasPrimary = phones.some(item => item.primary);
+      savedNumbers = new Set(phones.map(item => normalizeSender(item.phone)).filter(Boolean));
+      savedSenders.replaceChildren(...[...savedNumbers].map(phone => new Option(phone, phone)));
+      if (!sender.value && savedNumbers.size === 1) sender.value = savedNumbers.values().next().value;
+      phonesLoaded = true;
+      setStatus('');
+    } catch {
+      if (token === revision) setStatus('تعذر تحميل أرقامك. اضغط «إعادة تحميل الأرقام» للمحاولة.', 'error');
+    } finally {
+      if (token === revision) {
+        loading = false;
+        render();
+      }
+    }
   }
 
   async function open() {
@@ -71,12 +115,14 @@
     codeDetails.open = false;
     customer = null;
     form.reset();
+    sender.removeAttribute('aria-invalid');
+    amount.removeAttribute('aria-invalid');
     savedNumbers = new Set();
     savedSenders.replaceChildren();
     hasPrimary = false;
     phonesLoaded = false;
     manage.hidden = true;
-    status.textContent = '';
+    setStatus('جاري التحقق من تسجيل الدخول…');
     render();
     dialog.showModal();
 
@@ -85,22 +131,18 @@
       if (token !== revision) return;
       customer = user?.id ?? null;
       if (!user) {
-        status.textContent = 'سجّل دخولك أولاً لشحن محفظة المدار.';
+        setStatus('سجّل دخولك أولاً عشان ترسل طلب الشحن.');
         manage.textContent = 'اذهب إلى حسابي';
         manage.hidden = false;
         return;
       }
-      const {data, error} = await supabaseClient.rpc('get_my_saved_sender_phones');
-      if (token !== revision) return;
-      if (error) throw error;
-      const phones = Array.isArray(data) ? data : [];
-      hasPrimary = phones.some(item => item.primary);
-      savedNumbers = new Set(phones.map(item => normalizeSender(item.phone)).filter(Boolean));
-      for (const phone of savedNumbers) savedSenders.append(new Option(phone, phone));
-      if (savedNumbers.size === 1) sender.value = savedNumbers.values().next().value;
-      phonesLoaded = true;
+      await loadPhones(token);
     } catch {
-      if (token === revision) status.textContent = 'تعذر تحميل أرقامك. اقفل النافذة وافتحها مرة ثانية.';
+      if (token === revision) {
+        setStatus('تعذر التحقق من تسجيل الدخول. افتح حسابك وحاول مرة ثانية.', 'error');
+        manage.textContent = 'اذهب إلى حسابي';
+        manage.hidden = false;
+      }
     } finally {
       if (token === revision) {
         loading = false;
@@ -126,12 +168,14 @@
     document.querySelector('#topupDedicatedPage .topup-dedicated-back')?.click();
     if (typeof switchView === 'function') switchView('account');
   });
-  amount.addEventListener('input', changeTransfer);
-  sender.addEventListener('input', () => {
-    saveSender.checked = false;
-    changeTransfer();
+  orders.addEventListener('click', () => {
+    dialog.close();
+    document.querySelector('#topupDedicatedPage .topup-dedicated-back')?.click();
+    if (typeof switchView === 'function') switchView('orders');
   });
-  saveSender.addEventListener('change', changeTransfer);
+  amount.addEventListener('input', editTransfer);
+  sender.addEventListener('input', editTransfer);
+  sender.addEventListener('change', editTransfer);
 
   async function copyTransferValue(value, label) {
     const token = revision;
@@ -139,9 +183,9 @@
       await navigator.clipboard.writeText(value);
       if (token !== revision || !dialog.open) return;
       if (window.L1017nToast) window.L1017nToast.show('تم نسخ ' + label, 'success');
-      else status.textContent = 'تم نسخ ' + label + '.';
+      else setStatus('تم نسخ ' + label + '.');
     } catch {
-      if (token === revision && dialog.open) status.textContent = 'اضغط مطولًا على ' + label + ' لنسخه يدويًا.';
+      if (token === revision && dialog.open) setStatus('اضغط مطولًا على ' + label + ' لنسخه يدويًا.');
     }
   }
   copyNumber.addEventListener('click', () => void copyTransferValue(receiver, 'رقم المتجر'));
@@ -162,14 +206,26 @@
 
   form.addEventListener('submit', async event => {
     event.preventDefault();
-    if (submit.disabled) return;
+    if (submit.disabled || submitted || !customer) return;
+    if (!phonesLoaded) {
+      await loadPhones(revision);
+      return;
+    }
     const phone = normalizeSender(sender.value);
-    const value = amount.valueAsNumber;
+    const value = transferAmount();
+    if (!phone || !value) {
+      const invalidField = phone ? amount : sender;
+      setStatus(phone ? 'اكتب مبلغًا صحيحًا من 1 إلى 20 د.ل.' : 'اكتب رقم مدار صحيح يبدأ بـ 091 أو 093.', 'error');
+      invalidField.setAttribute('aria-invalid', 'true');
+      invalidField.focus();
+      return;
+    }
+    setStatus('');
     const key = customer + ':' + value + ':' + phone;
     const token = revision;
     if (request?.key !== key) request = {key, id: crypto.randomUUID()};
     const pending = request;
-    loading = sending = true;
+    sending = true;
     render();
     try {
       if (!savedNumbers.has(phone)) {
@@ -189,29 +245,29 @@
       if (request === pending) request = null;
       if (token === revision) {
         submitted = true;
-        status.textContent = 'تم تسجيل طلب الشحن للمراجعة. تابع حالته من «طلباتي».';
+        setStatus('تم إرسال طلب الشحن للإدارة. تقدر تتابع حالته من «طلباتي».', 'success');
       }
       void notifyAdmin(data);
       if (typeof renderWallet === 'function') void renderWallet().catch(() => {});
     } catch (error) {
       if (token !== revision) return;
       if (error?.code === '23505') {
-        status.textContent = 'هذا الرقم محفوظ في حساب آخر. اكتب رقم خطك المسجّل باسمك.';
+        setStatus('هذا الرقم محفوظ في حساب آخر. اكتب رقم خطك.', 'error');
       } else if (/contact_phone_limit|primary_phone_required/.test(error?.message || '')) {
-        status.textContent = 'راجع أرقام الهاتف المحفوظة في حسابك، ثم جرّب مرة ثانية.';
+        setStatus('راجع أرقام الهاتف المحفوظة في حسابك، ثم جرّب مرة ثانية.', 'error');
         manage.textContent = 'إدارة أرقام الهاتف';
         manage.hidden = false;
+      } else if (error?.message === 'madar_sender_not_saved') {
+        phonesLoaded = false;
+        setStatus('تغيّرت الأرقام المحفوظة. أعد تحميلها وراجع الرقم قبل الإرسال.', 'error');
       } else if (!savedNumbers.has(phone)) {
-        status.textContent = 'تعذر حفظ رقمك. أعد المحاولة، بدون إعادة التحويل.';
+        setStatus('تعذر حفظ رقمك. أعد المحاولة بدون إعادة التحويل.', 'error');
       } else {
-        status.textContent = 'تعذر تأكيد تسجيل الطلب. أعد الضغط على إرسال، بدون إعادة التحويل.';
+        setStatus('تعذر تأكيد تسجيل الطلب. جرّب زر الإرسال مرة ثانية بدون إعادة التحويل.', 'error');
       }
     } finally {
       sending = false;
-      if (token === revision) {
-        loading = false;
-        render();
-      }
+      if (token === revision) render();
     }
   });
 

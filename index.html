@@ -729,46 +729,49 @@ window.openDedicatedTopup=openDedicatedTopup;
   <header class="madar-topup-head">
     <span class="madar-topup-brand" aria-hidden="true"><img src="https://upload.wikimedia.org/wikipedia/commons/f/f2/Almadar_Aljadid_Logo.png" alt=""></span>
     <div><h2 id="madarTopupTitle">شحن محفظة المدار</h2><p>حوّل من رصيد خطك وسجّل طلب الشحن</p></div>
-    <button type="button" class="madar-topup-close" data-madar-close aria-label="إغلاق شحن المدار">×</button>
+    <button type="button" class="madar-topup-close" data-madar-close aria-label="إغلاق شحن المدار" autofocus>×</button>
   </header>
-  <form id="madarTransferForm">
+  <form id="madarTransferForm" novalidate>
     <div class="madar-transfer-fields">
       <section class="madar-transfer-receiver" aria-labelledby="madarReceiverLabel">
-        <div><span id="madarReceiverLabel">رقم المدار للمتجر</span><bdi data-madar-receiver></bdi></div>
+        <div><span id="madarReceiverLabel">حوّل إلى رقم المتجر</span><bdi data-madar-receiver></bdi></div>
         <button type="button" data-madar-copy-number>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
           نسخ الرقم
         </button>
       </section>
-      <label class="madar-transfer-label">الرقم اللي حوّلت منه
-        <input name="sender" type="tel" dir="ltr" inputmode="tel" autocomplete="tel"
-          list="madarSavedSenders" placeholder="091xxxxxxx" aria-describedby="madarSenderHint" required>
-        <datalist id="madarSavedSenders"></datalist>
-      </label>
-      <p id="madarSenderHint" class="madar-sender-hint">اكتب رقم خطك اللي حوّلت منه، يبدأ بـ 091 أو 093.</p>
-      <label class="madar-save-sender" hidden>
-        <input type="checkbox" name="saveSender"> حفظ الرقم الجديد في حسابي لاستخدامه في طلب الشحن
-      </label>
-      <label class="madar-transfer-label">المبلغ اللي حوّلته
-        <span class="madar-amount-input" dir="ltr"><span aria-hidden="true">د.ل</span><input name="amount" type="number" min="1" max="20" step="1" inputmode="numeric" placeholder="0" required></span>
-      </label>
+      <section class="madar-transfer-entry" aria-label="بيانات التحويل">
+        <label class="madar-transfer-label">الرقم اللي حوّلت منه
+          <input name="sender" type="tel" dir="ltr" inputmode="tel" autocomplete="tel"
+            list="madarSavedSenders" placeholder="091xxxxxxx" aria-describedby="madarSenderHint" required>
+          <datalist id="madarSavedSenders"></datalist>
+        </label>
+        <p id="madarSenderHint" class="madar-sender-hint">رقم مدار يبدأ بـ 091 أو 093.</p>
+        <label class="madar-transfer-label">المبلغ اللي حوّلته
+          <span class="madar-amount-input" dir="ltr"><span aria-hidden="true">د.ل</span><input name="amount" type="text" inputmode="decimal" placeholder="0" aria-describedby="madarAmountHint" required></span>
+        </label>
+        <p id="madarAmountHint">من 1 إلى 20 د.ل لكل تحويل، بدون كسور.</p>
+      </section>
       <details class="madar-transfer-code" data-madar-code-details hidden>
         <summary>استخدام كود التحويل</summary>
         <output dir="ltr" aria-label="كود تحويل المدار"></output>
         <button type="button" data-madar-copy-code>نسخ الكود</button>
       </details>
-      <p class="madar-review-note">بعد وصول رسالة نجاح التحويل من المدار، أرسل الطلب. الرصيد ينضاف بعد تأكيد الإدارة.</p>
+      <p class="madar-review-note">أرسل الطلب بعد ما توصلك رسالة نجاح التحويل. الرصيد ينضاف بعد موافقة الإدارة.</p>
     </div>
-    <p role="status" id="madarTransferStatus"></p>
-    <button type="button" data-madar-manage hidden>إدارة أرقام الهاتف</button>
-    <div class="madar-transfer-actions">
-      <button type="button" data-madar-close>رجوع</button>
-      <button type="submit" disabled>إرسال للمراجعة</button>
+    <div class="madar-transfer-footer">
+      <p role="status" id="madarTransferStatus"></p>
+      <button type="button" data-madar-manage hidden>إدارة أرقام الهاتف</button>
+      <div class="madar-transfer-actions">
+        <button type="button" data-madar-close>رجوع</button>
+        <button type="submit">إرسال للمراجعة</button>
+        <button type="button" data-madar-orders hidden>عرض طلباتي</button>
+      </div>
     </div>
   </form>
 </dialog>
-<link rel="stylesheet" href="madar-topup.css?v=madar-typed-sender-20261207">
-<script src="madar-topup.js?v=madar-telegram-20261207" defer></script>
+<link rel="stylesheet" href="madar-topup.css?v=madar-submit-20261207">
+<script src="madar-topup.js?v=madar-submit-20261207" defer></script>
 <style>
 /* Wallet reference-inspired mobile design */
 #walletView{background:#070d19!important;color:#eef3ff!important;padding-bottom:110px!important}

@@ -1,9 +1,9 @@
 #walletView .madar-wallet-card #madarWalletTopup { width: auto; cursor: pointer; }
 
 #madarTopupDialog {
-  --madar-surface: #201b30;
-  --madar-panel: #151222;
-  --madar-border: #57476d;
+  --madar-surface: #172429;
+  --madar-panel: #101a20;
+  --madar-border: #395454;
   --madar-mint: #8ce5cb;
   box-sizing: border-box;
   position: fixed;
@@ -13,15 +13,17 @@
   max-height: calc(100dvh - 16px);
   overflow: auto;
   margin: 0 auto;
-  padding: clamp(14px, 4vw, 22px) clamp(14px, 4vw, 22px) calc(18px + env(safe-area-inset-bottom));
+  --madar-gutter: clamp(14px, 4vw, 22px);
+  padding: var(--madar-gutter) var(--madar-gutter) 0;
   border: 1px solid var(--madar-border);
   border-radius: 26px 26px 0 0;
-  background: linear-gradient(150deg, #29203a 0%, var(--madar-panel) 48%);
-  color: #f7f1ff;
+  background: linear-gradient(150deg, #20352f 0%, var(--madar-panel) 52%);
+  color: #f0faf7;
   font: inherit;
   overscroll-behavior: contain;
+  scroll-padding-bottom: 114px;
 }
-#madarTopupDialog::backdrop { background: #080610cb; }
+#madarTopupDialog::backdrop { background: #061013c9; }
 #madarTopupDialog [hidden] { display: none !important; }
 #madarTopupDialog .madar-topup-head {
   display: grid;
@@ -30,7 +32,7 @@
   gap: 10px;
 }
 #madarTopupDialog h2 { margin: 0 0 4px; font-size: clamp(17px, 5vw, 23px); line-height: 1.35; }
-#madarTopupDialog p { margin: 0; font-size: .875rem; line-height: 1.6; color: #c5b9d8; }
+#madarTopupDialog p { margin: 0; font-size: .875rem; line-height: 1.6; color: #b9ceca; }
 #madarTopupDialog .madar-topup-brand {
   display: grid;
   place-items: center;
@@ -114,36 +116,62 @@
   background: #26343a;
   color: #e6f4f0;
 }
+#madarTopupDialog .madar-transfer-entry {
+  display: grid;
+  gap: 7px;
+  padding: 13px;
+  border: 1px solid var(--madar-border);
+  border-radius: 16px;
+  background: #101e23;
+}
+#madarTopupDialog :is(#madarSenderHint, #madarAmountHint) {
+  font-size: .8125rem;
+}
+#madarTopupDialog #madarSenderHint { margin-bottom: 5px; }
+#madarTopupDialog input[name="sender"] {
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+#madarTopupDialog input[aria-invalid="true"],
+#madarTopupDialog .madar-amount-input:has(input[aria-invalid="true"]) {
+  box-shadow: inset 0 0 0 1px #f18d87;
+}
+#madarTopupDialog .madar-transfer-footer {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  gap: 8px;
+  margin-inline: calc(-1 * var(--madar-gutter));
+  padding: 10px var(--madar-gutter) calc(12px + env(safe-area-inset-bottom));
+  background: var(--madar-panel);
+  border-top: 1px solid var(--madar-border);
+  z-index: 1;
+}
 #madarTopupDialog .madar-transfer-actions { display: flex; gap: 8px; }
-#madarTopupDialog button[type="submit"] {
+#madarTopupDialog :is(button[type="submit"], [data-madar-orders], [data-madar-manage]) {
   flex: 1;
   min-height: 48px;
-  border-color: #b2a0dc;
-  background: #b098f0;
-  color: #181025;
+  border-color: #9de4cb;
+  background: #8ce5cb;
+  color: #0d2821;
   font-weight: 800;
+}
+#madarTopupDialog #madarTransferStatus:not(:empty) {
+  padding: 7px 9px;
+  border-radius: 8px;
+  background: #1b3331;
+  color: #d9efeb;
+}
+#madarTopupDialog #madarTransferStatus[data-state="error"] {
+  background: #3c2426;
+  color: #ffd3cf;
+}
+#madarTopupDialog #madarTransferStatus[data-state="success"] {
+  background: #194138;
+  color: #bcf1dd;
 }
 #madarTopupDialog :disabled { opacity: .55; }
 #madarTopupDialog :focus-visible { outline: 2px solid var(--madar-mint); outline-offset: 2px; }
 
 body[data-checkout-wallet="almadar"] #llLanding > :is(.ll-carousel,#llSearchWrap,#llCategories),
 body[data-checkout-wallet="almadar"] #llHeaderSearch { display: none!important; }
-
-#madarTopupDialog .madar-sender-hint {
-  margin: -6px 0 0;
-  color: #c9bed8;
-  font-size: .85rem;
-}
-#madarTopupDialog .madar-save-sender:not([hidden]) {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: .875rem;
-}
-#madarTopupDialog .madar-save-sender input {
-  width: 18px;
-  min-height: 18px;
-  padding: 0;
-  margin: 0;
-  accent-color: var(--madar-mint);
-}

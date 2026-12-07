@@ -1,7 +1,7 @@
 #walletView .madar-wallet-card #madarWalletTopup { width: auto; cursor: pointer; }
 #topupDedicatedPage .tp-providers:not(.is-expanded) #madarTopupProvider { display: none; }
 #topupDedicatedPage #madarTopupProvider { cursor: pointer; }
-:is(#madarTopupDialog, #libyanaManualTopupDialog) {
+#madarTopupDialog {
   box-sizing: border-box;
   width: min(460px, calc(100% - 28px));
   max-height: calc(100% - 28px);
@@ -13,7 +13,7 @@
   padding: 22px;
   font-family: inherit;
 }
-:is(#madarTopupDialog, #libyanaManualTopupDialog)::backdrop { background: #080610cc; }
+#madarTopupDialog::backdrop { background: #080610cc; }
 #madarTopupDialog .madar-topup-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 #madarTopupDialog h2 { font-size: 1.25rem; margin: 0; }
 #madarTopupDialog h3 { font-size: 1rem; margin: 0; }

@@ -1,47 +1,130 @@
 #walletView .madar-wallet-card #madarWalletTopup { width: auto; cursor: pointer; }
-#topupDedicatedPage .tp-providers:not(.is-expanded) #madarTopupProvider { display: none; }
-#topupDedicatedPage #madarTopupProvider { cursor: pointer; }
+
 #madarTopupDialog {
+  --madar-surface: #201b30;
+  --madar-panel: #151222;
+  --madar-border: #57476d;
+  --madar-mint: #8ce5cb;
   box-sizing: border-box;
-  width: min(460px, calc(100% - 28px));
-  max-height: calc(100% - 28px);
+  position: fixed;
+  inset: auto 0 0;
+  width: min(100%, 520px);
+  max-width: none;
+  max-height: calc(100dvh - 16px);
   overflow: auto;
-  border: 1px solid #57506c;
-  border-radius: 22px;
-  background: #171423;
+  margin: 0 auto;
+  padding: clamp(14px, 4vw, 22px) clamp(14px, 4vw, 22px) calc(18px + env(safe-area-inset-bottom));
+  border: 1px solid var(--madar-border);
+  border-radius: 26px 26px 0 0;
+  background: linear-gradient(150deg, #29203a 0%, var(--madar-panel) 48%);
   color: #f7f1ff;
-  padding: 22px;
-  font-family: inherit;
-}
-#madarTopupDialog::backdrop { background: #080610cc; }
-#madarTopupDialog .madar-topup-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-#madarTopupDialog h2 { font-size: 1.25rem; margin: 0; }
-#madarTopupDialog h3 { font-size: 1rem; margin: 0; }
-#madarTopupDialog form { display: grid; gap: 12px; margin-top: 16px; }
-#madarTopupDialog label:not(.madar-topup-confirm) { display: grid; gap: 5px; }
-#madarTopupDialog select, #madarTopupDialog input:not([type="checkbox"]), #madarTopupDialog button {
   font: inherit;
-  min-height: 44px;
-  border: 1px solid #655781;
-  border-radius: 11px;
-  background: #211b30;
-  color: inherit;
-  padding: 6px 10px;
+  overscroll-behavior: contain;
 }
-#madarTopupDialog .madar-topup-amounts { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 5px; }
-#madarTopupDialog .madar-topup-confirm { display: flex; gap: 8px; align-items: center; }
-#madarTopupDialog output { text-align: center; font-family: system-ui, sans-serif; overflow-wrap: anywhere; user-select: all; }
-#madarTopupDialog output:empty, #madarTopupDialog [role="status"]:empty { display: none; }
-#madarTopupDialog p { margin: 0; color: #dfd1f0; }
-#madarTopupDialog [role="status"] { margin-top: 12px; }
-#madarTopupDialog [data-madar-manage] { margin-top: 10px; }
-#madarTopupDialog button[aria-pressed="true"], #madarTopupDialog button[type="submit"]:not(:disabled) { background: #b098f0; color: #181025; font-weight: 700; }
-#madarTopupDialog button:disabled { opacity: .45; }
+#madarTopupDialog::backdrop { background: #080610cb; }
+#madarTopupDialog [hidden] { display: none !important; }
+#madarTopupDialog .madar-topup-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+#madarTopupDialog h2 { margin: 0 0 4px; font-size: clamp(17px, 5vw, 23px); line-height: 1.35; }
+#madarTopupDialog p { margin: 0; font-size: .875rem; line-height: 1.6; color: #c5b9d8; }
+#madarTopupDialog .madar-topup-brand {
+  display: grid;
+  place-items: center;
+  width: clamp(41px, 13vw, 58px);
+  aspect-ratio: 1;
+  padding: 7px;
+  border-radius: 14px;
+  background: #f2fbf7;
+}
+#madarTopupDialog .madar-topup-brand img { width: 100%; height: 100%; object-fit: contain; }
+#madarTransferForm, #madarTopupDialog .madar-transfer-fields { display: grid; gap: 12px; }
+#madarTransferForm { margin-top: 15px; }
+#madarTopupDialog [role="status"]:empty { display: none; }
+#madarTopupDialog .madar-transfer-receiver {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 11px;
+  border: 1px solid #518877;
+  border-radius: 15px;
+  background: #173a34;
+}
+#madarTopupDialog .madar-transfer-receiver span { display: block; color: #c1e5db; font-size: .8125rem; }
+#madarTopupDialog .madar-transfer-receiver bdi {
+  display: block;
+  font-size: clamp(20px, 6vw, 28px);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  user-select: all;
+}
+#madarTopupDialog .madar-transfer-label { display: grid; gap: 5px; font-size: .875rem; }
+#madarTopupDialog :is(select,input,button) {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--madar-border);
+  border-radius: 12px;
+  background: var(--madar-surface);
+  color: inherit;
+  font: inherit;
+}
+#madarTopupDialog .madar-topup-close { width: 44px; padding: 0; font-size: 25px; line-height: 1; }
+#madarTopupDialog [data-madar-copy-number] {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  color: var(--madar-mint);
+  background: #142e2a;
+  border-color: #5a9e8c;
+  font-size: .8125rem;
+}
+#madarTopupDialog [data-madar-copy-number] svg { width: 16px; height: 16px; }
+#madarTopupDialog .madar-amount-input {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  border: 1px solid var(--madar-border);
+  border-radius: 12px;
+  background: var(--madar-surface);
+}
+#madarTopupDialog .madar-amount-input span { padding-inline: 13px; color: var(--madar-mint); }
+#madarTopupDialog .madar-amount-input input {
+  border: 0;
+  border-inline-start: 1px solid var(--madar-border);
+  border-radius: 0;
+  background: transparent;
+  text-align: center;
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+#madarTopupDialog .madar-transfer-code { color: #dbc9f0; font-size: .875rem; }
+#madarTopupDialog summary { cursor: pointer; }
+#madarTopupDialog output { display: block; padding: 8px 0; overflow-wrap: anywhere; user-select: all; }
+#madarTopupDialog .madar-review-note {
+  padding: 9px 10px;
+  border-inline-start: 3px solid #81c8b6;
+  border-radius: 8px;
+  background: #26343a;
+  color: #e6f4f0;
+}
+#madarTopupDialog .madar-transfer-actions { display: flex; gap: 8px; }
+#madarTopupDialog button[type="submit"] {
+  flex: 1;
+  min-height: 48px;
+  border-color: #b2a0dc;
+  background: #b098f0;
+  color: #181025;
+  font-weight: 800;
+}
+#madarTopupDialog :disabled { opacity: .55; }
+#madarTopupDialog :focus-visible { outline: 2px solid var(--madar-mint); outline-offset: 2px; }
 
 body[data-checkout-wallet="almadar"] #llLanding > :is(.ll-carousel,#llSearchWrap,#llCategories),
 body[data-checkout-wallet="almadar"] #llHeaderSearch { display: none!important; }
-
-#madarTopupDialog [hidden] { display: none!important; }
-#madarTopupDialog .madar-transfer-fields, #madarTopupDialog .madar-transfer-review { display: grid; gap: 12px; }
-#madarTopupDialog .madar-transfer-receiver { padding: 10px; border-radius: 11px; background: #211b30; text-align: center; }
-#madarTopupDialog [data-madar-prepare]:not(:disabled) { background: #b098f0; color: #181025; font-weight: 700; }

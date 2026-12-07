@@ -1117,13 +1117,6 @@ html,body{
   animation-delay: .07s;
 }
 
-#topupDedicatedPage .dt-topup-method-options [data-topup-method="madar"] {
-  --method-accent: #b0f6de;
-  --method-border: #53b99d8c;
-  --method-bg: #194438;
-  --method-glow: #36b69645;
-}
-
 #topupDedicatedPage .dt-topup-method-options button::after {
   content: "";
   position: absolute;

@@ -310,7 +310,7 @@
     <button type="button" class="tp-change-provider" aria-expanded="false">تغيير ⇄</button>
     <div class="tp-provider-grid">
       <div class="tp-provider-card is-selected" aria-current="true"><span class="tp-provider-logo tp-libyana-logo">Li<span><svg class="l1017-icon" aria-hidden="true" focusable="false"><use href="#l1017-icon-check"></use></svg></span></span><strong>ليبيانا</strong><small>رصيد خطك</small></div>
-      <button type="button" class="tp-provider-card" id="madarTopupProvider" aria-haspopup="dialog" aria-controls="madarTopupDialog"><span class="tp-provider-logo tp-madar-logo">المدار</span><strong>المدار</strong><small>بمراجعة الإدارة</small></button>
+
       <div class="tp-provider-card is-disabled" aria-label="التحويل البنكي غير متاح حاليًا"><span class="tp-provider-logo tp-bank-logo">▥</span><strong>المصرف</strong><small>قريبًا</small></div>
     </div>
   </section>
@@ -726,38 +726,43 @@ window.openDedicatedTopup=openDedicatedTopup;
 .madar-wallet-card-top{display:flex;align-items:center;gap:14px}.madar-wallet-logo{display:grid;place-items:center;width:58px;height:58px;border-radius:16px;background:#348f63;color:#fff;font-size:29px;font-weight:800}.madar-wallet-card strong{display:block;font-size:20px}.madar-wallet-card small{display:block;color:#b5d5c4;margin-top:4px}.madar-wallet-card p{color:#bdd0c4;font-size:13px;margin:18px 0}.madar-wallet-card button{width:100%;background:#77d59e;color:#092118;border:0;border-radius:13px;padding:15px;font-size:16px;font-weight:800}
 </style>
 <dialog id="madarTopupDialog" dir="rtl" aria-labelledby="madarTopupTitle">
-  <div class="madar-topup-head">
-    <h2 id="madarTopupTitle">شحن محفظة المدار</h2>
-    <button type="button" data-madar-close aria-label="إغلاق شحن المدار">×</button>
-  </div>
+  <header class="madar-topup-head">
+    <span class="madar-topup-brand" aria-hidden="true"><img src="https://upload.wikimedia.org/wikipedia/commons/f/f2/Almadar_Aljadid_Logo.png" alt=""></span>
+    <div><h2 id="madarTopupTitle">شحن محفظة المدار</h2><p>حوّل من رصيد خطك وسجّل طلب الشحن</p></div>
+    <button type="button" class="madar-topup-close" data-madar-close aria-label="إغلاق شحن المدار">×</button>
+  </header>
   <form id="madarTransferForm">
-    <p>الرصيد ينضاف لمحفظة المدار بعد ما الإدارة تتأكد من وصول التحويل وتوافق على الطلب.</p>
     <div class="madar-transfer-fields">
-      <label>الرقم المحوّل منه <select name="sender" dir="ltr" required></select></label>
-      <label>الرقم المحوّل إليه <span class="madar-transfer-receiver" dir="ltr">0910005566</span></label>
-      <label>المبلغ المحوّل بالدينار <input name="amount" type="number" min="1" max="20" step="1" value="1" inputmode="numeric" dir="ltr" required></label>
-      <div class="madar-topup-amounts" aria-label="مبالغ سريعة" role="group" dir="ltr">
-        <button type="button" data-madar-amount="1">1</button>
-        <button type="button" data-madar-amount="5">5</button>
-        <button type="button" data-madar-amount="10">10</button>
-        <button type="button" data-madar-amount="15">15</button>
-        <button type="button" data-madar-amount="20">20</button>
-      </div>
-      <button type="button" data-madar-prepare disabled>متابعة التحويل</button>
+      <section class="madar-transfer-receiver" aria-labelledby="madarReceiverLabel">
+        <div><span id="madarReceiverLabel">رقم المدار للمتجر</span><bdi data-madar-receiver></bdi></div>
+        <button type="button" data-madar-copy-number>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+          نسخ الرقم
+        </button>
+      </section>
+      <label class="madar-transfer-label">الرقم اللي حوّلت منه
+        <select name="sender" dir="ltr" required></select>
+      </label>
+      <label class="madar-transfer-label">المبلغ اللي حوّلته
+        <span class="madar-amount-input" dir="ltr"><span aria-hidden="true">د.ل</span><input name="amount" type="number" min="1" max="20" step="1" inputmode="numeric" placeholder="0" required></span>
+      </label>
+      <details class="madar-transfer-code" data-madar-code-details hidden>
+        <summary>استخدام كود التحويل</summary>
+        <output dir="ltr" aria-label="كود تحويل المدار"></output>
+        <button type="button" data-madar-copy-code>نسخ الكود</button>
+      </details>
+      <p class="madar-review-note">بعد وصول رسالة نجاح التحويل من المدار، أرسل الطلب. الرصيد ينضاف بعد تأكيد الإدارة.</p>
     </div>
-    <div class="madar-transfer-review" hidden>
-      <p>الصق الكود في تطبيق الهاتف واتصل من خط المدار المختار. بعد ما توصلك رسالة نجاح التحويل من المدار، ارجع واضغط «إرسال للمراجعة» مرة واحدة.</p>
-      <output dir="ltr" aria-label="كود تحويل المدار"></output>
-      <button type="button" data-madar-copy>نسخ كود التحويل</button>
+    <p role="status" id="madarTransferStatus"></p>
+    <button type="button" data-madar-manage hidden>إدارة أرقام الهاتف</button>
+    <div class="madar-transfer-actions">
+      <button type="button" data-madar-close>رجوع</button>
       <button type="submit" disabled>إرسال للمراجعة</button>
-      <button type="button" data-madar-edit>رجوع لتعديل المبلغ أو الرقم</button>
     </div>
   </form>
-  <p role="status" id="madarTransferStatus"></p>
-  <button type="button" data-madar-manage hidden>إدارة أرقام الهاتف</button>
 </dialog>
-<link rel="stylesheet" href="madar-topup.css?v=manual-approval-20261207">
-<script src="madar-topup.js?v=manual-approval-20261207&notice-queue-20261204" defer></script>
+<link rel="stylesheet" href="madar-topup.css?v=dedicated-madar-sheet-20261207">
+<script src="madar-topup.js?v=dedicated-madar-sheet-20261207" defer></script>
 <style>
 /* Wallet reference-inspired mobile design */
 #walletView{background:#070d19!important;color:#eef3ff!important;padding-bottom:110px!important}
@@ -1154,14 +1159,14 @@ window.openDedicatedTopup=openDedicatedTopup;
 <link rel="stylesheet" href="topup-premium-illustrated.css?v=wider-mobile-topup-20261104-1">
 <link rel="stylesheet" href="wallet-compact-counter.css?v=compact-balanced-20261106-1">
 
-<script src="topup-purple-reference.js?v=hide-libyana-manual-20261207&madar-manual-20261207&manual-copy-top-2&notice-queue-20261204&method-steps-20261128-1&topup-art-20261128&manual-libyana-20261128-1&copy-top-20261128-2&libyana-methods-20261125-6&drawn-picker-20261118&store-sender-picker-20261118&restore-transfer-code-20261118&saved-sender-20261118&phone-save-only-20261118&sender-full-row-20261110-1&verified-sender-picker-20261110-1&inline-real-credit-20261108-2&real-pending-spinner-dial-fix-20261109=1&direct-transfer-label-20261109=1&accurate-four-step-guide-20261109=1&manual-screen-20261125-1" defer></script>
+<script src="topup-purple-reference.js?v=dedicated-madar-sheet-20261207&hide-libyana-manual-20261207&madar-manual-20261207&manual-copy-top-2&notice-queue-20261204&method-steps-20261128-1&topup-art-20261128&manual-libyana-20261128-1&copy-top-20261128-2&libyana-methods-20261125-6&drawn-picker-20261118&store-sender-picker-20261118&restore-transfer-code-20261118&saved-sender-20261118&phone-save-only-20261118&sender-full-row-20261110-1&verified-sender-picker-20261110-1&inline-real-credit-20261108-2&real-pending-spinner-dial-fix-20261109=1&direct-transfer-label-20261109=1&accurate-four-step-guide-20261109=1&manual-screen-20261125-1" defer></script>
 <link rel="stylesheet" href="direct-transfer.css?v=restore-topup-steps-20261108-1">
 
 <link rel="stylesheet" href="orders-animated.css?v=order-status-box-20261108-1">
 
 <link rel="stylesheet" href="nav-bubble.css?v=bottom-order-rtl-20261108-7">
 <link rel="stylesheet" href="header-reference-wallet.css?v=comfortable-system-digits-20261110-4&actual-wallet-font-fix-20261110-3&thin-condensed-digits-20261110-2&reference-wallet-digits-20261110-1&restored-original-digits-20261108-4">
-<link rel="stylesheet" href="topup-purple-reference.css?v=madar-manual-20261207&manual-copy-feedback-1&method-steps-20261128-1&topup-art-20261128&manual-libyana-20261128-2&libyana-methods-20261125-6-motion-2&compact-transfer-status-20261124-1&drawn-picker-20261118&store-sender-picker-20261118&sender-full-row-20261110-1&verified-sender-picker-20261110-1&inline-credit-feedback-20261108-1&accurate-four-step-guide-20261109=1&mobile-row-alignment-fix-20261109=1&ios-rotation-zoom-guard-20261109=1&manual-screen-20261125-1">
+<link rel="stylesheet" href="topup-purple-reference.css?v=dedicated-madar-sheet-20261207&madar-manual-20261207&manual-copy-feedback-1&method-steps-20261128-1&topup-art-20261128&manual-libyana-20261128-2&libyana-methods-20261125-6-motion-2&compact-transfer-status-20261124-1&drawn-picker-20261118&store-sender-picker-20261118&sender-full-row-20261110-1&verified-sender-picker-20261110-1&inline-credit-feedback-20261108-1&accurate-four-step-guide-20261109=1&mobile-row-alignment-fix-20261109=1&ios-rotation-zoom-guard-20261109=1&manual-screen-20261125-1">
 
 
 <style id="l1017n-bottom-tab-order-v7">

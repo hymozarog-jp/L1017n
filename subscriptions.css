@@ -141,17 +141,6 @@
 @media(prefers-reduced-motion:reduce){
  #subscriptionsView *,#subscriptionsView *::before,#subscriptionsView *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
-:is(#subscriptionsView,#llSubscriptionsSection) .subs-cover{
- display:block;
- width:100%;
- height:auto;
- aspect-ratio:1;
- object-fit:cover;
- border-radius:14px;
-}
-:is(#subscriptionsView,#llSubscriptionsSection) [data-service="netflix"] .subs-service-logo{display:none}
-:is(#subscriptionsView,#llSubscriptionsSection) [data-service="netflix"] .l1017-fav-row .subs-cta{min-width:0;white-space:normal}
-
 dialog#netflixCheckout {
  box-sizing:border-box;
  inset:0;
@@ -193,32 +182,71 @@ dialog#netflixCheckout {
 #netflixCheckout .netflix-checkout-actions :focus-visible {outline:2px solid #f4e8ff;outline-offset:2px}
 
 #llSubscriptionsSection .subs-service[hidden]{display:none}
-:is(#subscriptionsView,#llSubscriptionsSection) [data-service="cloudflare"] .subs-service-logo,
 #netflixCheckout .netflix-checkout-header .subs-service-logo{
  display:grid;place-items:center;flex:none;width:56px;height:56px;border-radius:14px;
  background:linear-gradient(145deg,#ffb65c,#db5817);color:#301504;font-weight:900;
 }
-
-:is(#subscriptionsView,#llSubscriptionsSection) [data-service="cloudflare"] .subs-service-logo{display:none}
 
 #llLanding #llSubscriptionsSection .ll-catalog {
  grid-template-columns:repeat(2,minmax(0,1fr));
  max-width:min(95%,500px);
  gap:12px;
 }
-#llSubscriptionsSection .subs-service {
- padding:clamp(9px,2.5vw,12px);
+:is(#subscriptionsView,#llSubscriptionsSection) .subs-cover-card {
+ --subs-edge:#e94c5b;
+ min-width:0;
+ min-height:0;
+ padding:0;
+ gap:0;
+ border:2px solid var(--subs-edge);
+ border-radius:21px;
+ background:#171e27;
+ box-shadow:0 10px 24px #0005;
+}
+:is(#subscriptionsView,#llSubscriptionsSection) .subs-cover-card[data-service="cloudflare"] {
+ --subs-edge:#f29a51;
+}
+:is(#subscriptionsView,#llSubscriptionsSection) .subs-cover-card::before {content:none}
+:is(#subscriptionsView,#llSubscriptionsSection) .subs-cover-card:hover {
+ border-color:var(--subs-edge);
+}
+.subs-cover-card .subs-cover {
+ display:block;
+ width:100%;
+ height:auto;
+ aspect-ratio:4 / 5;
+ object-fit:cover;
+ object-position:center;
+}
+.subs-cover-card .subs-service-status {
+ position:absolute;
+ inset-block-start:8px;
+ inset-inline-start:8px;
+ background:#151a23eb;
+ color:#f6f5ff;
+}
+.subs-cover-card .subs-cover-details {
+ display:flex;
+ flex:1;
+ flex-direction:column;
  gap:6px;
+ padding:clamp(8px,2.5vw,14px);
+ border-top:6px solid var(--subs-edge);
+ background:linear-gradient(180deg,#222b34,#151b23);
 }
-#llSubscriptionsSection .subs-cover {
- width:85%;
- align-self:center;
+:is(#subscriptionsView,#llSubscriptionsSection) .subs-cover-card h3 {
+ font-size:clamp(13px,3.4vw,18px);
+ overflow-wrap:anywhere;
 }
-#llSubscriptionsSection .subs-service p {line-height:1.6}
-#llSubscriptionsSection .subs-service-foot {padding-top:6px}
-#llSubscriptionsSection .subs-cta {
+:is(#subscriptionsView,#llSubscriptionsSection) .subs-cover-card p {line-height:1.6}
+:is(#subscriptionsView,#llSubscriptionsSection) .subs-cover-card .subs-service-foot {padding-top:6px}
+:is(#subscriptionsView,#llSubscriptionsSection) .subs-cover-card .subs-cta {
  min-width:0;
  min-height:44px;
  padding-inline:6px;
  white-space:normal;
+}
+@media(max-width:440px) {
+ :is(#subscriptionsView,#llSubscriptionsSection) .subs-cover-card {border-width:1.5px;border-radius:19px}
+ .subs-cover-card .subs-cover-details {border-top-width:5px}
 }

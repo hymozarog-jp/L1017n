@@ -244,22 +244,26 @@
     <div><small>EXPLORE SERVICES</small><h2>اختر اشتراكك المفضل</h2><p>اشترِ اشتراكك من رصيد محفظتك.</p></div>
   </div>
   <div class="subs-grid" aria-label="خدمات الاشتراكات">
-    <article class="subs-service" data-service="netflix" data-fav-id="netflix-monthly">
-      <div class="subs-service-head"><span class="subs-service-logo" aria-hidden="true">N</span><span class="subs-service-status" data-subscription-availability>جاري التحقق</span></div>
+    <article class="subs-service subs-cover-card" data-service="netflix" data-fav-id="netflix-monthly">
+      <span class="subs-service-status" data-subscription-availability>جاري التحقق</span>
       <img class="subs-cover" src="netflix-monthly.webp" alt="" width="600" height="600" loading="lazy" decoding="async">
-      <h3>Netflix</h3>
-      <p>اشتراك لمدة شهر · <span data-subscription-stock>جاري التحقق من التوفر…</span></p>
-      <div class="subs-service-foot"><strong data-subscription-price>45 د.ل</strong></div>
-      <button class="subs-cta" type="button" data-subscription-buy disabled>شراء الآن</button>
+      <div class="subs-cover-details">
+        <h3>Netflix</h3>
+        <p>اشتراك لمدة شهر · <span data-subscription-stock>جاري التحقق من التوفر…</span></p>
+        <div class="subs-service-foot"><strong data-subscription-price>45 د.ل</strong></div>
+        <button class="subs-cta" type="button" data-subscription-buy disabled>شراء الآن</button>
+      </div>
     </article>
-    <article class="subs-service" data-service="cloudflare" data-fav-id="cloudflare-pro-monthly">
-      <div class="subs-service-head"><span class="subs-service-logo" aria-hidden="true">CF</span><span class="subs-service-status" data-subscription-availability>جاري التحقق</span></div>
+    <article class="subs-service subs-cover-card" data-service="cloudflare" data-fav-id="cloudflare-pro-monthly">
+      <span class="subs-service-status" data-subscription-availability>جاري التحقق</span>
       <img class="subs-cover" src="cloudflare-pro-monthly.webp" alt="" width="600" height="600" loading="lazy" decoding="async">
-      <h3>Cloudflare Pro</h3>
-      <p>شهر واحد · حساب مستقل · نطاق واحد</p>
-      <p data-subscription-stock>جاري التحقق من التوفر…</p>
-      <div class="subs-service-foot"><strong data-subscription-price>245 د.ل</strong></div>
-      <button class="subs-cta" type="button" data-subscription-buy disabled>شراء الآن</button>
+      <div class="subs-cover-details">
+        <h3>Cloudflare Pro</h3>
+        <p>شهر واحد · حساب مستقل · نطاق واحد</p>
+        <p data-subscription-stock>جاري التحقق من التوفر…</p>
+        <div class="subs-service-foot"><strong data-subscription-price>245 د.ل</strong></div>
+        <button class="subs-cta" type="button" data-subscription-buy disabled>شراء الآن</button>
+      </div>
     </article>
     <article class="subs-service" data-service="shahid"><div class="subs-service-head"><span class="subs-service-logo" aria-hidden="true">S</span><span class="subs-service-status">قريبًا</span></div><h3>Shahid</h3><p>مسلسلات وبرامج عربية.</p><div class="subs-service-foot"><span>الباقات قيد التجهيز</span><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></div></article>
     <article class="subs-service" data-service="spotify"><div class="subs-service-head"><span class="subs-service-logo" aria-hidden="true"><svg class="l1017-icon" aria-hidden="true" focusable="false"><use href="#l1017-icon-music"></use></svg></span><span class="subs-service-status">قريبًا</span></div><h3>Spotify</h3><p>موسيقى وبودكاست.</p><div class="subs-service-foot"><span>الباقات قيد التجهيز</span><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></div></article>
@@ -1008,7 +1012,7 @@ window.openDedicatedTopup=openDedicatedTopup;
 <script src="pubg-premium.js?v=available-list-totals-20261124-1&compact-all-packages-20261124-1&inner-package-box-20261124-1&package-product-stock-20261120&favs-inline=20261122-1&hide-package-tools=20261122-1&catalog-deadline-20261202" defer></script>
 <!-- Mobile-first landing: real products and existing checkout, not demo purchases -->
 <link rel="stylesheet" href="live-mobile.css?v=uniform-dock-20261202&compact-original-roblox-20261112-2&permanent-bottom-nav-20261110-1&roblox-subcategories-20261111=1&roblox-image-only-20261111=1&original-robux-look-roblox-name-20261111=1&psn-home-20261114=2&psn-photo-20261114=1&psn-4k=1&nav-feedback=1">
-<link rel="stylesheet" href="subscriptions.css?v=subs-shorter-20261130&cloudflare-pro-20261130&netflix-dialog-20261129&netflix-cover-retry-20261129&subscription-filter-20261129-1">
+<link rel="stylesheet" href="subscriptions.css?v=subscription-cover-cards-20261207&cloudflare-pro-20261130&netflix-dialog-20261129&netflix-cover-retry-20261129&subscription-filter-20261129-1">
 <link rel="stylesheet" href="account-contact.css?v=support-socials-20261124-1&compact-help1">
 <link rel="stylesheet" href="account-settings-fast.css?v=account-quick3&rank-identity-settings=1">
 <link rel="stylesheet" href="account-history.css?v=compact-signed-20261104-1">

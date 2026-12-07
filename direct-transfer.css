@@ -73,3 +73,40 @@
 #dtDialog .dt-error,#dtDialog .dt-fallback{font-size:12px}
 @keyframes dt-sheet-rise{from{transform:translateY(100%);opacity:.4}to{transform:translateY(0);opacity:1}}
 @media(prefers-reduced-motion:reduce){#dtDialog[open]{animation:none}}
+
+
+/* Shown beside the transfer action only for the sender selected in this form. */
+#topupDedicatedPage #topupForm #dtConfirm.dt-direct-action,
+#madarTopupDialog .dt-direct-action {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-flow: row wrap !important;
+  gap: 6px 9px !important;
+  min-height: 51px !important;
+  height: auto !important;
+  padding: 10px 12px !important;
+  box-sizing: border-box;
+  border: 1px solid #44866b !important;
+  border-radius: 14px !important;
+  background: linear-gradient(115deg, #1a5644, #12392d) !important;
+  box-shadow: none !important;
+  color: #eefff6 !important;
+  font-weight: 800 !important;
+}
+#madarTopupDialog .dt-direct-action::-webkit-details-marker { display: none; }
+#madarTopupDialog .dt-direct-action:focus-visible { outline: 2px solid #9ff3c7; outline-offset: 3px; }
+#madarTopupDialog .madar-transfer-code[open] [data-madar-code-hint] { margin-top: 8px; }
+.dt-direct-action .dt-direct-icon { flex: 0 0 20px; color: #9ff3c7 !important; }
+.dt-direct-action .dt-direct-number {
+  padding: 4px 8px;
+  border: 1px solid #529176;
+  border-radius: 999px;
+  background: #102e26;
+  color: #d5fae8;
+  font-size: 13px;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.dt-direct-number[hidden] { display: none !important; }

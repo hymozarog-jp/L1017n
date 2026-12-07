@@ -62,7 +62,7 @@
       '<div class="dt-purple-field"><label for="dtReceiver"><span class="dt-purple-field-icon">'+svg('exchange')+'</span><span>الرقم المحوّل إليه</span></label><div class="dt-purple-receiver"><input id="dtReceiver" type="text" dir="ltr" value="—" readonly aria-label="رقم المتجر المحوّل إليه"><button class="dt-copy" type="button" aria-label="نسخ رقم المتجر" title="نسخ الرقم">'+svg('copy')+'<span class="dt-copy-label" hidden>نسخ</span></button></div><p id="dtCopyFeedback" class="dt-copy-feedback" role="status" aria-atomic="true"></p></div>'+
       '<div class="dt-purple-field"><label for="dtAmount"><span class="dt-purple-field-icon">'+svg('coins')+'</span><span>المبلغ المحوّل</span></label><div class="dt-purple-amount"><input id="dtAmount" type="text" inputmode="numeric" autocomplete="off" dir="ltr" placeholder="مثال: 10" maxlength="5" aria-label="قيمة المبلغ بالدينار الليبي"><span>د.ل</span></div></div>'+
       '<p class="dt-purple-message" id="dtPhoneStatus" role="status" aria-live="polite">اختار طريقة شحن ليبيانا أولًا.</p>'+
-      '<div class="dt-transfer-actions"><button class="dt-purple-submit" id="dtConfirm" type="button">'+svg('check')+'<span>متابعة الشحن</span></button><button type="button" class="dt-manual-cancel" data-manual-back hidden>إلغاء</button></div>'+
+      '<div class="dt-transfer-actions"><button class="dt-purple-submit" id="dtConfirm" type="button"><svg class="dt-direct-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#l1017-icon-phone"></use></svg><span>متابعة الشحن</span><bdi class="dt-direct-number" dir="ltr" hidden></bdi></button><button type="button" class="dt-manual-cancel" data-manual-back hidden>إلغاء</button></div>'+
       '<a class="dt-purple-fallback" id="dtFallback" hidden>فتح تطبيق الهاتف</a>'+
       '<p id="dtManualInstructions" class="dt-manual-instructions" hidden>الطلب جاهز. حوّل من الرقم اللي اخترته وبنفس المبلغ، وبعدها تابع الحالة هنا.</p>'+
     '</section>'+
@@ -94,6 +94,7 @@
     const label=pickSender.firstElementChild;
     if(label.textContent!==value)label.textContent=value;
     pickSender.disabled=sender.disabled||busy;
+    refreshDirectAction();
   }
   pickSender.addEventListener('click',()=>{
     if(picker.open||sender.disabled)return;
@@ -130,6 +131,7 @@
   const enteredAmount=panel.querySelector('#dtAmount');
   const msg=panel.querySelector('#dtPhoneStatus');
   const confirm=panel.querySelector('#dtConfirm');
+  const directNumber=confirm.querySelector('.dt-direct-number');
   const copy=panel.querySelector('.dt-copy');
   const copyFeedback=panel.querySelector('#dtCopyFeedback');
   const fallback=panel.querySelector('#dtFallback');
@@ -163,7 +165,15 @@
   const helperText=()=>isManual()
     ?'جهّز الطلب أولًا، وبعدها حوّل من نفس الرقم وبنفس المبلغ إلى رقم المتجر.'
     :'افتح كود USSD من تطبيق الهاتف، وبعد التحويل سنتحقق من وصول الرصيد.';
+  function refreshDirectAction(){
+    const direct=method==='ussd';
+    const from=direct?senderNumber():'';
+    confirm.classList.toggle('dt-direct-action',direct);
+    if(directNumber.textContent!==from)directNumber.textContent=from;
+    directNumber.hidden=!from;
+  }
   function refreshMethodActions(){
+    refreshDirectAction();
     const ready=Boolean(prepared?.link?.isConnected);
     fallback.hidden=!method||isManual()||!ready;
     manualInstructions.hidden=!isManual()||!ready;

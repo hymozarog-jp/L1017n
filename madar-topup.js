@@ -10,6 +10,8 @@
   const fields = form.querySelector('.madar-transfer-fields');
   const submit = form.querySelector('[type="submit"]');
   const codeDetails = form.querySelector('[data-madar-code-details]');
+  const directNumber = codeDetails.querySelector('.dt-direct-number');
+  const codeHint = codeDetails.querySelector('[data-madar-code-hint]');
   const copyNumber = form.querySelector('[data-madar-copy-number]');
   const copyCode = form.querySelector('[data-madar-copy-code]');
   const closeButtons = dialog.querySelectorAll('[data-madar-close]');
@@ -69,7 +71,12 @@
       : !phonesLoaded ? 'إعادة تحميل الأرقام'
       : saveOnSubmit ? 'حفظ الرقم وإرسال الطلب' : 'إرسال للمراجعة';
     copyNumber.disabled = !customer || sending;
-    codeDetails.hidden = !showCode;
+    codeDetails.hidden = !customer || sending;
+    directNumber.textContent = phone;
+    directNumber.hidden = !phone;
+    code.hidden = !showCode;
+    copyCode.hidden = !showCode;
+    codeHint.hidden = showCode;
     code.textContent = showCode ? '*140*4*1*1*' + receiver + '*' + value + '#' : '';
     sender.disabled = !customer || sending;
     amount.disabled = !customer || sending;

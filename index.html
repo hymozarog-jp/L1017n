@@ -749,9 +749,14 @@ window.openDedicatedTopup=openDedicatedTopup;
         <p id="madarAmountHint">من 1 إلى 20 د.ل لكل تحويل، بدون كسور.</p>
       </section>
       <details class="madar-transfer-code" data-madar-code-details hidden>
-        <summary>استخدام كود التحويل</summary>
-        <output dir="ltr" aria-label="كود تحويل المدار"></output>
-        <button type="button" data-madar-copy-code>نسخ الكود</button>
+        <summary class="dt-direct-action">
+          <svg class="dt-direct-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#l1017-icon-phone"></use></svg>
+          <span>التحويل مباشرة</span>
+          <bdi class="dt-direct-number" dir="ltr" hidden></bdi>
+        </summary>
+        <p data-madar-code-hint>اكتب مبلغ التحويل لعرض الكود.</p>
+        <output dir="ltr" aria-label="كود تحويل المدار" hidden></output>
+        <button type="button" data-madar-copy-code hidden>نسخ الكود</button>
       </details>
       <p class="madar-review-note">أرسل الطلب بعد ما توصلك رسالة نجاح التحويل. الرصيد ينضاف بعد موافقة الإدارة.</p>
     </div>
@@ -767,7 +772,7 @@ window.openDedicatedTopup=openDedicatedTopup;
   </form>
 </dialog>
 <link rel="stylesheet" href="madar-topup.css?v=madar-submit-20261207">
-<script src="madar-topup.js?v=madar-server-notice-20261207&primary-topup-prompt-20261207" defer></script>
+<script src="madar-topup.js?v=direct-sender-number-20261207&madar-server-notice-20261207&primary-topup-prompt-20261207" defer></script>
 <style>
 /* Wallet reference-inspired mobile design */
 #walletView{background:#070d19!important;color:#eef3ff!important;padding-bottom:110px!important}
@@ -1164,8 +1169,8 @@ window.openDedicatedTopup=openDedicatedTopup;
 <link rel="stylesheet" href="topup-premium-illustrated.css?v=wider-mobile-topup-20261104-1">
 <link rel="stylesheet" href="wallet-compact-counter.css?v=compact-balanced-20261106-1">
 
-<script src="topup-purple-reference.js?v=madar-typed-sender-20261207&hide-libyana-manual-20261207&madar-manual-20261207&manual-copy-top-2&notice-queue-20261204&method-steps-20261128-1&topup-art-20261128&manual-libyana-20261128-1&copy-top-20261128-2&libyana-methods-20261125-6&drawn-picker-20261118&store-sender-picker-20261118&restore-transfer-code-20261118&saved-sender-20261118&phone-save-only-20261118&sender-full-row-20261110-1&verified-sender-picker-20261110-1&inline-real-credit-20261108-2&real-pending-spinner-dial-fix-20261109=1&direct-transfer-label-20261109=1&accurate-four-step-guide-20261109=1&manual-screen-20261125-1" defer></script>
-<link rel="stylesheet" href="direct-transfer.css?v=restore-topup-steps-20261108-1">
+<script src="topup-purple-reference.js?v=direct-sender-number-20261207&madar-typed-sender-20261207&hide-libyana-manual-20261207&madar-manual-20261207&manual-copy-top-2&notice-queue-20261204&method-steps-20261128-1&topup-art-20261128&manual-libyana-20261128-1&copy-top-20261128-2&libyana-methods-20261125-6&drawn-picker-20261118&store-sender-picker-20261118&restore-transfer-code-20261118&saved-sender-20261118&phone-save-only-20261118&sender-full-row-20261110-1&verified-sender-picker-20261110-1&inline-real-credit-20261108-2&real-pending-spinner-dial-fix-20261109=1&direct-transfer-label-20261109=1&accurate-four-step-guide-20261109=1&manual-screen-20261125-1" defer></script>
+<link rel="stylesheet" href="direct-transfer.css?v=direct-sender-number-20261207&restore-topup-steps-20261108-1">
 
 <link rel="stylesheet" href="orders-animated.css?v=order-status-box-20261108-1">
 

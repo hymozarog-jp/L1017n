@@ -1481,3 +1481,20 @@ html,body{
 #topupDedicatedPage .dt-copy-feedback[data-kind="error"] {
   color: #ffc6c4;
 }
+
+#topupDedicatedPage #topupForm.dt-enabled #dtSender {
+  display: block !important;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 49px;
+  padding: 9px 12px;
+  color: #f4efff;
+  background: #131b2a;
+  border: 1px solid #8b78b374;
+  border-radius: 13px;
+  font: inherit;
+  font-size: 16px;
+}
+#topupDedicatedPage #dtSender:focus-visible { outline: 2px solid #acdfc7; outline-offset: 2px; }
+#topupDedicatedPage #dtSender[aria-invalid="true"] { border-color: #f18d87; }
+#topupDedicatedPage #dtSenderHint { margin: 4px 0 0; color: #c5bed5; font-size: .8125rem; }

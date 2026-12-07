@@ -399,26 +399,31 @@
     const db=typeof supabaseClient!=='undefined'?supabaseClient:null;
     if(!db){show('warning','تعذر الاتصال بالمتجر','حدّث الصفحة وحاول مرة ثانية.');return}
     try{
-      const [auth,phones,readiness]=await Promise.all([
+      const senderPicker=window.L1017nTopupWizard?.getSenderPhone;
+      const [auth,readiness]=await Promise.all([
         db.auth.getUser(),
-        db.rpc('get_my_saved_sender_phones'),
         db.rpc('is_libyana_topup_intake_enabled')
       ]);
       if(run!==generation)return;
       if(auth.error||!auth.data?.user){
         show('warning','لازم تسجّل الدخول أولًا','ارجع لحسابك وسجّل الدخول قبل شحن المحفظة.');return;
       }
-      if(phones.error)throw phones.error;
-      const phone=(phones.data||[]).find(item=>/^09[24][0-9]{7}$/.test(item.phone))?.phone||'';
       if(readiness.error)throw readiness.error;
       if(readiness.data!==true){
         show('warning','خدمة استقبال طلبات الشحن غير متاحة حاليًا','ما تحوّلش رصيد قبل ما ترجع خدمة المطابقة والمراجعة تشتغل.');
         return;
       }
-      const senderPicker=window.L1017nTopupWizard?.getSenderPhone;
-      const sender=typeof senderPicker==='function'?senderPicker():phone;
+      let sender;
+      if(typeof senderPicker==='function'){
+        sender=senderPicker();
+      }else{
+        const {data,error}=await db.rpc('get_my_saved_sender_phones');
+        if(run!==generation)return;
+        if(error)throw error;
+        sender=(data||[]).find(item=>/^09[24][0-9]{7}$/.test(item.phone))?.phone||'';
+      }
       if(!/^09[24][0-9]{7}$/.test(sender)){
-        show('warning','رقم المحوّل غير صحيح','اختر رقم ليبيانا يبدأ بـ 092 أو 094 أو أضفه أولًا.');
+        show('warning','رقم المحوّل غير صحيح','اكتب رقم ليبيانا اللي بتحوّل منه ويبدأ بـ 092 أو 094.');
         return;
       }
       const {data:intent,error:intentError}=await db.rpc('create_ussd_topup_intent_for_sender',{p_amount:amount,p_sender_phone:sender});
@@ -530,6 +535,7 @@
     finally{button.disabled=false}
   });
   async function renderTopupPhoneStatus(){
+    if(document.querySelector('.dt-purple-home input#dtSender'))return;
     const number=document.getElementById('topupVerifiedNumber');
     const state=document.getElementById('topupPhoneState');
     if(!number||!state)return;

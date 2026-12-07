@@ -45,7 +45,7 @@
       '</div>'+
       '<div class="dt-topup-method-options">'+
         topupMethod('ussd','شحن بكود USSD','تلقائي',[
-          'اختار رقمك والمبلغ.',
+          'اكتب رقمك والمبلغ.',
           'اضغط «التحويل مباشرة» وأكّد من تطبيق الهاتف.',
           'تابع تأكيد الشحن في المحفظة.'
         ])+
@@ -57,22 +57,22 @@
       '</div></dialog>'+
     '<div id="dtTransferDetails" hidden>'+
     '<section class="dt-card dt-purple-form" aria-labelledby="dtPurpleTitle">'+
-      '<div class="dt-purple-form-top"><span class="dt-purple-form-icon" aria-hidden="true">'+illustration('ussd')+'</span><span class="dt-manual-logo" aria-hidden="true" hidden>'+illustration('manual')+'</span><div class="dt-transfer-heading-copy"><h2 id="dtPurpleTitle" tabindex="-1">بيانات التحويل</h2><p>اختر رقمك وحدّد مبلغ التحويل</p></div><button type="button" class="dt-manual-close" data-manual-back aria-label="الرجوع لطرق الشحن" hidden>'+svg('close')+'</button></div>'+
-      '<div class="dt-purple-field dt-sender-field"><label for="dtPickSender"><span class="dt-purple-field-icon">'+svg('user')+'</span><span>الرقم المحوّل منه</span></label><div class="dt-sender-picker"><select id="dtSender" hidden disabled><option value="">جاري تحميل أرقامك…</option></select><button id="dtPickSender" type="button" aria-haspopup="dialog" aria-describedby="dtSenderCount" disabled><span>جاري تحميل أرقامك…</span>'+svg('chevron')+'</button><button id="dtAddSender" type="button">'+svg('addPhone')+'<span>إضافة رقم</span></button></div><small id="dtSenderCount" class="dt-sender-count" role="status"></small></div>'+
+      '<div class="dt-purple-form-top"><span class="dt-purple-form-icon" aria-hidden="true">'+illustration('ussd')+'</span><span class="dt-manual-logo" aria-hidden="true" hidden>'+illustration('manual')+'</span><div class="dt-transfer-heading-copy"><h2 id="dtPurpleTitle" tabindex="-1">بيانات التحويل</h2><p>اكتب رقمك وحدّد مبلغ التحويل</p></div><button type="button" class="dt-manual-close" data-manual-back aria-label="الرجوع لطرق الشحن" hidden>'+svg('close')+'</button></div>'+
+      '<div class="dt-purple-field dt-sender-field"><label for="dtSender"><span class="dt-purple-field-icon">'+svg('user')+'</span><span>الرقم المحوّل منه</span></label><input id="dtSender" type="tel" inputmode="tel" autocomplete="off" dir="ltr" placeholder="092xxxxxxx" aria-describedby="dtSenderHint"><p id="dtSenderHint">اكتب رقم خط ليبيانا اللي بتحوّل منه، يبدأ بـ 092 أو 094.</p></div>'+
       '<div class="dt-purple-field"><label for="dtReceiver"><span class="dt-purple-field-icon">'+svg('exchange')+'</span><span>الرقم المحوّل إليه</span></label><div class="dt-purple-receiver"><input id="dtReceiver" type="text" dir="ltr" value="—" readonly aria-label="رقم المتجر المحوّل إليه"><button class="dt-copy" type="button" aria-label="نسخ رقم المتجر" title="نسخ الرقم">'+svg('copy')+'<span class="dt-copy-label" hidden>نسخ</span></button></div><p id="dtCopyFeedback" class="dt-copy-feedback" role="status" aria-atomic="true"></p></div>'+
       '<div class="dt-purple-field"><label for="dtAmount"><span class="dt-purple-field-icon">'+svg('coins')+'</span><span>المبلغ المحوّل</span></label><div class="dt-purple-amount"><input id="dtAmount" type="text" inputmode="numeric" autocomplete="off" dir="ltr" placeholder="مثال: 10" maxlength="5" aria-label="قيمة المبلغ بالدينار الليبي"><span>د.ل</span></div></div>'+
       '<p class="dt-purple-message" id="dtPhoneStatus" role="status" aria-live="polite">اختار طريقة شحن ليبيانا أولًا.</p>'+
       '<div class="dt-transfer-actions"><button class="dt-purple-submit" id="dtConfirm" type="button"><svg class="dt-direct-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#l1017-icon-phone"></use></svg><span>متابعة الشحن</span><bdi class="dt-direct-amount" dir="rtl" hidden></bdi></button><button type="button" class="dt-manual-cancel" data-manual-back hidden>إلغاء</button></div>'+
       '<a class="dt-purple-fallback" id="dtFallback" hidden>فتح تطبيق الهاتف</a>'+
-      '<p id="dtManualInstructions" class="dt-manual-instructions" hidden>الطلب جاهز. حوّل من الرقم اللي اخترته وبنفس المبلغ، وبعدها تابع الحالة هنا.</p>'+
+      '<p id="dtManualInstructions" class="dt-manual-instructions" hidden>الطلب جاهز. حوّل من الرقم اللي كتبته وبنفس المبلغ، وبعدها تابع الحالة هنا.</p>'+
     '</section>'+
     '<section class="dt-card dt-purple-guide dt-recharge-guide" aria-labelledby="dtPurpleGuideTitle">'+
       '<div class="dt-recharge-head"><span class="dt-recharge-head-icon" aria-hidden="true">'+svg('wallet')+'</span><div><h3 id="dtPurpleGuideTitle">طريقة الشحن</h3><p>اتبع الخطوات بالترتيب لشحن محفظتك بليبيانا</p></div><span class="dt-recharge-count">4 خطوات</span></div>'+
       '<ol class="dt-recharge-timeline">'+
-        '<li><span class="dt-recharge-number" aria-hidden="true">1</span><div class="dt-recharge-copy"><strong>اختر رقمك والمبلغ</strong><small>اختر رقمًا من أرقامك المحفوظة وحدّد المبلغ بالدينار.</small></div></li>'+
+        '<li><span class="dt-recharge-number" aria-hidden="true">1</span><div class="dt-recharge-copy"><strong>اكتب رقمك والمبلغ</strong><small>اكتب رقم الخط اللي حوّلت منه وحدّد المبلغ بالدينار.</small></div></li>'+
         '<li><span class="dt-recharge-number" aria-hidden="true">2</span><div class="dt-recharge-copy"><strong>اضغط «التحويل مباشرة»</strong><small>الموقع يجهّز لك تحويل الرصيد إلى رقم المتجر بالمبلغ اللي اخترته.</small></div></li>'+
         '<li><span class="dt-recharge-number" aria-hidden="true">3</span><div class="dt-recharge-copy"><strong>أكمل التحويل من ليبيانا</strong><small>أكّد التحويل من نفس شريحة ليبيانا وبنفس المبلغ.</small></div></li>'+
-        '<li><span class="dt-recharge-number" aria-hidden="true">4</span><div class="dt-recharge-copy"><strong>انتظر التحقق التلقائي</strong><small>الموقع يطابق التحويل مع رقمك والمبلغ، ويضيف الرصيد بعد اعتماده فعليًا.</small></div></li>'+
+        '<li><span class="dt-recharge-number" aria-hidden="true">4</span><div class="dt-recharge-copy"><strong>تابع التحقق من التحويل</strong><small>الموقع يطابق إشعار التحويل مع رقمك والمبلغ. الطلب قد يحتاج مراجعة قبل إضافة الرصيد.</small></div></li>'+
       '</ol>'+
       '<p class="dt-recharge-hint">'+svg('check')+'<span>لو تأخّر التأكيد، ما تعاودش التحويل. تابع حالة الطلب في المحفظة.</span></p>'+
     '</section></div>';
@@ -82,50 +82,6 @@
     if(child!==panel){child.hidden=true;child.style.setProperty('display','none','important');}
   }
   const sender=panel.querySelector('#dtSender');
-  const pickSender=panel.querySelector('#dtPickSender');
-  const picker=document.createElement('dialog');
-  picker.className='dt-number-dialog';
-  picker.setAttribute('aria-labelledby','dtNumberTitle');
-  picker.dir='rtl';
-  picker.innerHTML='<h2 id="dtNumberTitle">اختر الرقم المحوّل منه</h2><div class="dt-number-options"></div><div class="dt-number-actions"><button type="button" data-number-close autofocus>'+svg('close')+'<span>إغلاق</span></button><button type="button" data-number-manage>'+svg('numbers')+'<span>إدارة الأرقام</span></button></div>';
-  panel.appendChild(picker);
-  function refreshSenderButton(){
-    const value=sender.selectedOptions[0]?.textContent||'اختر رقم ليبيانا';
-    const label=pickSender.firstElementChild;
-    if(label.textContent!==value)label.textContent=value;
-    pickSender.disabled=sender.disabled||busy;
-  }
-  pickSender.addEventListener('click',()=>{
-    if(picker.open||sender.disabled)return;
-    const choices=document.createDocumentFragment();
-    for(const option of sender.options){
-      if(!option.value||option.disabled)continue;
-      const choice=document.createElement('button');
-      choice.type='button';choice.dir='ltr';
-      const label=document.createElement('span');
-      label.textContent=option.textContent;
-      choice.appendChild(label);
-      const selected=option.value===sender.value;
-      if(selected)choice.insertAdjacentHTML('beforeend',svg('check'));
-      choice.setAttribute('aria-pressed',String(selected));
-      choice.addEventListener('click',()=>{
-        if(!Array.from(sender.options).some(current=>!current.disabled&&current.value===option.value)){picker.close();return;}
-        if(sender.value!==option.value){
-          sender.value=option.value;
-          sender.dispatchEvent(new Event('change'));
-        }
-        picker.close();
-      });
-      choices.appendChild(choice);
-    }
-    picker.querySelector('.dt-number-options').replaceChildren(choices);
-    picker.showModal();
-  });
-  picker.querySelector('[data-number-close]').addEventListener('click',()=>picker.close());
-  picker.querySelector('[data-number-manage]').addEventListener('click',()=>{
-    picker.close();
-    panel.querySelector('#dtAddSender').click();
-  });
   const receiverInput=panel.querySelector('#dtReceiver');
   const enteredAmount=panel.querySelector('#dtAmount');
   const msg=panel.querySelector('#dtPhoneStatus');
@@ -144,13 +100,13 @@
   const manualElements=panel.querySelectorAll('.dt-manual-logo, .dt-copy-label, [data-manual-back]');
   const receiverLabel=panel.querySelector('label[for="dtReceiver"] span:last-child');
   const receiverField=receiverInput.closest('.dt-purple-field');
-  const senderField=pickSender.closest('.dt-purple-field');
+  const senderField=sender.closest('.dt-purple-field');
   const amountLabel=panel.querySelector('label[for="dtAmount"] span:last-child');
   const methodButtons=Array.from(panel.querySelectorAll('[data-topup-method]'));
   const normalize=(v)=>{
     let d=String(v||'').replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632))
-      .replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776)).replace(/\D/g,'');
-    if(d.startsWith('218'))d=d.slice(3);
+      .replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776)).replace(/[\s()-]/g,'');
+    d=d.replace(/^(?:\+218|00218|218)(?=9[24]\d{7}$)/,'');
     if(/^9[24]\d{7}$/.test(d))d='0'+d;
     return /^09[24]\d{7}$/.test(d)?d:'';
   };
@@ -233,7 +189,7 @@
     guide.hidden=manual;
     for(const element of manualElements)element.hidden=!manual;
     transferTitle.textContent=manual?'تحويل ليبيانا اليدوي':'بيانات التحويل';
-    transferSubtitle.textContent=manual?'اشحن محفظة L1017n برصيد ليبيانا':'اختر رقمك وحدّد مبلغ التحويل';
+    transferSubtitle.textContent=manual?'اشحن محفظة L1017n برصيد ليبيانا':'اكتب رقمك وحدّد مبلغ التحويل';
     receiverLabel.textContent=manual?'رقم ليبيانا للمتجر':'الرقم المحوّل إليه';
     amountLabel.textContent=manual?'مبلغ التحويل':'المبلغ المحوّل';
     enteredAmount.placeholder=manual?'0':'مثال: 10';
@@ -314,8 +270,8 @@
       if(label)label.textContent=actionLabel();
     }
   }
-  sender.addEventListener('change',()=>{
-    refreshSenderButton();
+  sender.addEventListener('input',()=>{
+    sender.removeAttribute('aria-invalid');
     prepared=null;refreshMethodActions();
     resetApprovedPresentation();
     if(shopNumber()&&normalize(sender.value)===shopNumber())message('هذا رقم المتجر؛ أدخل رقم ليبيانا الذي ستحوّل منه.','error');
@@ -363,8 +319,7 @@
     }
     const shop=normalize(receiver);
     if(shop&&normalize(sender.value)===shop){
-      sender.value='';
-      refreshSenderButton();
+      sender.setAttribute('aria-invalid','true');
       message('رقم المتجر للاستقبال فقط. اكتب رقمك الذي ستحوّل منه.','error');
     }
     // An active verification marker belongs to the in-progress USSD request.
@@ -375,7 +330,11 @@
     const transfer=window.L1017nDirectTransfer;
     if(!transfer||!shopNumber()){message('خدمة التحويل لم تجهز بعد. تحقق من الإنترنت وحاول مرة ثانية.','error');return;}
     const from=senderNumber();
-    if(!from){message('اختر رقم ليبيانا محفوظًا أو أضف رقمك أولًا.','error');(pickSender.disabled?addSender:pickSender).focus();return;}
+    if(!from){
+      sender.setAttribute('aria-invalid','true');
+      message('اكتب رقم ليبيانا صحيح يبدأ بـ 092 أو 094 ويختلف عن رقم المتجر.','error');
+      sender.focus();return;
+    }
     const value=readTransferAmount();
     if(!value){
       message('اكتب مبلغًا صحيحًا من 1 إلى 10000 دينار.','error');enteredAmount.focus();return;
@@ -389,7 +348,7 @@
     const chosenMethod=method;
     busy=true;confirm.disabled=true;
     methodButtons.forEach(button=>{button.disabled=true});
-    enteredAmount.disabled=true;addSender.disabled=true;refreshSenderButton();
+    enteredAmount.disabled=true;sender.disabled=true;
     confirm.querySelector('span').textContent='جاري تجهيز التحويل…';
     refreshMethodActions();
     try{
@@ -425,7 +384,7 @@
     }finally{
       busy=false;
       methodButtons.forEach(button=>{button.disabled=false});
-      enteredAmount.disabled=false;addSender.disabled=false;refreshSenderButton();
+      enteredAmount.disabled=false;sender.disabled=false;
       refreshMethodActions();
       const state=document.getElementById('dtInlineTopupStatus')?.dataset.state;
       if(state==='approved'){
@@ -437,84 +396,6 @@
       }
     }
   });
-  const addSender=panel.querySelector('#dtAddSender');
-  const senderCount=panel.querySelector('#dtSenderCount');
-  let phoneGeneration=0,phonesLoading=false,phonesLoaded=false,authWatching=false;
-  function resetSenderOptions(label){
-    const option=document.createElement('option');option.value='';option.textContent=label;
-    sender.replaceChildren(option);sender.disabled=true;
-    if(picker.open)picker.close();
-    refreshSenderButton();
-  }
-  async function loadSenderPhones(){
-    const db=typeof supabaseClient!=='undefined'?supabaseClient:null;
-    if(!db)return;
-    if(!authWatching){
-      authWatching=true;
-      db.auth.onAuthStateChange((event)=>{
-        if(event==='SIGNED_OUT'||event==='SIGNED_IN'||event==='USER_UPDATED'){
-          phoneGeneration++;phonesLoaded=false;phonesLoading=false;prepared=null;refreshMethodActions();
-          resetSenderOptions('جاري تحميل أرقامك…');senderCount.textContent='';
-          setTimeout(()=>{void loadSenderPhones()},0);
-        }
-      });
-    }
-    const generation=++phoneGeneration,previous=sender.value;
-    phonesLoading=true;if(!previous)resetSenderOptions('جاري تحميل أرقامك…');
-    try{
-      const auth=await db.auth.getUser();
-      if(generation!==phoneGeneration)return;
-      if(auth.error||!auth.data?.user){
-        resetSenderOptions('سجّل الدخول لاختيار رقمك');addSender.hidden=true;senderCount.textContent='';return;
-      }
-      const {data,error}=await db.rpc('get_my_saved_sender_phones');
-      if(generation!==phoneGeneration)return;
-      if(error)throw error;
-      const phones=Array.isArray(data)?data.slice(0,3):[];
-      sender.replaceChildren();
-      let available=0;
-      phones.forEach(item=>{
-        // Almadar can be verified for the account, but this form transfers Libyana credit.
-        const phone=normalize(item.phone);
-        const option=document.createElement('option');option.value=phone;
-        option.textContent=String(item.phone||'')+(item.primary?' · الأساسي':'')+(phone?'':' · المدار');
-        option.disabled=!phone||phone===shopNumber();
-        if(!option.disabled)available++;
-        sender.appendChild(option);
-      });
-      if(!available)resetSenderOptions('لا يوجد رقم ليبيانا محفوظ');
-      else{
-        sender.disabled=false;
-        const keep=Array.from(sender.options).find(o=>o.value===previous&&!o.disabled);
-        const first=keep||Array.from(sender.options).find(o=>!o.disabled);
-        sender.value=first.value;
-      }
-      addSender.hidden=false;
-      const full=phones.length>=3;
-      const label=addSender.querySelector('span');
-      const action=full?'إدارة الأرقام':'إضافة رقم';
-      if(label.textContent!==action){
-        label.textContent=action;
-        addSender.querySelector('svg').outerHTML=svg(full?'numbers':'addPhone');
-      }
-      refreshSenderButton();
-      senderCount.textContent='الأرقام المحفوظة: '+phones.length+' من 3'+(!available?' · أضف رقم ليبيانا للشحن':'');
-      if(previous!==sender.value){prepared=null;refreshMethodActions();resetApprovedPresentation()}
-    }catch(_){
-      if(generation===phoneGeneration){resetSenderOptions('تعذر تحميل الأرقام');senderCount.textContent='أعد فتح المحفظة أو حدّث الصفحة.';addSender.hidden=false}
-    }finally{if(generation===phoneGeneration){phonesLoading=false;phonesLoaded=true}}
-  }
-  addSender.addEventListener('click',()=>{
-    prepared=null;refreshMethodActions();
-    if(typeof window.openPhoneRegistrationPage==='function')window.openPhoneRegistrationPage();
-    else message('حدّث الصفحة لفتح إدارة أرقامك.','error');
-  });
-  window.addEventListener('l1017n:account-phones-updated',()=>{void loadSenderPhones()});
-  window.addEventListener('focus',()=>{if(!phonesLoading)void loadSenderPhones()});
-  const ensurePhones=()=>{if(!phonesLoaded&&!phonesLoading)void loadSenderPhones()};
-  new MutationObserver(()=>{sync();ensurePhones()}).observe(document.body,{childList:true,subtree:true});
-  window.addEventListener('l1017n-direct-ready',ensurePhones);
-  ensurePhones();
   window.addEventListener('l1017n-direct-ready',sync);
   sync();
   openMethodMenu();

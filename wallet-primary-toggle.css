@@ -1,5 +1,4 @@
-/* Restored two-card swipe carousel + per-wallet primary selection.
-   This is a visual per-account preference only; no balance/payment writes. */
+/* Swipeable wallet cards and carrier-specific primary selection. */
 #walletView .wallet-carousel{
  display:flex!important;
  gap:13px!important;
@@ -12,8 +11,9 @@
 }
 #walletView .wallet-carousel::-webkit-scrollbar{display:none}
 #walletView .wallet-carousel>.wallet-hero,
-#walletView .wallet-carousel>.madar-wallet-card{
- display:block!important;
+#walletView .wallet-carousel>.madar-wallet-card,
+ #walletView .wallet-carousel>.bank-wallet-card{
+display:block!important;
  flex:0 0 92%!important;
  width:92%!important;
  max-width:92%!important;
@@ -134,7 +134,8 @@
   padding:3px 2px 12px!important;
  }
  #walletView .wallet-carousel>.wallet-hero,
- #walletView .wallet-carousel>.madar-wallet-card{
+ #walletView .wallet-carousel>.madar-wallet-card,
+ #walletView .wallet-carousel>.bank-wallet-card{
   flex:0 0 92%!important;
   width:92%!important;
   max-width:92%!important;
@@ -149,7 +150,8 @@
 }
 @media(max-width:390px){
  #walletView .wallet-carousel>.wallet-hero,
- #walletView .wallet-carousel>.madar-wallet-card{
+ #walletView .wallet-carousel>.madar-wallet-card,
+ #walletView .wallet-carousel>.bank-wallet-card{
   height:244px!important;min-height:244px!important;padding:18px!important;
  }
  #walletView .wallet-hero-top .wallet-provider-heading>.wallet-primary-badge{font-size:19px!important}
@@ -204,3 +206,53 @@ body .topbar .account-wallet-group #customerWalletChip.gb-libyana-wallet-chip[da
  box-shadow:inset 0 1px #ffffff35,0 0 0 3px #40a47628!important;
  filter:saturate(.62)!important;
 }
+
+#walletView .wallet-carousel > .bank-wallet-card {
+ box-sizing: border-box;
+ display: flex !important;
+ flex-direction: column;
+ align-items: flex-start;
+ justify-content: space-between;
+ overflow: hidden;
+ background: radial-gradient(ellipse at 15% 0, #4c82b66b, transparent 60%),
+  linear-gradient(140deg, #243f63, #15253b);
+ border: 1px solid #619dd198;
+ box-shadow: 0 12px 28px #09132355, inset 0 1px #ffffff28;
+ color: #f6f9ff;
+}
+.bank-wallet-card-heading {
+ display: flex;
+ align-items: flex-start;
+ justify-content: space-between;
+ width: 100%;
+}
+.bank-wallet-card-heading h3 {
+ margin: 0;
+ font-size: clamp(19px, 4.8vw, 24px);
+}
+.bank-wallet-card-heading > span {
+ display: grid;
+ place-items: center;
+ width: 44px;
+ height: 44px;
+ border-radius: 13px;
+ background: #477fb887;
+ color: #eff7ff;
+}
+.bank-wallet-card-heading svg { width: 24px; height: 24px; }
+.bank-wallet-card-detail { display: grid; gap: 4px; }
+.bank-wallet-card-detail strong { font-size: clamp(19px, 4.8vw, 25px); }
+.bank-wallet-card-detail small { color: #d3e6f9; }
+#walletView #walletActionBank {
+ align-self: flex-end;
+ min-height: 44px;
+ padding: 6px 14px;
+ border: 1px solid #b9e0ff;
+ border-radius: 14px;
+ background: #dbeeff;
+ color: #183650;
+ font: inherit;
+ font-weight: 800;
+ cursor: pointer;
+}
+#walletView #walletActionBank:focus-visible { outline: 2px solid #b9e0ff; outline-offset: 3px; }

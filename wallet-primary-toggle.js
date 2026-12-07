@@ -2,17 +2,18 @@
 (function(){
  "use strict";
  const choices=["libyana","madar"];
- const names={libyana:"ليبيانا",madar:"المدار"};
+ const names={libyana:"ليبيانا",madar:"المدار",bank:"المصرف"};
  let identity=null;
  let selected={libyana:false,madar:false};
  let updateCounter=0;
  let saving=false;
  let loadRetryCount=0;
  let authListening=false;
- const cardByName=name=>document.querySelector(name==="libyana"?"#walletView .wallet-carousel>.wallet-hero":"#walletView .wallet-carousel>.madar-wallet-card");
+ const cardClasses={libyana:".wallet-hero",madar:".madar-wallet-card",bank:".bank-wallet-card"};
+ const cardByName=name=>track()?.querySelector(cardClasses[name]);
  const track=()=>document.querySelector("#walletView .wallet-carousel");
  function getActive(){
-  const list=choices.map(name=>({name,el:cardByName(name)})).filter(item=>item.el);
+  const list=Object.keys(cardClasses).map(name=>({name,el:cardByName(name)})).filter(item=>item.el);
   if(!list.length)return "libyana";
   if(!track())return "libyana";
   const frame=track().getBoundingClientRect();
@@ -80,8 +81,16 @@
   }
   const action=document.getElementById("walletActionPrimary");
   if(action){
-   action.disabled=saving;
    const wallet=getActive(),active=selected[wallet]===true;
+   action.disabled=saving||wallet==="bank";
+   if(wallet==="bank"){
+    action.setAttribute("aria-pressed","false");
+    action.setAttribute("aria-label","المصرف طريقة شحن");
+    action.title="المصرف طريقة شحن";
+    const caption=action.querySelector("b");
+    if(caption)caption.textContent="الأساسية";
+    return;
+   }
    action.setAttribute("aria-pressed",String(active));
    action.setAttribute("aria-label",(active?"إلغاء الأساسية عن ":"تعيين الأساسية في ")+names[wallet]);
    action.title=(active?"إلغاء":"تفعيل")+" الأساسية لمحفظة "+names[wallet];

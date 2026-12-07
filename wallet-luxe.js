@@ -208,7 +208,7 @@ function focusCard(){
  if(!root||root.classList.contains("hidden"))return;
  const track=root.querySelector(".wallet-carousel");
  if(!track)return;
- const cards=[...track.children].filter(el=>el.matches(".wallet-hero,.madar-wallet-card"));
+ const cards=[...track.children].filter(el=>el.matches(".wallet-hero,.madar-wallet-card,.bank-wallet-card"));
  if(!cards.length)return;
  if(window.getComputedStyle(track).display==="grid"){
   cards.forEach(card=>card.classList.add("is-wallet-visible"));
@@ -222,6 +222,7 @@ function focusCard(){
   if(diff<score){score=diff;best=i}
  });
  cards.forEach((c,i)=>c.classList.toggle("is-wallet-visible",i===best));
+ root.querySelectorAll(".wallet-carousel-dots span").forEach((dot,i)=>dot.classList.toggle("active",i===best));
 }
 const cardEffects=new WeakMap();
 function candyFeedback(card,event,increase){

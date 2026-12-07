@@ -288,7 +288,19 @@
   </div>
   <button type="button" class="madar-candy-status" id="madarWalletTopup" data-topup-paused>شحن المدار غير متوفر حاليًا</button>
   <span class="wallet-candy-gain" role="status" aria-live="polite"></span>
-</div></div><div class="wallet-carousel-dots"><span class="active"></span><span></span></div><a class="wallet-madar-logo-credit" href="https://commons.wikimedia.org/wiki/File:Almadar_Aljadid_Logo.png" target="_blank" rel="noopener noreferrer">شعار المدار الجديد: ILibya10 · CC BY-SA 4.0 · مقتطع للبطاقة</a><div class="wallet-actions" aria-label="خيارات المحفظة"><button type="button" class="wallet-action" id="walletActionTopup"><span class="wallet-action-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span><b>شحن</b></button><button type="button" class="wallet-action" id="walletActionBank" aria-label="المصرف، قيد التجهيز" aria-haspopup="dialog" aria-controls="bankWalletNotice"><span class="wallet-action-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m3 8 9-5 9 5v2H3zM6 13v5m6-5v5m6-5v5M3 21h18"/></svg></span><b>المصرف</b></button><button type="button" class="wallet-action" id="walletActionTransfer"><span class="wallet-action-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h14l-4-4M21 7l-4 4"/><path d="M17 17H3l4 4M3 17l4-4"/></svg></span><b>تحويل</b></button><button type="button" class="wallet-action" id="walletActionSend" aria-haspopup="dialog" aria-controls="walletSendSheet"><span class="wallet-action-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4 20-7Z"/><path d="M22 2 11 13"/></svg></span><b>إرسال</b></button><button type="button" class="wallet-action" id="walletActionPrimary" aria-pressed="false" aria-label="تعيين المحفظة المعروضة كأساسية" title="الأساسية للمحفظة المعروضة"><span class="wallet-action-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></span><b>اجعلها أساسية</b></button></div><div class="wallet-recent-head"><h3>آخر المعاملات</h3><div class="wallet-filter-tabs"><button type="button" class="active" data-wallet-filter="all">الكل</button><button type="button" data-wallet-filter="approved">إيداع</button><button type="button" data-wallet-filter="pending">معلق</button><button type="button" data-wallet-filter="rejected">مرفوض</button></div></div></div><div class="wallet-layout"><div class="panel balance-panel"><div class="balance-top"><span>الرصيد الحالي</span><span class="balance-icon">◈</span></div><div class="balance-amount"><strong id="balanceAmount">0.00</strong><span>د.ل</span></div><div class="balance-line"></div><div class="balance-foot"><span>الحساب</span><b id="walletUserState"><i></i> غير مسجل</b></div></div><div id="topupForm" class="panel topup-form" aria-label="شحن المحفظة من ليبيانا">
+</div>
+<section class="bank-wallet-card" aria-labelledby="bankWalletCardTitle" dir="rtl">
+  <div class="bank-wallet-card-heading">
+    <h3 id="bankWalletCardTitle">المصرف</h3>
+    <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 8 9-5 9 5v2H3zM6 13v5m6-5v5m6-5v5M3 21h18"/></svg></span>
+  </div>
+  <div class="bank-wallet-card-detail">
+    <strong>تحويل مصرفي</strong>
+    <small>قيد التجهيز</small>
+  </div>
+  <button type="button" id="walletActionBank" aria-haspopup="dialog" aria-controls="bankWalletNotice">عرض التفاصيل</button>
+</section>
+</div><div class="wallet-carousel-dots" aria-hidden="true"><span class="active"></span><span></span><span></span></div><a class="wallet-madar-logo-credit" href="https://commons.wikimedia.org/wiki/File:Almadar_Aljadid_Logo.png" target="_blank" rel="noopener noreferrer">شعار المدار الجديد: ILibya10 · CC BY-SA 4.0 · مقتطع للبطاقة</a><div class="wallet-actions" aria-label="خيارات المحفظة"><button type="button" class="wallet-action" id="walletActionTopup"><span class="wallet-action-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span><b>شحن</b></button><button type="button" class="wallet-action" id="walletActionTransfer"><span class="wallet-action-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h14l-4-4M21 7l-4 4"/><path d="M17 17H3l4 4M3 17l4-4"/></svg></span><b>تحويل</b></button><button type="button" class="wallet-action" id="walletActionSend" aria-haspopup="dialog" aria-controls="walletSendSheet"><span class="wallet-action-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4 20-7Z"/><path d="M22 2 11 13"/></svg></span><b>إرسال</b></button><button type="button" class="wallet-action" id="walletActionPrimary" aria-pressed="false" aria-label="تعيين المحفظة المعروضة كأساسية" title="الأساسية للمحفظة المعروضة"><span class="wallet-action-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></span><b>اجعلها أساسية</b></button></div><div class="wallet-recent-head"><h3>آخر المعاملات</h3><div class="wallet-filter-tabs"><button type="button" class="active" data-wallet-filter="all">الكل</button><button type="button" data-wallet-filter="approved">إيداع</button><button type="button" data-wallet-filter="pending">معلق</button><button type="button" data-wallet-filter="rejected">مرفوض</button></div></div></div><div class="wallet-layout"><div class="panel balance-panel"><div class="balance-top"><span>الرصيد الحالي</span><span class="balance-icon">◈</span></div><div class="balance-amount"><strong id="balanceAmount">0.00</strong><span>د.ل</span></div><div class="balance-line"></div><div class="balance-foot"><span>الحساب</span><b id="walletUserState"><i></i> غير مسجل</b></div></div><div id="topupForm" class="panel topup-form" aria-label="شحن المحفظة من ليبيانا">
   <nav class="tp-progress" aria-label="خطوات الشحن">
     <button type="button" data-tp-step="1" aria-current="step"><b>1</b><span>المبلغ</span></button>
     <i aria-hidden="true"></i><button type="button" data-tp-step="2"><b>2</b><span>رقم المحوّل</span></button>
@@ -857,9 +869,6 @@ window.openDedicatedTopup=openDedicatedTopup;
 #walletView .wallet-hero-top small{font-size:10px!important}
 }
 </style>
-<script>
-(function(){var track=document.querySelector('#walletView .wallet-carousel');var dots=document.querySelectorAll('#walletView .wallet-carousel-dots span');if(!track||!dots.length)return;track.addEventListener('scroll',function(){var cards=track.children;if(cards.length<2)return;var index=Math.abs(cards[1].getBoundingClientRect().left-track.getBoundingClientRect().left)<Math.abs(cards[0].getBoundingClientRect().left-track.getBoundingClientRect().left)?1:0;dots.forEach(function(d,i){d.classList.toggle('active',i===index)})},{passive:true})})();
-</script>
 <style>#walletView .wallet-hero-top .wallet-hero-icon.libyana-brand-mark{background:#fff!important;overflow:hidden!important;padding:4px!important;box-sizing:border-box!important}#walletView .libyana-brand-mark img{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important}</style><style>#walletView .wallet-hero-top>div{display:block!important}#walletView .wallet-hero-top .wallet-hero-icon.libyana-brand-mark{display:flex!important;width:112px!important;height:54px!important;padding:5px!important;border-radius:13px!important;background:#fff!important}#walletView .libyana-brand-mark img{width:100%!important;height:100%!important;object-fit:contain!important}#walletView .wallet-hero:after{content:none!important}</style><style>#walletView .wallet-hero-top .wallet-hero-icon.libyana-brand-mark{width:64px!important;height:64px!important;padding:0!important;background:transparent!important}#walletView .libyana-brand-mark img{border-radius:12px!important;object-fit:cover!important}</style><style>#walletView .madar-wallet-card{position:relative!important}#walletView .madar-wallet-card-top{justify-content:flex-start!important}#walletView .madar-wallet-logo{width:65px!important;height:65px!important;display:grid!important;place-items:center!important;background:#67b43f!important;overflow:hidden!important}#walletView .madar-wallet-logo img{width:100%!important;height:100%!important;object-fit:contain!important}#walletView .madar-wallet-balance{position:absolute!important;right:20px!important;bottom:44px!important;display:flex!important;flex-direction:column!important;gap:5px!important;color:white!important}#walletView .madar-wallet-balance span{font-size:12px!important;opacity:.9!important}#walletView .madar-wallet-balance strong{font-size:20px!important}#walletView .madar-wallet-card button{position:absolute!important;left:15px!important;bottom:13px!important;width:auto!important;font-size:11px!important}</style><style>
 #walletView .primary-wallet-card{position:relative;overflow:hidden;min-height:178px;padding:20px 22px;border-radius:24px;background:radial-gradient(circle at 15% -25%,#3157a6 0%,transparent 48%),linear-gradient(125deg,#19366c,#0c1a39 75%);border:1px solid #3266bc;box-shadow:0 10px 30px #0004;color:#fff;margin:12px 0 17px}
 #walletView .primary-wallet-card:before{content:'';position:absolute;width:180px;height:180px;border-radius:50%;background:#4480ff15;bottom:-115px;right:-40px}
@@ -1027,8 +1036,8 @@ window.openDedicatedTopup=openDedicatedTopup;
 <link rel="stylesheet" href="orders-premium.css?v=orders-prime1">
 <link rel="stylesheet" href="orders-product-art.css?v=libyana-drawn-phone-20261103">
 <link rel="stylesheet" href="wallet-credit-drop.css?v=credit-polish-20261108">
-<script src="wallet-luxe.js?v=arrival-verify-20261108&two-primary-wallets-1&balance-dialog=1" defer></script>
-<script src="wallet-primary-toggle.js?v=checkout-wallet-notice-20261204" defer></script>
+<script src="wallet-luxe.js?v=bank-wallet-swipe-20261207&arrival-verify-20261108&two-primary-wallets-1&balance-dialog=1" defer></script>
+<script src="wallet-primary-toggle.js?v=bank-wallet-swipe-20261207&checkout-wallet-notice-20261204" defer></script>
 <script src="wallet-credit-drop.js?v=arrival-verify-20261108&credit-polish-20261108" defer></script>
 <script src="game-bestsellers.js?v=popular10-games-cards-20261120-2" defer></script>
 <style>
@@ -1080,7 +1089,7 @@ window.openDedicatedTopup=openDedicatedTopup;
 <script defer src="email-profile.js?v=email-profile1"></script>
 <script defer src="ranking-room.js?v=rank-back-20261202&top-controls-20261127-1"></script>
 <link rel="stylesheet" href="wallet-madar-match.css?v=madar-green-20261031-1">
-<link rel="stylesheet" href="wallet-primary-toggle.css?v=header-logo-sync-3">
+<link rel="stylesheet" href="wallet-primary-toggle.css?v=bank-wallet-swipe-20261207&header-logo-sync-3">
 <!-- Final Robux layout override: keep pricing and checkout scripts unchanged -->
 <link rel="stylesheet" href="robux-organized.css?v=20261031-1">
 <link rel="stylesheet" href="auth-minimal-green.css?v=login-logo-controller1">
@@ -1447,14 +1456,6 @@ html body #l1017PublicReviews #publicReviewsStatus.e-warning{color:#ffcd8c}
 <link rel="stylesheet" href="account-overview-violet.css?v=20261126-1">
 <link rel="stylesheet" href="orders-clean-view.css?v=netflix-order-delivery-20261129">
 <style>
-#walletView .wallet-actions:has(#walletActionBank) {
-  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
-}
-#walletView #walletActionBank .wallet-action-icon {
-  color: #b9e0ff !important;
-  background: linear-gradient(145deg, #284d73, #1a2d49) !important;
-  border-color: #619dd1 !important;
-}
 #bankWalletNotice {
   box-sizing: border-box;
   width: min(400px, calc(100% - 28px));

@@ -75,7 +75,7 @@
 @media(prefers-reduced-motion:reduce){#dtDialog[open]{animation:none}}
 
 
-/* Shown beside the transfer action only for the sender selected in this form. */
+/* Show the transfer amount beside the action. */
 #topupDedicatedPage #topupForm #dtConfirm.dt-direct-action,
 #madarTopupDialog .dt-direct-action {
   display: flex !important;
@@ -98,7 +98,7 @@
 #madarTopupDialog .dt-direct-action:focus-visible { outline: 2px solid #9ff3c7; outline-offset: 3px; }
 #madarTopupDialog .madar-transfer-code[open] [data-madar-code-hint] { margin-top: 8px; }
 .dt-direct-action .dt-direct-icon { flex: 0 0 20px; color: #9ff3c7 !important; }
-.dt-direct-action .dt-direct-number {
+.dt-direct-action .dt-direct-amount {
   padding: 4px 8px;
   border: 1px solid #529176;
   border-radius: 999px;
@@ -109,4 +109,4 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.dt-direct-number[hidden] { display: none !important; }
+.dt-direct-amount[hidden] { display: none !important; }

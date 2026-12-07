@@ -27,7 +27,8 @@
   const illustration=(method)=>'<svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+methodArt[method]+'</svg>';
   function topupMethod(method,title,badge,steps){
     const id='dtMethod-'+method;
-    const controls=method==='madar'?' aria-haspopup="dialog" aria-controls="madarTopupDialog"':
+    const controls=method==='manual'?' aria-haspopup="dialog" aria-controls="libyanaManualTopupDialog"':
+      method==='madar'?' aria-haspopup="dialog" aria-controls="madarTopupDialog"':
       method==='cards'?'':' aria-controls="dtTransferDetails"';
     const instructions=steps.map((step,index)=>
       '<span class="dt-method-step"><span aria-hidden="true">'+(index+1)+'</span>'+step+'</span>'
@@ -51,7 +52,7 @@
           'اضغط «التحويل مباشرة» وأكّد من تطبيق الهاتف.',
           'تابع تأكيد الشحن في المحفظة.'
         ])+
-        topupMethod('manual','تحويل رصيد','يدوي',[
+        topupMethod('manual','شحن ليبيانا اليدوي','يدوي',[
           'اختار رقمك والمبلغ وسجّل طلب التحويل.',
           'انسخ رقم المتجر وحوّل نفس المبلغ من الرقم اللي اخترته.',
           'تابع حالة الطلب في المحفظة.'
@@ -73,7 +74,7 @@
       '<div class="dt-purple-field"><label for="dtReceiver"><span class="dt-purple-field-icon">'+svg('exchange')+'</span><span>الرقم المحوّل إليه</span></label><div class="dt-purple-receiver"><input id="dtReceiver" type="text" dir="ltr" value="—" readonly aria-label="رقم المتجر المحوّل إليه"><button class="dt-copy" type="button" aria-label="نسخ رقم المتجر" title="نسخ الرقم">'+svg('copy')+'<span class="dt-copy-label" hidden>نسخ</span></button></div><p id="dtCopyFeedback" class="dt-copy-feedback" role="status" aria-atomic="true"></p></div>'+
       '<div class="dt-purple-field"><label for="dtAmount"><span class="dt-purple-field-icon">'+svg('coins')+'</span><span>المبلغ المحوّل</span></label><div class="dt-purple-amount"><input id="dtAmount" type="text" inputmode="numeric" autocomplete="off" dir="ltr" placeholder="مثال: 10" maxlength="5" aria-label="قيمة المبلغ بالدينار الليبي"><span>د.ل</span></div></div>'+
       '<p class="dt-purple-message" id="dtPhoneStatus" role="status" aria-live="polite">اختار طريقة شحن ليبيانا أولًا.</p>'+
-      '<div class="dt-transfer-actions"><button class="dt-purple-submit" id="dtConfirm" type="button">'+svg('check')+'<span>متابعة الشحن</span></button><button type="button" class="dt-manual-cancel" data-manual-back hidden>إلغاء</button></div>'+
+      '<div class="dt-transfer-actions"><button class="dt-purple-submit" id="dtConfirm" type="button">'+svg('check')+'<span>متابعة الشحن</span></button><button type="button" class="dt-manual-cancel" data-manual-back hidden>رجوع</button></div>'+
       '<a class="dt-purple-fallback" id="dtFallback" hidden>فتح تطبيق الهاتف</a>'+
       '<p id="dtManualInstructions" class="dt-manual-instructions" hidden>الطلب جاهز. حوّل من الرقم اللي اخترته وبنفس المبلغ، وبعدها تابع الحالة هنا.</p>'+
     '</section>'+
@@ -87,6 +88,10 @@
       '</ol>'+
       '<p class="dt-recharge-hint">'+svg('check')+'<span>لو تأخّر التأكيد، ما تعاودش التحويل. تابع حالة الطلب في المحفظة.</span></p>'+
     '</section></div>';
+  const manualSheet=document.createElement('dialog');
+  manualSheet.id='libyanaManualTopupDialog';
+  manualSheet.setAttribute('aria-labelledby','dtPurpleTitle');
+  panel.appendChild(manualSheet);
   form.appendChild(panel);
   form.classList.add('dt-enabled');
   for(const child of form.children){
@@ -156,6 +161,24 @@
   const receiverField=receiverInput.closest('.dt-purple-field');
   const senderField=pickSender.closest('.dt-purple-field');
   const amountLabel=panel.querySelector('label[for="dtAmount"] span:last-child');
+  const amountField=enteredAmount.closest('.dt-purple-field');
+  const manualAmounts=document.createElement('div');
+  manualAmounts.className='dt-manual-amounts';
+  manualAmounts.setAttribute('aria-label','مبالغ شحن سريعة');
+  manualAmounts.setAttribute('role','group');
+  manualAmounts.dir='ltr';
+  manualAmounts.hidden=true;
+  for(const value of [1,5,10,20,50]){
+    const button=document.createElement('button');
+    button.type='button';
+    button.textContent=String(value);
+    button.addEventListener('click',()=>{
+      enteredAmount.value=String(value);
+      enteredAmount.dispatchEvent(new Event('input',{bubbles:true}));
+    });
+    manualAmounts.appendChild(button);
+  }
+  amountField.after(manualAmounts);
   const methodButtons=Array.from(panel.querySelectorAll('[data-topup-method]'));
   const normalize=(v)=>{
     let d=String(v||'').replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632))
@@ -170,15 +193,25 @@
   };
   let busy=false,prepared=null,method=null;
   const isManual=()=>method==='manual';
-  const actionLabel=()=>isManual()?'تسجيل طلب التحويل':'التحويل مباشرة';
+  const actionLabel=()=>isManual()?'متابعة التحويل':'التحويل مباشرة';
   const helperText=()=>isManual()
     ?'جهّز الطلب أولًا، وبعدها حوّل من نفس الرقم وبنفس المبلغ إلى رقم المتجر.'
     :'افتح كود USSD من تطبيق الهاتف، وبعد التحويل سنتحقق من وصول الرصيد.';
   function refreshMethodActions(){
     const ready=Boolean(prepared?.link?.isConnected);
-    fallback.hidden=!method||isManual()||!ready;
-    manualInstructions.hidden=!isManual()||!ready;
-    copy.disabled=busy||(isManual()&&!ready);
+    const manual=isManual();
+    const review=manual&&ready;
+    fallback.hidden=!method||manual||!ready;
+    manualInstructions.hidden=!review;
+    senderField.hidden=amountField.hidden=review;
+    receiverField.hidden=manual&&!review;
+    manualAmounts.hidden=!manual||review;
+    confirm.hidden=review;
+    for(const button of manualAmounts.children){
+      button.disabled=busy;
+      button.setAttribute('aria-pressed',String(button.textContent===enteredAmount.value.trim()));
+    }
+    copy.disabled=busy||(manual&&!ready);
   }
   function updateTopupScreen(){
     const page=form.closest('#topupDedicatedPage');
@@ -191,9 +224,15 @@
     page.classList.toggle('libyana-picker-open',!method);
     page.scrollTop=0;
   }
-  for(const button of manualButtons){
-    button.addEventListener('click',()=>form.closest('#topupDedicatedPage')?.querySelector('.topup-dedicated-back')?.click());
+  function leaveTransfer(){
+    if(busy)return;
+    form.closest('#topupDedicatedPage')?.querySelector('.topup-dedicated-back')?.click();
   }
+  for(const button of manualButtons)button.addEventListener('click',leaveTransfer);
+  manualSheet.addEventListener('cancel',event=>{
+    event.preventDefault();
+    leaveTransfer();
+  });
   function openMethodMenu(){
     if(method||methodMenu.open||!form.closest('#topupDedicatedPage'))return;
     updateTopupScreen();
@@ -233,26 +272,30 @@
     guide.hidden=manual;
     for(const element of manualElements)element.hidden=!manual;
     transferTitle.textContent=manual?'تحويل ليبيانا اليدوي':'بيانات التحويل';
-    transferSubtitle.textContent=manual?'اشحن محفظة L1017n برصيد ليبيانا':'اختر رقمك وحدّد مبلغ التحويل';
+    transferSubtitle.textContent=manual?'اختر رقم ليبيانا والمبلغ، وبعدها يظهر لك رقم المتجر.':'اختر رقمك وحدّد مبلغ التحويل';
     receiverLabel.textContent=manual?'رقم ليبيانا للمتجر':'الرقم المحوّل إليه';
     amountLabel.textContent=manual?'مبلغ التحويل':'المبلغ المحوّل';
     enteredAmount.placeholder=manual?'0':'مثال: 10';
-    const firstField=manual?receiverField:senderField;
-    const secondField=manual?senderField:receiverField;
-    if(firstField.nextElementSibling!==secondField){
-      firstField.parentElement.insertBefore(firstField,secondField);
-    }
     refreshMethodActions();
     if(!confirm.disabled)confirm.querySelector('span').textContent=actionLabel();
     if(!prepared&&!document.getElementById('dtInlineTopupStatus'))message(helperText(),'');
     updateTopupScreen();
+    if(manual){
+      manualSheet.appendChild(transferDetails);
+      manualSheet.showModal();
+    }
     transferTitle.focus({preventScroll:true});
   }));
   form.addEventListener('l1017n:topup-back',event=>{
     if(!method)return;
     event.preventDefault();
+    if(busy)return;
     const previous=method;
     method=null;
+    if(manualSheet.open){
+      manualSheet.close();
+      manualSheet.before(transferDetails);
+    }
     copyFeedback.textContent='';
     transferDetails.hidden=true;
     refreshMethodActions();
@@ -419,7 +462,9 @@
       fallback.href=link.href;
       refreshMethodActions();
       fallback.onclick=(e)=>{e.preventDefault();link.click();};
-      if(method===chosenMethod&&!isManual())link.click();
+      if(method===chosenMethod&&isManual()){
+        manualInstructions.textContent='حوّل '+value+' د.ل من الرقم '+from+' إلى رقم المتجر الظاهر. إذا حوّلت بالفعل، تابع حالة الطلب هنا بدون تكرار التحويل.';
+      }else if(method===chosenMethod)link.click();
     }catch(err){
       hidePreparing();
       message('تعذّر تجهيز التحويل. تحقق من الاتصال ثم حاول مرة ثانية.','error');
@@ -428,6 +473,7 @@
       methodButtons.forEach(button=>{button.disabled=false});
       enteredAmount.disabled=false;addSender.disabled=false;refreshSenderButton();
       refreshMethodActions();
+      if(manualSheet.open&&prepared?.link?.isConnected)copy.focus({preventScroll:true});
       const state=document.getElementById('dtInlineTopupStatus')?.dataset.state;
       if(state==='approved'){
         confirm.disabled=true;

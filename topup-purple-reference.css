@@ -1488,3 +1488,52 @@ html,body{
 #topupDedicatedPage .dt-copy-feedback[data-kind="error"] {
   color: #ffc6c4;
 }
+
+/* Use the same compact dialog shell as the Madar transfer. */
+#topupDedicatedPage #libyanaManualTopupDialog:modal {
+ inset: 0;
+ margin: auto;
+}
+#topupDedicatedPage #libyanaManualTopupDialog #dtTransferDetails {
+ padding: 0 !important;
+ animation: none !important;
+}
+#topupDedicatedPage.libyana-manual-active #topupForm.dt-enabled #libyanaManualTopupDialog .dt-purple-form {
+ padding: 0 !important;
+ border: 0 !important;
+ border-radius: 0 !important;
+ background: transparent !important;
+ box-shadow: none !important;
+}
+#topupDedicatedPage #libyanaManualTopupDialog .dt-purple-form-top {
+ padding: 0 0 8px;
+ border: 0;
+ border-radius: 0;
+ background: none;
+}
+#topupDedicatedPage #libyanaManualTopupDialog .dt-manual-logo {
+ display: none;
+}
+#topupDedicatedPage .dt-manual-amounts {
+ display: grid;
+ grid-template-columns: repeat(5, minmax(0, 1fr));
+ gap: 5px;
+}
+#topupDedicatedPage .dt-manual-amounts button {
+ min-width: 0;
+ min-height: 44px;
+ border: 1px solid #655781;
+ border-radius: 11px;
+ background: #211b30;
+ color: #f7f1ff;
+ font: inherit;
+}
+#topupDedicatedPage .dt-manual-amounts button[aria-pressed="true"] {
+ background: #b098f0;
+ color: #181025;
+ font-weight: 700;
+}
+#topupDedicatedPage .dt-manual-amounts[hidden],
+#topupDedicatedPage #libyanaManualTopupDialog [hidden] {
+ display: none !important;
+}

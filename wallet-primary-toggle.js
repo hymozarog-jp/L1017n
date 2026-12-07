@@ -38,6 +38,19 @@
  }
  function storageKey(){return identity?"l1017n-primary-wallets-v1:"+identity:null}
  function getSelected(){return selected.madar?"madar":selected.libyana?"libyana":null}
+ function topupCarrier(visibleWallet){
+  return visibleWallet==="bank"?getSelected()||"libyana":visibleWallet;
+ }
+ function openWalletTopup(wallet){
+  if(getSelected()!==wallet){
+   flash("خلّي "+names[wallet]+" محفظتك الأساسية قبل الشحن.","warning",
+    "اضغط «اجعلها أساسية» في بطاقة "+names[wallet]+"، وبعدها اضغط «شحن».");
+   return;
+  }
+  const open=wallet==="madar"?window.openMadarTopup:window.openDedicatedTopup;
+  if(typeof open==="function")void open();
+  else flash("تعذّر فتح الشحن. حدّث الصفحة وحاول مرة ثانية.","error");
+ }
  function getSelectedFor(userId){
   if(!userId)return null;
   const preference=identity===userId?selected:safeRead("l1017n-primary-wallets-v1:"+userId);
@@ -71,9 +84,10 @@
    const card=cardByName(name);
    if(card)card.dataset.primarySelected=String(selected[name]===true);
   });
+  const visibleWallet=getActive();
   const topup=document.getElementById("walletActionTopup");
   if(topup){
-   const madar=getSelected()==="madar";
+   const madar=topupCarrier(visibleWallet)==="madar";
    const label=topup.querySelector("b");
    if(label)label.textContent=madar?"شحن المدار":"شحن";
    topup.setAttribute("aria-label",madar?"شحن محفظة المدار":"شحن محفظة ليبيانا");
@@ -81,7 +95,7 @@
   }
   const action=document.getElementById("walletActionPrimary");
   if(action){
-   const wallet=getActive(),active=selected[wallet]===true;
+   const wallet=visibleWallet,active=selected[wallet]===true;
    action.disabled=saving||wallet==="bank";
    if(wallet==="bank"){
     action.setAttribute("aria-pressed","false");
@@ -171,6 +185,14 @@
   if(carousel){
    carousel.addEventListener("scroll",update,{passive:true});
   }
+  document.addEventListener("click",event=>{
+   const topupButton=event.target.closest("[data-wallet-topup],#walletActionTopup");
+   if(!topupButton)return;
+   event.preventDefault();
+   event.stopImmediatePropagation();
+   const wallet=topupButton.dataset.walletTopup||topupCarrier(getActive());
+   openWalletTopup(wallet);
+  },true);
   document.addEventListener("click",event=>{
    const walletButton=event.target.closest("[data-wallet-primary]");
    if(walletButton){

@@ -152,7 +152,7 @@
   }
 
   document.addEventListener('click', event => {
-    if (event.target.closest('#madarWalletTopup, #customerWalletChip[data-wallet-carrier="madar"] #customerTopupShortcut')) {
+    if (event.target.closest('#customerWalletChip[data-wallet-carrier="madar"] #customerTopupShortcut')) {
       event.preventDefault();
       event.stopImmediatePropagation();
       void open();

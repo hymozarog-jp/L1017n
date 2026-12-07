@@ -245,7 +245,7 @@ function bindCandyCard(){
  if(!card||card.dataset.candyReady)return;
  card.dataset.candyReady='1';card.tabIndex=0;card.setAttribute('role','group');card.setAttribute('aria-label','محفظة ليبيانا');
  const button=document.createElement('button');button.type='button';button.className='wallet-candy-topup';button.textContent='شحن +';
- button.addEventListener('click',()=>document.getElementById('walletActionTopup')?.click());card.appendChild(button);
+ button.dataset.walletTopup='libyana';card.appendChild(button);
  const gain=document.createElement('span');gain.className='wallet-candy-gain';gain.setAttribute('role','status');gain.setAttribute('aria-live','polite');card.appendChild(gain);
  card.addEventListener('click',event=>candyFeedback(card,event,false));
  card.addEventListener('keydown',event=>{if(event.target===card&&(event.key==='Enter'||event.key===' ')){event.preventDefault();candyFeedback(card,null,false)}});

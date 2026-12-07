@@ -286,7 +286,7 @@
     <span>الرصيد المتاح</span>
     <div><strong id="madarWalletBalance">0.000</strong><b>د.ل</b></div>
   </div>
-  <button type="button" class="madar-candy-status" id="madarWalletTopup" aria-haspopup="dialog" aria-controls="madarTopupDialog">شحن المدار +</button>
+  <button type="button" class="madar-candy-status" id="madarWalletTopup" data-wallet-topup="madar" aria-haspopup="dialog" aria-controls="madarTopupDialog">شحن المدار +</button>
   <span class="wallet-candy-gain" role="status" aria-live="polite"></span>
 </div>
 <section class="bank-wallet-card" aria-labelledby="bankWalletCardTitle" dir="rtl">
@@ -676,8 +676,7 @@ document.addEventListener('click',async function(e){
 </style>
 <script>
 (function(){
-function openDedicatedTopup(e){
-  if(e){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation()}
+function openDedicatedTopup(){
   var selectedWallet=window.L1017nPrimaryWallets?.getSelected?.();
   if(selectedWallet==='madar'){
     if(typeof window.openMadarTopup==='function')window.openMadarTopup();
@@ -715,9 +714,6 @@ function openDedicatedTopup(e){
   };
   form.dispatchEvent(new Event('l1017n:topup-open'));
 }
-document.addEventListener('click',function(e){
-  if(e.target.closest('#walletActionTopup'))openDedicatedTopup(e);
-},true);
 window.openDedicatedTopup=openDedicatedTopup;
 })();
 </script>
@@ -771,7 +767,7 @@ window.openDedicatedTopup=openDedicatedTopup;
   </form>
 </dialog>
 <link rel="stylesheet" href="madar-topup.css?v=madar-submit-20261207">
-<script src="madar-topup.js?v=madar-server-notice-20261207" defer></script>
+<script src="madar-topup.js?v=madar-server-notice-20261207&primary-topup-prompt-20261207" defer></script>
 <style>
 /* Wallet reference-inspired mobile design */
 #walletView{background:#070d19!important;color:#eef3ff!important;padding-bottom:110px!important}
@@ -1050,8 +1046,8 @@ window.openDedicatedTopup=openDedicatedTopup;
 <link rel="stylesheet" href="orders-premium.css?v=orders-prime1">
 <link rel="stylesheet" href="orders-product-art.css?v=libyana-drawn-phone-20261103">
 <link rel="stylesheet" href="wallet-credit-drop.css?v=credit-polish-20261108">
-<script src="wallet-luxe.js?v=bank-wallet-swipe-20261207&arrival-verify-20261108&two-primary-wallets-1&balance-dialog=1" defer></script>
-<script src="wallet-primary-toggle.js?v=bank-wallet-swipe-20261207&checkout-wallet-notice-20261204" defer></script>
+<script src="wallet-luxe.js?v=primary-topup-prompt-20261207&bank-wallet-swipe-20261207&arrival-verify-20261108&two-primary-wallets-1&balance-dialog=1" defer></script>
+<script src="wallet-primary-toggle.js?v=primary-topup-prompt-20261207&bank-wallet-swipe-20261207&checkout-wallet-notice-20261204" defer></script>
 <script src="wallet-credit-drop.js?v=arrival-verify-20261108&credit-polish-20261108" defer></script>
 <script src="game-bestsellers.js?v=popular10-games-cards-20261120-2" defer></script>
 <style>

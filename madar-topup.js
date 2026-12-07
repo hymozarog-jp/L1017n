@@ -148,6 +148,18 @@
   copyCode.addEventListener('click', () => {
     if (code.textContent) void copyTransferValue(code.textContent, 'كود المدار');
   });
+  async function notifyAdmin(requestId) {
+    try {
+      const {data, error} = await supabaseClient.functions.invoke('l1017n-topup-notify', {
+        body: {request_id: requestId}
+      });
+      if (!error && data?.ok) return;
+    } catch {
+      // The request is already recorded for review.
+    }
+    console.warn('[madar top-up] Telegram notification could not be confirmed.');
+  }
+
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (submit.disabled) return;
@@ -177,8 +189,9 @@
       if (request === pending) request = null;
       if (token === revision) {
         submitted = true;
-        status.textContent = 'وصل طلبك للإدارة. تابع حالته من «طلباتي».';
+        status.textContent = 'تم تسجيل طلب الشحن للمراجعة. تابع حالته من «طلباتي».';
       }
+      void notifyAdmin(data);
       if (typeof renderWallet === 'function') void renderWallet().catch(() => {});
     } catch (error) {
       if (token !== revision) return;

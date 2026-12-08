@@ -1,0 +1,15 @@
+  /* Fixed-size packages do not need increment/decrement decorations. */
+  #robuxModal :is(.robux-plus,.robux-minus),
+  #robuxPurchaseScreen :is(.robux-plus,.robux-minus){display:none!important}
+  @keyframes l1017RobuxPackageOpen{
+    from{opacity:.55;translate:0 5px}
+    to{opacity:1;translate:0 0}
+  }
+  html body #robuxModal:not(.hidden) > .robux-store-box,
+  html body #robuxModal.robux-checkout-mode #purchaseBox,
+  html body #robuxPurchaseScreen > #purchaseBox{animation:l1017RobuxPackageOpen 180ms ease-out both!important}
+  @media(prefers-reduced-motion:reduce){
+    html body #robuxModal:not(.hidden) > .robux-store-box,
+    html body #robuxModal.robux-checkout-mode #purchaseBox,
+    html body #robuxPurchaseScreen > #purchaseBox{animation:none!important}
+  }

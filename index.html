@@ -1539,4 +1539,60 @@ document.getElementById('walletActionBank').addEventListener('click', function (
   document.getElementById('bankWalletNotice').showModal();
 });
 </script>
+<style id="l1017-mobile-dock-refresh">
+@keyframes l1017-tab-arrive {
+  from { translate: 0 5px; }
+  to { translate: 0 0; }
+}
+@media (max-width: 680px) {
+  html { scroll-padding-bottom: calc(86px + env(safe-area-inset-bottom, 0px)); }
+  html body.l1017-live-ui { padding-bottom: calc(86px + env(safe-area-inset-bottom, 0px)) !important; }
+  html body.l1017-live-ui #llBottomNav {
+    left: max(8px, env(safe-area-inset-left, 0px)) !important;
+    right: max(8px, env(safe-area-inset-right, 0px)) !important;
+    bottom: calc(7px + env(safe-area-inset-bottom, 0px)) !important;
+    min-height: 56px !important;
+    padding: 4px !important;
+    gap: 2px !important;
+    box-sizing: border-box;
+    border-radius: 19px !important;
+    border: 1px solid #ffffff1f !important;
+    background: #151b28 !important;
+    box-shadow: 0 5px 14px #0005 !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  html body.l1017-live-ui #llBottomNav > button[data-ll-nav] {
+    min-height: 46px;
+    gap: 0;
+    padding: 3px 1px !important;
+    border-radius: 13px !important;
+    transition: color 120ms ease, background-color 120ms ease !important;
+    touch-action: manipulation;
+  }
+  html body.l1017-live-ui #llBottomNav > button[data-ll-nav]:focus-visible {
+    outline: 2px solid #ffb36f;
+    outline-offset: -3px;
+  }
+  html body.l1017-live-ui #llBottomNav .ll-nav-icon { width: 34px; height: 26px; }
+  html body.l1017-live-ui #llBottomNav button svg { width: 20px; height: 20px; }
+  html body.l1017-live-ui #llBottomNav button small { font-size: 11px; line-height: 1.15; }
+  html body.l1017-live-ui #llBottomNav > button[data-ll-nav][aria-current="page"] {
+    background: #ffb36f14 !important;
+  }
+  html body.l1017-live-ui :is(#storeView, #ordersView, #leaderboardView, #walletView, #accountView):not(.hidden):not([hidden]) {
+    animation: l1017-tab-arrive 145ms ease-out !important;
+  }
+}
+@media (max-width: 680px) and (prefers-reduced-motion: reduce) {
+  html body.l1017-live-ui :is(#storeView, #ordersView, #leaderboardView, #walletView, #accountView):not(.hidden):not([hidden]) {
+    animation: none !important;
+  }
+  html body.l1017-live-ui #llBottomNav > button[data-ll-nav],
+  html body.l1017-live-ui #llBottomNav .ll-nav-icon {
+    transition: none !important;
+  }
+  html body.l1017-live-ui #llBottomNav button:active .ll-nav-icon { transform: none; }
+}
+</style>
 </body></html>

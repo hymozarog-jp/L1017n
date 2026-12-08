@@ -1131,12 +1131,35 @@ window.openDedicatedTopup=openDedicatedTopup;
 <script src="gamebox-all-package-menus.js?v=unified-package-back-20261124-1&all-packs1&package-back=2"></script>
 <link rel="stylesheet" href="robux-direct-menu.css?v=compact-checkout-20261110-1&open-menu2">
 <style>
-#robuxPurchaseScreen .robux-pack-multiplier{display:grid;grid-template-columns:minmax(0,1fr) 44px 34px 44px;align-items:center;gap:6px;margin:12px 0;padding:9px 12px;border:1px solid #695887;border-radius:14px;background:#211a35;color:#f3edff;font-weight:700}
-#robuxPurchaseScreen .robux-pack-multiplier button{min-width:44px;min-height:44px;border:1px solid #947ec2;border-radius:10px;background:#543b80;color:white;font:700 23px/1 system-ui,sans-serif;touch-action:manipulation}
-#robuxPurchaseScreen .robux-pack-multiplier button:disabled{opacity:.45}
-#robuxPurchaseScreen .robux-pack-multiplier output{text-align:center;font-variant-numeric:tabular-nums}
-#robuxPurchaseScreen .robux-pack-multiplier small{grid-column:1/-1;color:#e4d4fa}
-#robuxPurchaseScreen .robux-pack-multiplier small:empty{display:none}
+/* Robux checkout presentation only: keep the existing account and payment flow. */
+#robuxPurchaseScreen.robux-direct-menu{
+  background:radial-gradient(ellipse at 85% 0%,#342b53 0%,#111a2e 43%,#0b1323 78%)!important;
+  padding:calc(12px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px))!important;
+}
+#robuxPurchaseScreen.robux-direct-menu .robux-purchase-sheet{max-width:520px;margin-inline:auto}
+#robuxPurchaseScreen.robux-direct-menu .robux-menu-top{margin-bottom:14px}
+#robuxPurchaseScreen.robux-direct-menu .robux-purchase-back{min-height:44px;background:#1a243a!important;border-color:#525778!important}
+#robuxPurchaseScreen.robux-direct-menu .robux-menu-kicker{color:#ccc1ea}
+#robuxPurchaseScreen.robux-direct-menu .robux-menu-heading{margin-bottom:10px}
+#robuxPurchaseScreen.robux-direct-menu .robux-menu-heading h2{font-size:clamp(20px,5vw,25px)!important}
+#robuxPurchaseScreen.robux-direct-menu .robux-menu-heading img{width:42px!important;height:42px!important}
+#robuxPurchaseScreen.robux-direct-menu .robux-menu-summary{
+  flex-wrap:wrap;gap:4px 14px;margin-bottom:12px;padding:12px 14px;
+  background:linear-gradient(115deg,#272540,#1b2742);border-color:#6f6692
+}
+#robuxPurchaseScreen.robux-direct-menu .robux-menu-summary strong{font-size:clamp(16px,4vw,19px);overflow-wrap:anywhere}
+#robuxPurchaseScreen.robux-direct-menu .robux-menu-summary span{font-size:clamp(19px,5vw,24px);font-variant-numeric:tabular-nums}
+#robuxPurchaseScreen .robux-pack-multiplier{display:none!important}
+#robuxPurchaseScreen.robux-direct-menu #purchaseForm{
+  gap:10px!important;padding:14px!important;background:#141e31!important;border-color:#49536f!important
+}
+#robuxPurchaseScreen.robux-direct-menu #purchaseForm label{font-size:14px!important;color:#f0edff!important}
+#robuxPurchaseScreen.robux-direct-menu #robloxUsername{direction:ltr;text-align:left}
+#robuxPurchaseScreen.robux-direct-menu #verifyRobloxBtn{background:#553c80!important}
+#robuxPurchaseScreen.robux-direct-menu #submitRobloxPurchase{background:#67468f!important;min-height:48px!important}
+#robuxPurchaseScreen.robux-direct-menu #submitRobloxPurchase:disabled{background:#273347!important;color:#c4cddf!important;opacity:1!important}
+#robuxPurchaseScreen.robux-direct-menu :is(button,input):focus-visible{outline:2px solid #d1c0ff;outline-offset:2px}
+#robuxPurchaseScreen.robux-direct-menu #purchaseForm>.form-note:first-of-type{display:block!important;margin:0!important;font-size:12px!important;color:#c4cddf!important;line-height:1.55!important}
 </style>
 <script src="robux-direct-menu.js?v=checkout-account-required-20261206&repeat-pack-in-checkout-20261204&checkout-sheet-20261118&compact-checkout-20261110-1&custom-qty-20261108-1"></script>
 <script>

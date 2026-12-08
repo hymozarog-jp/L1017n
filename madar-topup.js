@@ -32,10 +32,12 @@
   }
 
   function normalizeSender(value) {
-    const digits = westernDigits(value)
-      .replace(/[\s()-]/g, '')
-      .replace(/^(?:\+218|00218|218)?(?=9[13][0-9]{7}$)/, '0');
-    return /^09[13][0-9]{7}$/.test(digits) && digits !== receiver ? digits : '';
+    // Clipboard and RTL phone formatting can insert invisible direction marks.
+    const compact = westernDigits(value.normalize('NFKC'))
+      .replace(/[\s\p{Cf}\p{Pd}()]/gu, '');
+    const local = compact.replace(/^(?:\+218|00218|218)0?(?=9[13][0-9]{7}$)/, '0');
+    const digits = /^9[13][0-9]{7}$/.test(local) ? '0' + local : local;
+    return /^09[13][0-9]{7}$/.test(digits) ? digits : '';
   }
 
   function transferAmount() {
@@ -164,9 +166,11 @@
     if (submit.disabled || submitted || !customer) return;
     const phone = normalizeSender(sender.value);
     const value = transferAmount();
-    if (!phone || !value) {
-      const invalidField = phone ? amount : sender;
-      setStatus(phone ? 'اكتب مبلغًا صحيحًا من 1 إلى 20 د.ل.' : 'اكتب رقم مدار صحيح يبدأ بـ 091 أو 093.', 'error');
+    if (!phone || phone === receiver || !value) {
+      const invalidField = !phone || phone === receiver ? sender : amount;
+      setStatus(!phone ? 'اكتب رقمك كاملًا: 10 أرقام تبدأ بـ 091 أو 093، أو بصيغة ‎+218.'
+        : phone === receiver ? 'اكتب الرقم اللي حوّلت منه، مش رقم المتجر.'
+        : 'اكتب مبلغًا صحيحًا من 1 إلى 20 د.ل.', 'error');
       invalidField.setAttribute('aria-invalid', 'true');
       invalidField.focus();
       return;

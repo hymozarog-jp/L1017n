@@ -1501,9 +1501,30 @@ html body #robuxPurchaseScreen.l1017-robux-sheet :is(#purchaseBox,#submitRobloxP
   width:100%;min-height:48px;border:1px solid #ac8bdd;border-radius:13px;
   background:#67468f;color:#fff;font:inherit;font-weight:750;cursor:pointer;
 }
+/* Robux purchase action: a drawn basket, with motion only when ready to buy. */
+html body #robuxPurchaseScreen.l1017-robux-sheet .robux-sheet-footer #submitRobloxPurchase {
+  background:linear-gradient(140deg,#95f2a0,#55cf78)!important;color:#102b1a!important;
+  border:1px solid #aaf6b1!important;font-weight:800!important;
+}
+html body #robuxPurchaseScreen.l1017-robux-sheet .robux-sheet-footer #submitRobloxPurchase:disabled {
+  background:#263d35!important;color:#d1eee0!important;border-color:#547366!important;
+}
+#robuxPurchaseScreen.l1017-robux-sheet #submitRobloxPurchase::before {
+  content:"";display:inline-block;width:22px;height:22px;margin-inline-end:9px;vertical-align:-5px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23102b1a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10h18m-16-1 4-5m10 5-4-5M4 10l1.7 8a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6l1.7-8M9 13l.5 3.5m5.5-3.5-.5 3.5M12 13v3.5'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+#robuxPurchaseScreen.l1017-robux-sheet #submitRobloxPurchase:disabled::before {filter:brightness(0) invert(.91)}
+@keyframes l1017-robux-basket-nudge {
+  0%,100% {transform:translateY(0) rotate(0)}
+  38% {transform:translateY(-3px) rotate(-10deg)}
+  65% {transform:translateY(0) rotate(6deg)}
+}
+#robuxPurchaseScreen.l1017-robux-sheet:not(.has-keyboard) #submitRobloxPurchase:not(:disabled)::before {
+  animation:l1017-robux-basket-nudge .58s ease-out .12s 2;
+}
 #robuxPurchaseScreen.l1017-robux-sheet[data-state="submitting"] #submitRobloxPurchase::before {
   display:inline-block;content:"";width:.85em;height:.85em;margin-inline-end:.6em;
-  border:2px solid currentColor;border-inline-end-color:transparent;border-radius:50%;vertical-align:-.15em;
+  background:none;filter:none;border:2px solid currentColor;border-inline-end-color:transparent;border-radius:50%;vertical-align:-.15em;
   animation:robux-sheet-spinner .75s linear infinite;
 }
 @keyframes robux-sheet-spinner {to{transform:rotate(360deg)}}

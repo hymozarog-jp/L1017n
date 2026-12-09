@@ -97,7 +97,13 @@ function makeMoneyMeter(amount, topValue, compact){
   return wrap;
 }
 
-function makePodiumCard(item,rank,topValue){
+const activityMetrics={
+  orders:{label:'طلب مكتمل',icon:'list',empty:'ما فيش طلبات مكتملة في التصنيف حتى الآن.'},
+  points:{label:'نقطة مكتسبة',icon:'trophy',empty:'ما فيش نقاط مكتسبة في التصنيف حتى الآن.'}
+};
+const formatScore=(value,metric)=>metric?(Number(value)||0).toLocaleString('en-US')+' '+metric.label:formatDinar(value)+' د.ل';
+
+function makePodiumCard(item,rank,topValue,metric){
   const style=rank===1?'lb-first':rank===2?'lb-second':'lb-third';
   const card=node('div','lb-podium-card '+style+(item?'':' lb-empty'));
   const avatar=node('div','lb-podium-avatar');
@@ -106,12 +112,12 @@ function makePodiumCard(item,rank,topValue){
   avatar.appendChild(node('span','lb-podium-medal',String(rank)));
   card.appendChild(avatar);
   card.appendChild(node('strong','lb-podium-name',item?publicName(item,rank):'المركز متاح'));
-  card.appendChild(item?iconLabel('div','lb-podium-amount','coins',' '+formatDinar(item.points)+' د.ل'):node('div','lb-podium-amount','—'));
-  card.appendChild(node('small','',item?'إجمالي الشحن':'بانتظار متسوق'));
-  if(item)card.appendChild(makeMoneyMeter(item.points,topValue,false));
+  card.appendChild(item?iconLabel('div','lb-podium-amount',metric?.icon||'coins',' '+formatScore(item.points,metric)):node('div','lb-podium-amount','—'));
+  card.appendChild(node('small','',item?(metric?'الإجمالي':'إجمالي الشحن'):'بانتظار متسوق'));
+  if(item&&!metric)card.appendChild(makeMoneyMeter(item.points,topValue,false));
   return card;
 }
-function makeOtherRow(item,rank,topValue){
+function makeOtherRow(item,rank,topValue,metric){
   const row=node('div','lb-other-row');
   row.appendChild(node('span','lb-other-position',String(rank)));
   const avatar=rankAvatarFallback('span','lb-other-avatar',item);
@@ -120,9 +126,9 @@ function makeOtherRow(item,rank,topValue){
   const info=node('div','lb-other-info');
   const infoTop=node('div','lb-other-info-top');
   infoTop.appendChild(node('span','lb-other-name',publicName(item,rank)));
-  infoTop.appendChild(iconLabel('strong','lb-other-amount','coins',' '+formatDinar(item.points)+' د.ل'));
+  infoTop.appendChild(iconLabel('strong','lb-other-amount',metric?.icon||'coins',' '+formatScore(item.points,metric)));
   info.appendChild(infoTop);
-  info.appendChild(makeMoneyMeter(item.points,topValue,true));
+  if(!metric)info.appendChild(makeMoneyMeter(item.points,topValue,true));
   row.appendChild(info);
   return row;
 }
@@ -174,24 +180,46 @@ async function renderOwnRank(){
   addRankPrivacyToggle(root,user,participating);
   root.classList.remove('hidden');
 }
+const rankingPage=document.getElementById('leaderboardView');
+let preferredMetric='money';
+let leaderboardRequest=0;
+rankingPage?.querySelector('[data-rank-metrics]')?.addEventListener('click',function(event){
+  const button=event.target.closest('button[data-metric]');
+  if(!button||button.dataset.metric===preferredMetric)return;
+  preferredMetric=button.dataset.metric;
+  this.querySelectorAll('button[data-metric]').forEach(item=>{
+    item.setAttribute('aria-pressed',String(item===button));
+  });
+  void window.loadLeaderboard();
+});
 window.loadLeaderboard=async function(){
   const host=document.getElementById('leaderboardList');
   if(!host)return;
-  const friendsMode=document.getElementById('leaderboardView')?.dataset.rankMode==='friends';
+  const friendsMode=rankingPage?.dataset.rankMode==='friends';
+  const metricKey=friendsMode?'money':preferredMetric;
+  const metric=activityMetrics[metricKey];
+  const request=++leaderboardRequest;
+  if(rankingPage)rankingPage.dataset.rankMetric=metricKey;
   host.replaceChildren(node('p','lb-empty-message',friendsMode?'جاري تحميل ترتيب الأصدقاء…':'جاري تحميل الترتيب…'));
   // The personal card contains a public/global rank, never present it as
   // though it was the user's position among their friends.
   if(friendsMode){
     document.getElementById('lbMyRank')?.classList.add('hidden');
-  }else{
+  }else if(!metric){
     renderOwnRank().catch(err=>console.warn('Could not show personal rank',err));
   }
   try{
-    const result=await supabaseClient.rpc(friendsMode?'get_store_friends_leaderboard':'get_store_leaderboard_with_google');
+    const result=metric
+      ?await supabaseClient.rpc('get_store_activity_leaderboard',{metric_key:metricKey})
+      :await supabaseClient.rpc(friendsMode?'get_store_friends_leaderboard':'get_store_leaderboard_with_google');
     if(result.error)throw result.error;
     const data=Array.isArray(result.data)?result.data:[];
     // Ignore a delayed previous-tab result so it cannot replace the open tab.
-    if((document.getElementById('leaderboardView')?.dataset.rankMode==='friends')!==friendsMode)return;
+    if(request!==leaderboardRequest)return;
+    if(metric&&!data.length){
+      host.replaceChildren(node('p','lb-empty-message',metric.empty));
+      return;
+    }
     if(friendsMode&&!data.length){
       host.replaceChildren(node('p','lb-empty-message','ما عندك أصدقاء ظاهرين في التصنيف بعد. شارك كود الصداقة واقبلوا الطلبات، وفعّلوا الظهور في التصنيف.'));
       return;
@@ -199,7 +227,7 @@ window.loadLeaderboard=async function(){
     const topValue=Math.max(0,Number(data[0]?.points)||0);
     const shell=node('div','lb-results');
     const podium=node('div','lb-podium');
-    [2,1,3].forEach(rank=>podium.appendChild(makePodiumCard(data.find(item=>Number(item.rank)===rank),rank,topValue)));
+    [2,1,3].forEach(rank=>podium.appendChild(makePodiumCard(data.find(item=>Number(item.rank)===rank),rank,topValue,metric)));
     shell.appendChild(podium);
     const header=node('div','lb-section-label');
     const label=iconLabel('h2','','list',friendsMode?' باقي الأصدقاء':' باقي المتصدرين');
@@ -209,16 +237,16 @@ window.loadLeaderboard=async function(){
     const remaining=data.filter(item=>Number(item.rank)>3);
     if(remaining.length){
       const rows=node('div','lb-other-rows');
-      remaining.forEach(item=>rows.appendChild(makeOtherRow(item,Number(item.rank),topValue)));
+      remaining.forEach(item=>rows.appendChild(makeOtherRow(item,Number(item.rank),topValue,metric)));
       shell.appendChild(rows);
     }else{
       shell.appendChild(node('p','lb-empty-message',data.length?'المراكز التالية تظهر مع زيادة المتسوقين المشاركين.':'ما فيش مشاركين في التصنيف حتى الآن.'));
     }
-    if((document.getElementById('leaderboardView')?.dataset.rankMode==='friends')!==friendsMode)return;
+    if(request!==leaderboardRequest)return;
     host.replaceChildren(shell);
   }catch(err){
     console.warn('Cannot load ranking',err);
-    if((document.getElementById('leaderboardView')?.dataset.rankMode==='friends')!==friendsMode)return;
+    if(request!==leaderboardRequest)return;
     host.replaceChildren(node('p','lb-empty-message',friendsMode?
       'تعذر تحميل ترتيب الأصدقاء. سجّل دخولك أو حاول تحديث الصفحة.':
       'تعذر تحميل التصنيف حالياً. حاول تحديث الصفحة.'));

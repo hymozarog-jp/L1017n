@@ -1845,4 +1845,26 @@ document.getElementById('walletActionBank').addEventListener('click', function (
   window.addEventListener('pageshow', queueSync);
 })();
 </script>
+<style id="store-notice-polish">
+#l1017StoreNotice {
+  --notice-accent:#dfcbff; --notice-bg:#201a30; --notice-ring:#6b5489; --notice-tint:#a881e52a;
+  inset:calc(env(safe-area-inset-top,0px) + 10px) 10px auto;
+  width:max-content; max-width:min(392px,calc(100% - 20px));
+  min-height:48px; padding:8px 11px; gap:9px;
+  border:1px solid var(--notice-ring); border-radius:15px;
+  background:linear-gradient(112deg,transparent 52%,var(--notice-tint)),var(--notice-bg);
+  box-shadow:0 7px 24px #0008,inset 0 1px #ffffff14;
+  font-size:.9rem; line-height:1.35;
+  transition:opacity 150ms ease-out,transform 150ms ease-out;
+}
+#l1017StoreNotice[data-tone="success"] { --notice-accent:#a4f5c6; --notice-bg:#152921; --notice-ring:#498969; --notice-tint:#54d68d18; }
+#l1017StoreNotice:is([data-tone="error"],[data-tone="removed"]) { --notice-accent:#ffbcc3; --notice-bg:#321d26; --notice-ring:#a75666; --notice-tint:#eb738a1b; }
+#l1017StoreNotice[data-tone="warning"] { --notice-accent:#ffdc9d; --notice-bg:#30241a; --notice-ring:#9d7742; --notice-tint:#f0b65d1a; }
+#l1017StoreNotice .store-notice-mark {
+  flex:0 0 30px; width:30px; height:30px; border-radius:10px; background:var(--notice-tint);
+}
+#l1017StoreNotice .store-notice-text { display:block; font-weight:800; }
+#l1017StoreNotice .store-notice-detail { margin-top:3px; color:#eee7f4; font-size:.77rem; line-height:1.4; }
+@media(prefers-reduced-motion:reduce) { #l1017StoreNotice { transition:none; transform:none; } }
+</style>
 </body></html>

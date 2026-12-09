@@ -623,7 +623,7 @@
         };
         document.body.appendChild(script);
       }
-      loadApp('app.js?v=robux-package-opening-r1&robux-art-910ce4e&typed-libyana-sender-20261207&checkout-account-required-20261206-2&ranking-name-visibility-20261206&copy-confirmation-20261204&notice-queue-20261204&smooth-dock-20261202&redeem-one-point-20261202&account-points-20261202&top-feedback-20261130&cf-cover-20261130&cloudflare-pro-20261130&general-review-20261130&review-form-state-20261130&review-actions-20261130&netflix-order-delivery-20261129',true);
+      loadApp('app.js?v=robux-bottom-sheet-1&robux-package-opening-r1&robux-art-910ce4e&typed-libyana-sender-20261207&checkout-account-required-20261206-2&ranking-name-visibility-20261206&copy-confirmation-20261204&notice-queue-20261204&smooth-dock-20261202&redeem-one-point-20261202&account-points-20261202&top-feedback-20261130&cf-cover-20261130&cloudflare-pro-20261130&general-review-20261130&review-form-state-20261130&review-actions-20261130&netflix-order-delivery-20261129',true);
     }catch(e){showError('خطأ أثناء تشغيل المتجر: '+(e.message||e))}
   }
   var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
@@ -1161,7 +1161,7 @@ window.openDedicatedTopup=openDedicatedTopup;
 #robuxPurchaseScreen.robux-direct-menu :is(button,input):focus-visible{outline:2px solid #d1c0ff;outline-offset:2px}
 #robuxPurchaseScreen.robux-direct-menu #purchaseForm>.form-note:first-of-type{display:block!important;margin:0!important;font-size:12px!important;color:#c4cddf!important;line-height:1.55!important}
 </style>
-<script src="robux-direct-menu.js?v=checkout-account-required-20261206&repeat-pack-in-checkout-20261204&checkout-sheet-20261118&compact-checkout-20261110-1&custom-qty-20261108-1"></script>
+<script src="robux-direct-menu.js?v=robux-bottom-sheet-1&checkout-account-required-20261206&repeat-pack-in-checkout-20261204&checkout-sheet-20261118&compact-checkout-20261110-1&custom-qty-20261108-1"></script>
 <script>
 (function(){
   const form=document.getElementById('topupForm');
@@ -1424,6 +1424,78 @@ html body #l1017PublicReviews #publicReviewsStatus.e-warning{color:#ffcd8c}
 <script src="psn-store.js?v=psn-three-regions-20261127&available-list-totals-20261124-1&compact-all-packages-20261124-1&inner-package-box-20261124-1&green-buy-20261118&psn-square-cards-20261114-2&package-back=1&live-supplier-refresh=1&matching-package-art=1&favs-inline=20261122-1&hide-package-tools=20261122-1&catalog-deadline-20261202" defer></script>
 <link rel="stylesheet" href="package-opening.css?v=unified-package-back-20261124-1&fullscreen-checkout-20261118">
 
+<style id="l1017-robux-bottom-sheet">
+html body #robuxPurchaseScreen.l1017-robux-sheet {
+  top:var(--robux-vt,0px)!important;bottom:auto!important;height:var(--robux-vh,100dvh)!important;
+  display:grid!important;grid-template-rows:minmax(0,1fr);justify-items:center;align-items:end;
+  padding:0!important;overflow:hidden!important;background:#03050bc7!important;
+  opacity:0;animation:none!important;transition:opacity .22s ease;
+}
+html body #robuxPurchaseScreen.l1017-robux-sheet.is-open {opacity:1}
+html body #robuxPurchaseScreen.l1017-robux-sheet.is-closing {opacity:0}
+html body #robuxPurchaseScreen.l1017-robux-sheet > .robux-purchase-sheet {
+  display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+  width:min(100%,520px)!important;max-height:calc(100% - min(28px,4dvh) - env(safe-area-inset-top,0px))!important;
+  margin:0!important;overflow:hidden!important;align-self:end;
+  padding:0!important;border:1px solid #494063!important;border-bottom:0!important;
+  border-radius:26px 26px 0 0!important;background:#14172a!important;
+  box-shadow:0 -16px 56px #02030980!important;animation:none!important;
+  transform:translateY(105%);transition:transform .22s cubic-bezier(.2,.8,.28,1);
+}
+#robuxPurchaseScreen.l1017-robux-sheet.is-open > .robux-purchase-sheet {transform:translateY(var(--robux-drag,0px))}
+#robuxPurchaseScreen.l1017-robux-sheet.is-dragging > .robux-purchase-sheet {transition:none}
+#robuxPurchaseScreen.l1017-robux-sheet.is-closing > .robux-purchase-sheet {transform:translateY(105%)}
+#robuxPurchaseScreen.l1017-robux-sheet .robux-sheet-head {
+  padding:9px 16px 6px;touch-action:none;user-select:none;min-width:0;
+}
+#robuxPurchaseScreen.l1017-robux-sheet .robux-sheet-handle {
+  display:block;width:38px;height:4px;margin:0 auto 10px;border-radius:99px;background:#77708f;
+}
+html body #robuxPurchaseScreen.l1017-robux-sheet :is(.robux-menu-top,.robux-menu-heading) {
+  margin:0!important;min-width:0;
+}
+#robuxPurchaseScreen.l1017-robux-sheet .robux-menu-heading {gap:10px}
+#robuxPurchaseScreen.l1017-robux-sheet .robux-menu-heading img {width:42px!important;height:42px!important;flex:none}
+#robuxPurchaseScreen.l1017-robux-sheet .robux-menu-heading h2 {font-size:clamp(18px,5vw,23px)!important;line-height:1.28!important}
+#robuxPurchaseScreen.l1017-robux-sheet .robux-menu-kicker {font-size:11px;font-weight:650;line-height:1.3;letter-spacing:0}
+#robuxPurchaseScreen.l1017-robux-sheet .robux-purchase-back {
+  flex:0 0 44px;display:grid!important;place-items:center;width:44px;min-height:44px;
+  padding:0!important;margin:0!important;font:500 26px/1 system-ui,sans-serif!important;touch-action:manipulation;
+}
+#robuxPurchaseScreen.l1017-robux-sheet .robux-purchase-back:disabled {opacity:.55}
+#robuxPurchaseScreen.l1017-robux-sheet .robux-sheet-body {
+  min-height:0;overflow:auto;overscroll-behavior:contain;padding:10px 16px 12px;
+}
+#robuxPurchaseScreen.l1017-robux-sheet .robux-menu-summary {margin:0 0 10px!important;padding:10px 12px}
+#robuxPurchaseScreen.l1017-robux-sheet .robux-menu-summary small {
+  display:block;color:#ccc0e7;font-size:11px;margin-bottom:2px;
+}
+#robuxPurchaseScreen.l1017-robux-sheet .robux-sheet-footer {
+  display:grid;gap:7px;padding:9px 16px calc(12px + env(safe-area-inset-bottom,0px));
+  border-top:1px solid #3d3453;background:#19182c;
+}
+#robuxPurchaseScreen.l1017-robux-sheet .robux-sheet-status {margin:0;color:#dfd9ef;font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+#robuxPurchaseScreen.l1017-robux-sheet .robux-sheet-status:empty {display:none}
+#robuxPurchaseScreen.l1017-robux-sheet[data-state="error"] .robux-sheet-status {color:#ffb6bd}
+#robuxPurchaseScreen.l1017-robux-sheet[data-state="error"] #robloxVerifyResult {display:none!important}
+#robuxPurchaseScreen.l1017-robux-sheet[data-state="success"] .robux-sheet-status {color:#a6efc8;font-size:14px}
+html body #robuxPurchaseScreen.l1017-robux-sheet :is(#purchaseBox,#submitRobloxPurchase,.robux-sheet-orders)[hidden] {display:none!important}
+#robuxPurchaseScreen.l1017-robux-sheet .robux-sheet-orders {
+  width:100%;min-height:48px;border:1px solid #ac8bdd;border-radius:13px;
+  background:#67468f;color:#fff;font:inherit;font-weight:750;cursor:pointer;
+}
+#robuxPurchaseScreen.l1017-robux-sheet[data-state="submitting"] #submitRobloxPurchase::before {
+  display:inline-block;content:"";width:.85em;height:.85em;margin-inline-end:.6em;
+  border:2px solid currentColor;border-inline-end-color:transparent;border-radius:50%;vertical-align:-.15em;
+  animation:robux-sheet-spinner .75s linear infinite;
+}
+@keyframes robux-sheet-spinner {to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce) {
+  html body #robuxPurchaseScreen.l1017-robux-sheet,
+  html body #robuxPurchaseScreen.l1017-robux-sheet > .robux-purchase-sheet {transition:none!important}
+  #robuxPurchaseScreen.l1017-robux-sheet #submitRobloxPurchase::before {animation:none!important}
+}
+</style>
 <link rel="stylesheet" href="insufficient-balance.css?v=2">
 <script src="insufficient-balance.js?v=2&madar-wallet=1" defer></script>
 <link rel="stylesheet" href="package-art.css?v=1">

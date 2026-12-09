@@ -29,7 +29,7 @@
     pubg: {name:"PUBG Mobile",tag:"ببجي موبايل",color:"gold",art:"UC"},
     psn: {name:"PlayStation Store",tag:"بطاقات بلايستيشن",color:"blue",art:"PS"}
   };
-  const FILTERS = [["all","الجميع","grid"],["games","روبلوكس","games"],["subscriptions","الاشتراكات","subscriptions"]];
+  const FILTERS = [["all","الجميع","grid"],["games","ألعاب","games"],["subscriptions","الاشتراكات","subscriptions"]];
   const HEROES = [
     {
       eyebrow:"ROBLOX • GAME TOP-UP",headline:"عالم روبلوكس",highlight:"باقات شحن لكل لاعب",
@@ -306,7 +306,7 @@
       + '<input id="llSearch" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="ابحث في روبلوكس والاشتراكات…"></div>'
       + '<div class="ll-categories" id="llCategories" role="group" aria-label="تصفية الباقات">'
       + FILTERS.map(([key,label,icon]) => '<button type="button" data-ll-category="' + key + '" data-ll-tone="' + icon + '" aria-pressed="' + (key==="all") + '" class="' + (key==="all"?"selected":"") + '"><span class="ll-category-icon">' + SVG(icon) + '</span><span class="ll-category-indicator" aria-hidden="true"></span><span>' + label + '</span></button>').join("") + '</div>'
-      + '<section id="llGamesSection" aria-labelledby="llGamesHeading">' + sectionHeading("llGamesHeading","games","روبلوكس")
+      + '<section id="llGamesSection" aria-labelledby="llGamesHeading">' + sectionHeading("llGamesHeading","games","ألعاب")
       + '<div class="ll-catalog" id="llCatalog" aria-live="polite"></div></section>'
       + '<section id="llSubscriptionsSection" aria-labelledby="llSubscriptionsHeading" hidden>' + sectionHeading("llSubscriptionsHeading","subscriptions","الاشتراكات")
       + '<div class="ll-catalog"></div></section>'

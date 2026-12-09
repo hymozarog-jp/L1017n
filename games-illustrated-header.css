@@ -1,4 +1,4 @@
-/* L1017n — illustrated neon loot-box for the genuine game-section heading.
+/* L1017n — compact game-section heading without decorative chest art.
    Pure decorative artwork: does not alter game cards, catalog data or purchasing. */
 body.l1017-live-ui #llLanding #llGamesSection > .ll-section-heading {
  position:relative!important;
@@ -33,21 +33,6 @@ body.l1017-live-ui #llLanding #llGamesSection > .ll-section-heading h2 {
  font-size:clamp(18px,4.4vw,27px)!important;
  text-shadow:0 2px 15px rgba(132,80,238,.16);
 }
-body.l1017-live-ui #llLanding #llGamesSection > .ll-section-heading::after {
- content:""!important;
- display:block!important;
- position:absolute!important;
- width:clamp(124px,36%,190px)!important;
- height:120px!important;
- left:0px!important;
- right:auto!important;
- top:50%!important;
- transform:translateY(-54%)!important;
- background:url("game-covers/l1017n-neon-loot-chest.svg?v=20261121-1") center/contain no-repeat!important;
- filter:drop-shadow(0 5px 11px rgba(106,42,191,.3))!important;
- pointer-events:none!important;
- z-index:2!important;
-}
 body.l1017-live-ui #llLanding #llGamesSection > .ll-section-heading::before {
  content:""!important;
  position:absolute!important;
@@ -60,8 +45,7 @@ body.l1017-live-ui #llLanding #llGamesSection > .ll-section-heading::before {
  body.l1017-live-ui #llLanding #llGamesSection > .ll-section-heading{min-height:101px!important;padding:10px 9px 12px!important;gap:7px!important;}
  body.l1017-live-ui #llLanding #llGamesSection > .ll-section-heading h2{font-size:19px!important;max-width:calc(100% - 116px)!important;}
  body.l1017-live-ui #llLanding #llGamesSection > .ll-section-heading .ll-category-icon{width:39px!important;height:39px!important;}
- body.l1017-live-ui #llLanding #llGamesSection > .ll-section-heading::after{width:129px!important;height:112px!important;left:-5px!important;}
-}
+ }
 /* A package icon anchors the real availability count on every category tile. */
 .ll-stock-count,
 .ll-stock-state,
@@ -107,10 +91,6 @@ body.l1017-live-ui #llLanding #llGamesSection > .ll-section-heading::before {
 .ll-stock-state[data-available="false"]{color:#d2b9c7!important}
 #pubgCategoryPage .pubg-pack-headline .ll-stock-state{align-self:flex-start}
 #robuxModal.robux-fixed-packs .robux-package .ll-stock-state{font-size:11px!important}
-@media(prefers-reduced-motion:no-preference){
- body.l1017-live-ui #llLanding #llGamesSection > .ll-section-heading::after{animation:l1017n-loot-float 4.8s ease-in-out infinite;}
- @keyframes l1017n-loot-float{0%,100%{transform:translateY(-54%)}50%{transform:translateY(-59%)}}
-}
 
 /* Glass category tiles and artwork from the approved storefront preview. */
 body.l1017-live-ui #llLanding #llCategories {
@@ -239,20 +219,11 @@ body.l1017-live-ui #llLanding :is(#llGamesSection,#llGiftSection) > .ll-section-
  background:linear-gradient(145deg,#773cd4,#2b1a56)!important;
  border:1px solid #b77afa9e!important;
 }
-body.l1017-live-ui #llLanding #llGamesSection > .ll-section-heading::after {
- z-index:0!important;
- left:0!important;
- width:clamp(102px,32%,205px)!important;
- height:100%!important;
- transform:translateY(-50%)!important;
- background:url("game-covers/featured-chest-20261127.webp") center / contain no-repeat!important;
- mask-image:radial-gradient(ellipse at 47% 51%,#000 54%,transparent 86%);
- filter:none!important;
- animation:none!important;
-}
 
 body.l1017-live-ui #llLanding #llGamesSection > .ll-section-heading {
  margin-top:8px!important;
+ min-height:clamp(56px,15vw,76px)!important;
+ padding-inline:clamp(10px,3vw,18px)!important;
 }
 body.l1017-live-ui #llLanding #llGiftSection > .ll-section-heading {
  margin:18px 0 12px!important;

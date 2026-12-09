@@ -107,13 +107,16 @@
     else if(typeof toast==='function')toast(message,'error');
   }
 
-  window.ensurePurchasePhone=async function(host=document.body,closeCheckout){
-    if(pending)return pending;
-    pending=(async()=>{
+  window.ensurePurchasePhone=async function(host=document.body,closeCheckout,isCurrent){
+    if(!isCurrent&&pending)return pending;
+    const current=()=>!isCurrent||isCurrent();
+    const checkPhone=async()=>{
+      if(!current())return false;
       const db=typeof supabaseClient==='undefined'?null:supabaseClient;
       if(!db){notify("المتجر ما زال يتحمّل. جرّب مرة ثانية.");return false;}
       try{
         const auth=await db.auth.getUser();
+        if(!current())return false;
         const user=auth.data?.user;
         if(auth.error && ![400,401,403].includes(auth.error.status) && auth.error.name!=='AuthSessionMissingError')throw auth.error;
         if(!user){
@@ -121,18 +124,22 @@
           return false;
         }
         const check=await db.from('wallet_accounts').select('libyana_phone').eq('user_id',user.id).maybeSingle();
+        if(!current())return false;
         if(check.error)throw check.error;
         if (!check.data?.libyana_phone) {
           const saved=await modal(db,user,host);
           if (!saved) return false;
         }
-        return true;
+        return current();
       }catch(error){
+        if(!current())return false;
         console.warn('Purchase phone check unavailable',error);
         notify('تعذّر التحقق من حسابك. جرّب مرة ثانية.');
         return false;
       }
-    })();
+    };
+    if(isCurrent)return checkPhone();
+    pending=checkPhone();
     try{return await pending}finally{pending=null}
   };
 })();

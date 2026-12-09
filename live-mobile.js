@@ -480,7 +480,7 @@
       if (!item) { notify("الباقة غير موجودة حاليًا. حدّث الصفحة."); return; }
       buy.disabled=true; buy.classList.add("loading");
       try {
-        await new Promise(done => setTimeout(done, reduceMotion() ? 0 : 260));
+        if(gameKey(item)!=='roblox')await new Promise(done => setTimeout(done, reduceMotion() ? 0 : 260));
         openProduct(item);
         // Deliberately never show "purchased" here — only the server checkout can confirm an order.
       } catch(err) {

@@ -590,7 +590,7 @@
     showError('تعذّر إكمال العملية. جرّب مرة ثانية.');
   });
   // Keep Robux package animation local to the catalog and checkout panels.
-  const robuxStages='#robuxModal:not(.hidden) > .robux-store-box,#robuxPurchaseScreen > #purchaseBox';
+  const robuxStages='#robuxPurchaseScreen > #purchaseBox';
   const robuxMarks='#robuxModal .robux-plus,#robuxModal .robux-minus,#robuxPurchaseScreen .robux-plus,#robuxPurchaseScreen .robux-minus';
   const polishedRobuxStages=new WeakSet();
   function polishRobuxStage(){
@@ -640,7 +640,7 @@
 
 
 <script src="recent-purchases.js?v=roblox-subscriptions-only-20261206&product-cards-1" defer></script>
-<script src="purchase-phone.js?v=checkout-account-required-20261206&netflix-wallet-20261129&saved-phone-checkout-20261118"></script>
+<script src="purchase-phone.js?v=robux-instant-open-1&checkout-account-required-20261206&netflix-wallet-20261129&saved-phone-checkout-20261118"></script>
 <script src="instant-code.js?v=copy-confirmation-20261204&copy-top-20261128-2&clipboard-fix-20261103-1&balance-dialog=1"></script>
 <script src="nav-bubble.js?v=account-recovery9"></script>
 <script>
@@ -1112,7 +1112,7 @@ window.openDedicatedTopup=openDedicatedTopup;
 #llLanding .ll-telegram-channel>svg{flex:0 0 13px;width:13px;height:13px;color:#a2e5ff}
 </style>
 <style>#llLanding #llCategories{grid-template-columns:repeat(3,minmax(0,1fr));}</style>
-<script id="l1017LiveEntryScript" src="live-mobile.js?v=roblox-subscriptions-only-20261206&rocket-rank-prices-20261202&smooth-dock-20261202&default-all-20261202&dock-switch-haptic-20261202&uniform-dock-20261202&direct-nav-20261202&rocket-league-page-20261201&entry-recovery-20261130&cloudflare-pro-20261130&subscription-filter-20261129-1&remove-tiktok-quote-20261130&entry-shell-ready-20261128-1&store-toast-20261128-1&bottom-nav-haptics-20261127-1&category-tap-20261127-1&domain-load-20261124-1&catalog-loading-20261124-1&wide-billboard-4k-20261122-1&telegram-community-20261126-1&compact-carousel-20261124-2&package-count-box-20261124-1" defer></script>
+<script id="l1017LiveEntryScript" src="live-mobile.js?v=robux-instant-open-1&roblox-subscriptions-only-20261206&rocket-rank-prices-20261202&smooth-dock-20261202&default-all-20261202&dock-switch-haptic-20261202&uniform-dock-20261202&direct-nav-20261202&rocket-league-page-20261201&entry-recovery-20261130&cloudflare-pro-20261130&subscription-filter-20261129-1&remove-tiktok-quote-20261130&entry-shell-ready-20261128-1&store-toast-20261128-1&bottom-nav-haptics-20261127-1&category-tap-20261127-1&domain-load-20261124-1&catalog-loading-20261124-1&wide-billboard-4k-20261122-1&telegram-community-20261126-1&compact-carousel-20261124-2&package-count-box-20261124-1" defer></script>
 <link rel="stylesheet" href="account-identity-gold.css?v=gold-avatar1">
 <link rel="stylesheet" href="account-balance-summary.css?v=account-wallet-summary1">
 <link rel="stylesheet" href="ranking-room.css?v=blue-dock-20261202&top-controls-20261127-1">
@@ -1161,7 +1161,7 @@ window.openDedicatedTopup=openDedicatedTopup;
 #robuxPurchaseScreen.robux-direct-menu :is(button,input):focus-visible{outline:2px solid #d1c0ff;outline-offset:2px}
 #robuxPurchaseScreen.robux-direct-menu #purchaseForm>.form-note:first-of-type{display:block!important;margin:0!important;font-size:12px!important;color:#c4cddf!important;line-height:1.55!important}
 </style>
-<script src="robux-direct-menu.js?v=robux-bottom-sheet-1&checkout-account-required-20261206&repeat-pack-in-checkout-20261204&checkout-sheet-20261118&compact-checkout-20261110-1&custom-qty-20261108-1"></script>
+<script src="robux-direct-menu.js?v=robux-instant-open-1&checkout-account-required-20261206&repeat-pack-in-checkout-20261204&checkout-sheet-20261118&compact-checkout-20261110-1&custom-qty-20261108-1"></script>
 <script>
 (function(){
   const form=document.getElementById('topupForm');
@@ -1425,11 +1425,21 @@ html body #l1017PublicReviews #publicReviewsStatus.e-warning{color:#ffcd8c}
 <link rel="stylesheet" href="package-opening.css?v=unified-package-back-20261124-1&fullscreen-checkout-20261118">
 
 <style id="l1017-robux-bottom-sheet">
+/* Paint Roblox navigation and every pack immediately, without stagger or cover flight. */
+html body #robloxGamePage.rgp-category-hub,
+html body #robloxGamePage.rgp-category-hub :is(.rgp-card,.rgp-hero,.rgp-hero img),
+html body #robuxModal:not(.hidden) :is(.robux-store-box,.robux-reference-hero,.robux-reference-logo img,.robux-package,.robux-art) {
+  animation:none!important;
+}
+html body #robloxGamePage.rgp-category-hub .rgp-hero img {opacity:1!important;transform:none!important}
+html:has(#robloxGamePage.rgp-category-hub,#robuxModal:not(.hidden)) .game-cover-flight {
+  visibility:hidden!important;
+}
 html body #robuxPurchaseScreen.l1017-robux-sheet {
   top:var(--robux-vt,0px)!important;bottom:auto!important;height:var(--robux-vh,100dvh)!important;
   display:grid!important;grid-template-rows:minmax(0,1fr);justify-items:center;align-items:end;
   padding:0!important;overflow:hidden!important;background:#03050bc7!important;
-  opacity:0;animation:none!important;transition:opacity .22s ease;
+  opacity:0;animation:none!important;transition:opacity .16s ease;
 }
 html body #robuxPurchaseScreen.l1017-robux-sheet.is-open {opacity:1}
 html body #robuxPurchaseScreen.l1017-robux-sheet.is-closing {opacity:0}
@@ -1440,7 +1450,7 @@ html body #robuxPurchaseScreen.l1017-robux-sheet > .robux-purchase-sheet {
   padding:0!important;border:1px solid #494063!important;border-bottom:0!important;
   border-radius:26px 26px 0 0!important;background:#14172a!important;
   box-shadow:0 -16px 56px #02030980!important;animation:none!important;
-  transform:translateY(105%);transition:transform .22s cubic-bezier(.2,.8,.28,1);
+  transform:translateY(105%);transition:transform .16s cubic-bezier(.15,.88,.28,1);
 }
 #robuxPurchaseScreen.l1017-robux-sheet.is-open > .robux-purchase-sheet {transform:translateY(var(--robux-drag,0px))}
 #robuxPurchaseScreen.l1017-robux-sheet.is-dragging > .robux-purchase-sheet {transition:none}

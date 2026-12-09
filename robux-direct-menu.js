@@ -29,7 +29,7 @@
     let count=1;
     let changing=false;
     async function change(next){
-      if(changing||next<1||next===count||screen.dataset.state==="submitting"||screen.dataset.state==="success")return;
+      if(changing||next<1||next===count||screen.dataset.state!=="idle")return;
       const control=next>count?plus:minus;
       const quantity=baseQuantity*next;
       if(quantity>100000){
@@ -93,7 +93,7 @@
     minus.addEventListener('click',()=>void change(count-1));
   }
   function openMenu(tile){
-    if(busy||!tile||tile.disabled)return;
+    if(busy||document.getElementById('robuxPurchaseScreen')||!tile||tile.disabled)return;
     var modal=tile.closest('#robuxModal');
     var box=modal&&modal.querySelector('#purchaseBox');
     if(!modal||!box)return;
@@ -107,7 +107,6 @@
     });
     Promise.resolve().then(async function(){
       if(typeof window.ensurePurchasePhone!=='function')throw new Error('نموذج الطلب غير جاهز');
-      if(!await window.ensurePurchasePhone(document.body,closeRobuxCheckoutForSignIn))return;
       if(!modal.isConnected||modal.classList.contains('hidden'))return;
       if(typeof window.selectPackage!=='function')throw new Error('نموذج الطلب غير جاهز');
       const prepared=await window.selectPackage(tile.getAttribute('data-robux'));
@@ -163,10 +162,12 @@
       function setState(state,message){
         screen.dataset.state=state;
         const pending=state==='submitting';
+        const checking=state==='checking';
         back.disabled=pending;
-        if(purchaseForm)purchaseForm.setAttribute('aria-busy',String(pending));
-        if(field)field.readOnly=pending;
-        if(verify)verify.disabled=pending;
+        box.inert=checking;
+        if(purchaseForm)purchaseForm.setAttribute('aria-busy',String(pending||checking));
+        if(field)field.readOnly=pending||checking;
+        if(verify)verify.disabled=pending||checking;
         status.textContent=message||'';
       }
       function mountForm(){
@@ -204,7 +205,7 @@
         formObserver.observe(submit,{attributes:true,attributeFilter:['disabled'],childList:true,characterData:true,subtree:true});
       }
       const formObserver=new MutationObserver(()=>{
-        if(!screen.isConnected||screen.dataset.state==='success')return;
+        if(!screen.isConnected||['checking','success'].includes(screen.dataset.state))return;
         if(submit.textContent.startsWith('جاري')){
           if(screen.dataset.state!=='submitting')setState('submitting','جاري إرسال طلب الشراء…');
           return;
@@ -226,6 +227,7 @@
         }
       });
       mountForm();
+      setState('checking','جاري التحقق من حسابك…');
       mountPackMultiplier({modal,tile,box,screen,sheet:scroll,summary,product,price,mountForm});
       let orderId=null;
       screen.addEventListener('l1017n:robux-order-created',event=>{
@@ -262,6 +264,7 @@
         viewport?.removeEventListener('resize',syncViewport);
         viewport?.removeEventListener('scroll',syncViewport);
         modal.inert=oldInert;
+        box.inert=false;
         const home=modal.querySelector('.robux-store-box');
         if(home&&screen.contains(box)&&!home.querySelector('#purchaseBox')){
           box.hidden=false;
@@ -282,7 +285,7 @@
         };
         if(immediate||reduced.matches){finish();return;}
         screen.classList.add('is-closing');
-        cleanupTimer=setTimeout(finish,230);
+        cleanupTimer=setTimeout(finish,170);
       }
       back.addEventListener('click',()=>close());
       screen.addEventListener('click',event=>{if(event.target===screen)close();});
@@ -290,7 +293,7 @@
         if(event.key==='Escape'){event.preventDefault();close();return;}
         if(event.key!=='Tab')return;
         const focusable=[...screen.querySelectorAll('button:not(:disabled),input:not(:disabled),a[href]')]
-          .filter(el=>el.getClientRects().length&&!el.closest('[hidden]'));
+          .filter(el=>el.getClientRects().length&&!el.closest('[hidden],[inert]'));
         if(!focusable.length){event.preventDefault();return;}
         const first=focusable[0],last=focusable[focusable.length-1];
         if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
@@ -331,6 +334,16 @@
       void sheet.offsetHeight;
       screen.classList.add('is-open');
       back.focus({preventScroll:true});
+      // Render the sheet first; keep account checks ahead of all checkout input.
+      const isCurrent=()=>screen.isConnected&&!closing&&!modal.classList.contains('hidden');
+      requestAnimationFrame(async ()=>{
+        if(!isCurrent())return;
+        const allowed=await window.ensurePurchasePhone(document.body,closeRobuxCheckoutForSignIn,isCurrent);
+        if(!isCurrent())return;
+        if(!allowed){close(true);return;}
+        setState('idle','تحقّق من اسم المستخدم قبل الشراء.');
+        if(!screen.contains(document.activeElement))back.focus({preventScroll:true});
+      });
     }).catch(function(err){
       console.warn('[robux/menu]',err);
       if(typeof window.toast==='function')window.toast('تعذر فتح القائمة، حاول من جديد');

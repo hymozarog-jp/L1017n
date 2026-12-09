@@ -747,29 +747,30 @@ window.openDedicatedTopup=openDedicatedTopup;
 </style>
 <dialog id="madarTopupDialog" dir="rtl" aria-labelledby="madarTopupTitle">
   <header class="madar-topup-head">
-    <span class="madar-topup-brand" aria-hidden="true"><img src="https://upload.wikimedia.org/wikipedia/commons/f/f2/Almadar_Aljadid_Logo.png" alt=""></span>
-    <div><h2 id="madarTopupTitle">شحن محفظة المدار</h2><p>حوّل من رصيد خطك وسجّل طلب الشحن</p></div>
+    <span class="madar-topup-brand" aria-hidden="true"><span>المدار</span><img src="https://upload.wikimedia.org/wikipedia/commons/f/f2/Almadar_Aljadid_Logo.png" alt="" onerror="this.remove()"></span>
+    <div><h2 id="madarTopupTitle">الشحن عبر المدار</h2><p>حوّل من رصيد المدار وأكّد المبلغ</p></div>
     <button type="button" class="madar-topup-close" data-madar-close aria-label="إغلاق شحن المدار" autofocus>×</button>
   </header>
   <form id="madarTransferForm" novalidate>
     <div class="madar-transfer-fields">
+      <div class="madar-sheet-divider" aria-hidden="true">حوّل الرصيد إلى الرقم</div>
       <section class="madar-transfer-receiver" aria-labelledby="madarReceiverLabel">
-        <div><span id="madarReceiverLabel">حوّل إلى رقم المتجر</span><bdi data-madar-receiver></bdi></div>
-        <button type="button" data-madar-copy-number>
+        <div><span id="madarReceiverLabel">رقم المدار للمتجر</span><bdi data-madar-receiver></bdi></div>
+        <button type="button" data-madar-copy-number aria-label="نسخ رقم المتجر">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
-          نسخ الرقم
+          نسخ
         </button>
       </section>
       <section class="madar-transfer-entry" aria-label="بيانات التحويل">
         <label class="madar-transfer-label">الرقم اللي حوّلت منه
           <input name="sender" type="tel" dir="ltr" inputmode="tel" autocomplete="off"
-            placeholder="091xxxxxxx" aria-describedby="madarSenderHint" required>
+            placeholder="09xxxxxxxx" aria-describedby="madarSenderHint" required>
         </label>
         <p id="madarSenderHint" class="madar-sender-hint">رقم مدار يبدأ بـ 091 أو 093.</p>
-        <label class="madar-transfer-label">المبلغ اللي حوّلته
-          <span class="madar-amount-input" dir="ltr"><span aria-hidden="true">د.ل</span><input name="amount" type="text" inputmode="decimal" placeholder="0" aria-describedby="madarAmountHint" required></span>
+        <label class="madar-transfer-label"><span class="madar-sheet-divider">المبلغ اللي حوّلته</span>
+          <span class="madar-amount-input" dir="ltr"><span aria-hidden="true">د.ل</span><input name="amount" type="text" inputmode="decimal" placeholder="0.00" aria-describedby="madarAmountHint" required></span>
         </label>
-        <p id="madarAmountHint">من 1 إلى 20 د.ل لكل تحويل، بدون كسور.</p>
+        <p id="madarAmountHint"><span aria-hidden="true">ⓘ</span> من 1 إلى 20 د.ل لكل تحويل، بدون كسور.</p>
       </section>
       <details class="madar-transfer-code" data-madar-code-details hidden>
         <summary class="dt-direct-action">
@@ -787,7 +788,7 @@ window.openDedicatedTopup=openDedicatedTopup;
       <p role="status" id="madarTransferStatus"></p>
       <button type="button" data-madar-manage hidden>إدارة أرقام الهاتف</button>
       <div class="madar-transfer-actions">
-        <button type="button" data-madar-close>رجوع</button>
+        <button type="button" data-madar-close>إلغاء</button>
         <button type="submit">إرسال للمراجعة</button>
         <button type="button" data-madar-orders hidden>عرض طلباتي</button>
       </div>
@@ -795,6 +796,71 @@ window.openDedicatedTopup=openDedicatedTopup;
   </form>
 </dialog>
 <link rel="stylesheet" href="madar-topup.css?v=madar-submit-20261207">
+<style id="madar-reference-sheet">
+#madarTopupDialog {
+  --madar-surface:#1f1f27; --madar-panel:#17171d; --madar-border:#303037; --madar-mint:#ff827e;
+  --madar-gutter:clamp(12px,3.8vw,20px);
+  background:var(--madar-panel); color:#fcfbff; border-radius:26px 26px 0 0;
+  max-height:min(94dvh,820px); scroll-padding-block:12px 96px;
+}
+#madarTopupDialog::backdrop { background:#09090bc4; backdrop-filter:blur(4px); }
+#madarTopupDialog .madar-topup-head {
+  position:static; width:auto; margin:0; padding:clamp(10px,3.5vw,16px);
+  border:1px solid var(--madar-border); border-radius:19px; background:#1f1f27;
+}
+#madarTopupDialog .madar-topup-brand {
+  box-sizing:border-box; width:clamp(43px,14.4vw,65px); padding:5px; background:#fff; border-radius:15px;
+}
+#madarTopupDialog .madar-topup-brand > span { color:#476522; font-size:.76rem; font-weight:800; }
+#madarTopupDialog .madar-topup-brand:has(img) > span { display:none; }
+#madarTopupDialog h2 { font-size:clamp(17px,4.8vw,23px); font-weight:850; }
+#madarTopupDialog p { color:#adadb7; }
+#madarTopupDialog .madar-topup-head p { font-size:clamp(11px,3.1vw,15px); }
+#madarTopupDialog .madar-topup-close { border-color:#4d4c54; }
+#madarTopupDialog .madar-sheet-divider {
+  display:flex; align-items:center; gap:10px; color:#aaaab4; font-weight:700; font-size:.875rem;
+}
+#madarTopupDialog .madar-sheet-divider::before,
+#madarTopupDialog .madar-sheet-divider::after { content:""; flex:1; border-top:1px solid #303035; }
+#madarTopupDialog .madar-transfer-receiver {
+  border:1px dashed #9e3b39; border-radius:16px; background:#25191e;
+  padding:clamp(11px,3.5vw,17px);
+}
+#madarTopupDialog .madar-transfer-receiver span { color:#c3b3b9; }
+#madarTopupDialog .madar-transfer-receiver bdi { font-size:clamp(20px,6vw,29px); letter-spacing:.055em; }
+#madarTopupDialog [data-madar-copy-number] {
+  background:#1e161a; color:#fff; border-color:#554247; min-width:64px;
+}
+#madarTopupDialog .madar-transfer-entry { padding:0; border:0; background:transparent; }
+#madarTopupDialog .madar-transfer-label { color:#c6c5cf; }
+#madarTopupDialog :is(input[name="sender"],.madar-amount-input) {
+  background:#111115; color:#fafafa; border-color:#313137; border-radius:16px; min-height:51px;
+}
+#madarTopupDialog input::placeholder { color:#a9aab6; opacity:1; }
+#madarTopupDialog .madar-amount-input { overflow:hidden; }
+#madarTopupDialog .madar-amount-input span {
+  display:grid; place-items:center; height:100%; min-width:57px; padding:0 8px; color:#ff827e; font-weight:800;
+}
+#madarTopupDialog .madar-amount-input input { min-height:49px; font-size:1.35rem; }
+#madarTopupDialog #madarAmountHint:not([hidden]) {
+  padding:9px 12px; border:1px solid #37343b; border-inline-start:3px solid #d9514b;
+  border-radius:13px; background:#1f1f27; color:#f4eeee;
+}
+#madarTopupDialog #madarAmountHint span { color:#ff827e; margin-inline-end:4px; }
+#madarTopupDialog .madar-review-note {
+  padding:0 2px; border:0; background:none; color:#f0d68c;
+}
+#madarTopupDialog .madar-transfer-footer { background:#17171d; }
+#madarTopupDialog .madar-transfer-actions [data-madar-close] {
+  min-width:76px; background:#222228; border-color:#48474e; font-weight:750;
+}
+#madarTopupDialog .madar-transfer-actions button[type="submit"] {
+  min-height:51px; background:#b52c28; border-color:#c44039; color:#fff; box-shadow:0 5px 16px #980f1638;
+}
+#madarTopupDialog [data-madar-code-details] .dt-direct-action {
+  background:#212126; color:#eee8ed; border-color:#45363b;
+}
+</style>
 <script src="madar-topup.js?v=madar-phone-paste-r1&typed-madar-sender-20261207&direct-amount-20261207&madar-server-notice-20261207&primary-topup-prompt-20261207" defer></script>
 <style>
 /* Wallet reference-inspired mobile design */

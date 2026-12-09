@@ -131,6 +131,10 @@
             <section class="robux-menu-summary" aria-label="ملخص الطلب">
               <div><small>ملخص الطلب · باقة واحدة</small><strong></strong></div><span></span>
             </section>
+            <p class="robux-sheet-eta">
+              <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              <span>يبدأ التنفيذ عادةً خلال <strong><bdi dir="ltr">0–30</bdi> دقيقة</strong> من تأكيد الدفع.<small>وقت وصول الشحنة يعتمد على المورّد.</small></span>
+            </p>
           </div>
           <div class="robux-sheet-footer">
             <p class="robux-sheet-status" role="status" aria-live="polite" aria-atomic="true"></p>

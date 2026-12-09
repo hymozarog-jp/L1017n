@@ -1255,7 +1255,7 @@ window.openDedicatedTopup=openDedicatedTopup;
 #robuxPurchaseScreen.robux-direct-menu :is(button,input):focus-visible{outline:2px solid #d1c0ff;outline-offset:2px}
 #robuxPurchaseScreen.robux-direct-menu #purchaseForm>.form-note:first-of-type{display:block!important;margin:0!important;font-size:12px!important;color:#c4cddf!important;line-height:1.55!important}
 </style>
-<script src="robux-direct-menu.js?v=robux-keyboard-fit-1&checkout-account-required-20261206&repeat-pack-in-checkout-20261204&checkout-sheet-20261118&compact-checkout-20261110-1&custom-qty-20261108-1"></script>
+<script src="robux-direct-menu.js?v=robux-order-eta-1&robux-keyboard-fit-1&checkout-account-required-20261206&repeat-pack-in-checkout-20261204&checkout-sheet-20261118&compact-checkout-20261110-1&custom-qty-20261108-1"></script>
 <script>
 (function(){
   const form=document.getElementById('topupForm');
@@ -1575,6 +1575,14 @@ html body #robuxPurchaseScreen.l1017-robux-sheet :is(.robux-menu-top,.robux-menu
 #robuxPurchaseScreen.l1017-robux-sheet .robux-menu-summary small {
   display:block;color:#ccc0e7;font-size:11px;margin-bottom:2px;
 }
+#robuxPurchaseScreen.l1017-robux-sheet .robux-sheet-eta {
+  display:flex;align-items:flex-start;gap:8px;margin:0 0 9px;padding:8px 10px;
+  border:1px solid #4d4168;border-radius:11px;background:#232039;
+  color:#f1eaff;font-size:12px;line-height:1.55;
+}
+#robuxPurchaseScreen.l1017-robux-sheet .robux-sheet-eta svg {flex:0 0 16px;width:16px;height:16px;margin-top:2px;color:#c7acff}
+#robuxPurchaseScreen.l1017-robux-sheet .robux-sheet-eta small {display:block;color:#cbc1db;font-size:11px}
+#robuxPurchaseScreen.l1017-robux-sheet:is(.has-keyboard,[data-state="success"]) .robux-sheet-eta {display:none}
 #robuxPurchaseScreen.l1017-robux-sheet .robux-sheet-footer {
   display:grid;gap:7px;padding:9px 16px calc(12px + env(safe-area-inset-bottom,0px));
   border-top:1px solid #3d3453;background:#19182c;margin:0;width:100%;min-width:0;

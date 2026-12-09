@@ -683,6 +683,13 @@ function closeRobuxCheckoutForSignIn(){
  $('#robloxGamePage')?.remove();
 }
 let rememberedRobuxSessionId;
+function safeRememberedRobuxAvatar(value){
+ try{
+  const url=new URL(String(value||''));
+  if(url.protocol!=='https:'||url.username||url.password||url.port)return '';
+  return /^(?:[a-z0-9-]+\.)*rbxcdn\.com$/i.test(url.hostname)?url.href:'';
+ }catch(_){return '';}
+}
 function mountRememberedRobuxAccount(input){
  const row=input.closest('.roblox-verify-row');
  if(!row)return;
@@ -690,21 +697,19 @@ function mountRememberedRobuxAccount(input){
  affordance.type='button';
  affordance.className='robux-last-account';
  affordance.hidden=true;
+ const usernameLabel=document.createElement('bdi');
+ usernameLabel.className='robux-last-name';
+ const portrait=document.createElement('span');
+ portrait.className='robux-last-avatar';
+ portrait.setAttribute('aria-hidden','true');
+ affordance.append(usernameLabel,portrait);
  row.after(affordance);
- let edited=false, lastName='', prefilled=false;
- const render=()=>{
-  if(!lastName||!input.isConnected)return;
-  affordance.hidden=false;
-  affordance.textContent=prefilled&&input.value===lastName
-    ?'آخر حساب شحنت له · تقدر تغيّره'
-    :'استخدم آخر حساب: '+lastName;
- };
- input.addEventListener('input',()=>{edited=true;prefilled=input.value===lastName;render();});
+ let lastName='';
  affordance.addEventListener('click',()=>{
-  if(!lastName)return;
+  if(!lastName||input.disabled||input.readOnly)return;
   input.value=lastName;
   input.dispatchEvent(new Event('input',{bubbles:true}));
-  input.focus({preventScroll:true});
+  row.querySelector('#verifyRobloxBtn')?.focus({preventScroll:true});
  });
  // Reuse only this signed-in customer's paid order history; no extra storage or password.
  void (async()=>{
@@ -723,12 +728,26 @@ function mountRememberedRobuxAccount(input){
    if(error||!input.isConnected||(rememberedRobuxSessionId!==undefined&&rememberedRobuxSessionId!==user.id))return;
    lastName=(data||[]).map(order=>String(order.roblox_username||'').trim())
     .find(name=>/^[A-Za-z0-9_]{3,20}$/.test(name)&&name.toUpperCase()!=='DIGITAL_CODE')||'';
-   if(!lastName)return;
-   if(!edited&&!input.value&&document.activeElement!==input){
-    input.value=lastName;
-    prefilled=true;
-   }
-   render();
+   if(!lastName||!affordance.isConnected)return;
+   usernameLabel.textContent=lastName;
+   portrait.textContent=lastName[0].toUpperCase();
+   affordance.setAttribute('aria-label','استخدم آخر حساب: '+lastName);
+   affordance.hidden=false;
+   // Show the clickable username immediately; the public thumbnail arrives separately.
+   const {data:account,error:lookupError}=await supabaseClient.functions.invoke('roblox-user-lookup',{body:{username:lastName}});
+   if(lookupError||!account?.found||String(account.name||'').toLowerCase()!==lastName.toLowerCase()||
+     !affordance.isConnected||(rememberedRobuxSessionId!==undefined&&rememberedRobuxSessionId!==user.id))return;
+   const avatar=safeRememberedRobuxAvatar(account.avatar);
+   if(!avatar)return;
+   const image=document.createElement('img');
+   image.alt='';
+   image.width=24;
+   image.height=24;
+   image.referrerPolicy='no-referrer';
+   image.addEventListener('load',()=>{
+    if(affordance.isConnected)portrait.replaceChildren(image);
+   },{once:true});
+   image.src=avatar;
   }catch(_){ /* A saved name is optional; the normal checkout stays available. */ }
  })();
 }

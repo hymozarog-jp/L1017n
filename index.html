@@ -651,7 +651,7 @@
         };
         document.body.appendChild(script);
       }
-      loadApp('app.js?v=remember-robux-account-1&madar-packages-1&rank-privacy-toolbar-1&activity-ranks-1&order-product-photos-1&robux-bottom-sheet-1&robux-package-opening-r1&robux-art-910ce4e&typed-libyana-sender-20261207&checkout-account-required-20261206-2&ranking-name-visibility-20261206&copy-confirmation-20261204&notice-queue-20261204&smooth-dock-20261202&redeem-one-point-20261202&account-points-20261202&top-feedback-20261130&cf-cover-20261130&cloudflare-pro-20261130&general-review-20261130&review-form-state-20261130&review-actions-20261130&netflix-order-delivery-20261129',true);
+      loadApp('app.js?v=remember-robux-avatar-1&madar-packages-1&rank-privacy-toolbar-1&activity-ranks-1&order-product-photos-1&robux-bottom-sheet-1&robux-package-opening-r1&robux-art-910ce4e&typed-libyana-sender-20261207&checkout-account-required-20261206-2&ranking-name-visibility-20261206&copy-confirmation-20261204&notice-queue-20261204&smooth-dock-20261202&redeem-one-point-20261202&account-points-20261202&top-feedback-20261130&cf-cover-20261130&cloudflare-pro-20261130&general-review-20261130&review-form-state-20261130&review-actions-20261130&netflix-order-delivery-20261129',true);
     }catch(e){showError('خطأ أثناء تشغيل المتجر: '+(e.message||e))}
   }
   var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
@@ -1581,9 +1581,18 @@ html body #robuxPurchaseScreen.l1017-robux-sheet :is(.robux-menu-top,.robux-menu
 }
 html body #robuxPurchaseScreen #purchaseForm .robux-last-account[hidden]{display:none!important}
 #robuxPurchaseScreen #purchaseForm .robux-last-account{
-  align-self:flex-start;text-align:start;max-width:100%;min-height:32px;
-  padding:4px 9px;border:1px solid #554771;border-radius:9px;
-  background:#29233f;color:#e1d1ff;font-size:12px;line-height:1.5;overflow-wrap:anywhere;
+  display:inline-flex;flex-direction:row;direction:rtl;align-items:center;gap:7px;
+  align-self:flex-start;justify-self:start;width:max-content;max-width:100%;min-width:0;min-height:40px;
+  padding:4px 9px;border:1px solid #554771;border-radius:999px;
+  background:#29233f;color:#e1d1ff;font-size:13px;line-height:1.3;
+}
+#robuxPurchaseScreen #purchaseForm .robux-last-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr}
+#robuxPurchaseScreen #purchaseForm .robux-last-avatar{
+  display:grid;place-items:center;flex:0 0 24px;width:24px;height:24px;
+  border-radius:50%;overflow:hidden;background:#5b477c;color:#fff;font-size:11px;
+}
+#robuxPurchaseScreen #purchaseForm .robux-last-avatar img{
+  display:block;width:100%;height:100%;padding:0;border:0;border-radius:50%;object-fit:cover;
 }
 #robuxPurchaseScreen #purchaseForm .robux-last-account:focus-visible{outline:2px solid #cdafff;outline-offset:2px}
 /* Leave the verification row room above the phone keyboard. */

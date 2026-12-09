@@ -132,10 +132,10 @@
               <div><small>ملخص الطلب · باقة واحدة</small><strong></strong></div><span></span>
             </section>
           </div>
-          <footer class="robux-sheet-footer">
+          <div class="robux-sheet-footer">
             <p class="robux-sheet-status" role="status" aria-live="polite" aria-atomic="true"></p>
             <button type="button" class="robux-sheet-orders" hidden>عرض طلباتي</button>
-          </footer>
+          </div>
         </div>`;
       const sheet=screen.firstElementChild;
       const head=sheet.querySelector('.robux-sheet-head');
@@ -182,6 +182,11 @@
         status.textContent='تحقّق من اسم المستخدم قبل الشراء.';
         submit.textContent='اشترِ الآن';
         field.setAttribute('aria-describedby',result.id);
+        field.addEventListener('focus',syncViewport);
+        field.addEventListener('blur',syncViewport);
+        verify.addEventListener('click',()=>{
+          if(screen.classList.contains('has-keyboard')&&document.activeElement===field)field.blur();
+        });
         field.addEventListener('invalid',event=>{
           event.preventDefault();
           field.setAttribute('aria-invalid','true');
@@ -243,18 +248,40 @@
       });
 
       const viewport=window.visualViewport;
+      let unoccludedHeight=0,lastWidth=0,viewportFrame=0;
+      function revealField(){
+        if(document.activeElement!==field||!screen.isConnected||!screen.classList.contains('has-keyboard'))return;
+        const frame=scroll.getBoundingClientRect();
+        const row=field.closest('.roblox-verify-row').getBoundingClientRect();
+        if(row.top<frame.top+8)scroll.scrollTop+=row.top-frame.top-8;
+        else if(row.bottom>frame.bottom-8)scroll.scrollTop+=row.bottom-frame.bottom+8;
+      }
       function syncViewport(){
-        if(viewport&&viewport.scale===1){
-          screen.style.setProperty('--robux-vh',viewport.height+'px');
-          screen.style.setProperty('--robux-vt',viewport.offsetTop+'px');
+        if(viewport&&Math.abs(viewport.scale-1)<.01){
+          const height=viewport.height;
+          const width=viewport.width;
+          const layoutHeight=document.documentElement.clientHeight;
+          const focused=document.activeElement===field;
+          const wasEditing=screen.classList.contains('has-keyboard');
+          if(!unoccludedHeight||Math.abs(width-lastWidth)>40)unoccludedHeight=Math.max(height,layoutHeight);
+          else if(!focused&&!wasEditing)unoccludedHeight=Math.max(height,layoutHeight);
+          const editing=(focused||wasEditing)&&Math.max(unoccludedHeight,layoutHeight)-height>100;
+          lastWidth=width;
+          screen.style.setProperty('--robux-vh',height+'px');
+          screen.style.setProperty('--robux-vt',Math.max(0,viewport.offsetTop)+'px');
+          screen.classList.toggle('has-keyboard',editing);
+          cancelAnimationFrame(viewportFrame);
+          if(editing&&focused)viewportFrame=requestAnimationFrame(revealField);
         }else{
           screen.style.removeProperty('--robux-vh');
           screen.style.removeProperty('--robux-vt');
+          screen.classList.remove('has-keyboard');
         }
       }
       const oldInert=modal.inert;
       function clean(){
         clearTimeout(cleanupTimer);
+        cancelAnimationFrame(viewportFrame);
         formObserver.disconnect();
         lifecycle.disconnect();
         viewport?.removeEventListener('resize',syncViewport);

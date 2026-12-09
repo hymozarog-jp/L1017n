@@ -1161,7 +1161,7 @@ window.openDedicatedTopup=openDedicatedTopup;
 #robuxPurchaseScreen.robux-direct-menu :is(button,input):focus-visible{outline:2px solid #d1c0ff;outline-offset:2px}
 #robuxPurchaseScreen.robux-direct-menu #purchaseForm>.form-note:first-of-type{display:block!important;margin:0!important;font-size:12px!important;color:#c4cddf!important;line-height:1.55!important}
 </style>
-<script src="robux-direct-menu.js?v=robux-visible-first-1&checkout-account-required-20261206&repeat-pack-in-checkout-20261204&checkout-sheet-20261118&compact-checkout-20261110-1&custom-qty-20261108-1"></script>
+<script src="robux-direct-menu.js?v=robux-keyboard-fit-1&checkout-account-required-20261206&repeat-pack-in-checkout-20261204&checkout-sheet-20261118&compact-checkout-20261110-1&custom-qty-20261108-1"></script>
 <script>
 (function(){
   const form=document.getElementById('topupForm');
@@ -1475,7 +1475,7 @@ html body #robuxPurchaseScreen.l1017-robux-sheet :is(.robux-menu-top,.robux-menu
 }
 #robuxPurchaseScreen.l1017-robux-sheet .robux-purchase-back:disabled {opacity:.55}
 #robuxPurchaseScreen.l1017-robux-sheet .robux-sheet-body {
-  min-height:0;overflow:auto;overscroll-behavior:contain;padding:10px 16px 12px;
+  min-height:0;overflow:auto;overflow-anchor:none;overscroll-behavior:contain;padding:10px 16px 12px;
 }
 #robuxPurchaseScreen.l1017-robux-sheet .robux-menu-summary {margin:0 0 10px!important;padding:10px 12px}
 #robuxPurchaseScreen.l1017-robux-sheet .robux-menu-summary small {
@@ -1483,8 +1483,14 @@ html body #robuxPurchaseScreen.l1017-robux-sheet :is(.robux-menu-top,.robux-menu
 }
 #robuxPurchaseScreen.l1017-robux-sheet .robux-sheet-footer {
   display:grid;gap:7px;padding:9px 16px calc(12px + env(safe-area-inset-bottom,0px));
-  border-top:1px solid #3d3453;background:#19182c;
+  border-top:1px solid #3d3453;background:#19182c;margin:0;width:100%;min-width:0;
 }
+/* Leave the verification row room above the phone keyboard. */
+#robuxPurchaseScreen.l1017-robux-sheet.has-keyboard :is(.robux-menu-summary,.robux-sheet-footer) {display:none!important}
+#robuxPurchaseScreen.l1017-robux-sheet.has-keyboard .robux-sheet-head {padding-block:5px 2px}
+#robuxPurchaseScreen.l1017-robux-sheet.has-keyboard .robux-sheet-handle {margin-bottom:4px}
+#robuxPurchaseScreen.l1017-robux-sheet.has-keyboard .robux-sheet-body {padding-block:6px 8px}
+#robuxPurchaseScreen.l1017-robux-sheet.has-keyboard #purchaseForm {padding:10px!important;gap:7px!important}
 #robuxPurchaseScreen.l1017-robux-sheet .robux-sheet-status {margin:0;color:#dfd9ef;font-size:12px;line-height:1.6;overflow-wrap:anywhere}
 #robuxPurchaseScreen.l1017-robux-sheet .robux-sheet-status:empty {display:none}
 #robuxPurchaseScreen.l1017-robux-sheet[data-state="error"] .robux-sheet-status {color:#ffb6bd}

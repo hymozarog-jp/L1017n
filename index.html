@@ -1161,7 +1161,7 @@ window.openDedicatedTopup=openDedicatedTopup;
 #robuxPurchaseScreen.robux-direct-menu :is(button,input):focus-visible{outline:2px solid #d1c0ff;outline-offset:2px}
 #robuxPurchaseScreen.robux-direct-menu #purchaseForm>.form-note:first-of-type{display:block!important;margin:0!important;font-size:12px!important;color:#c4cddf!important;line-height:1.55!important}
 </style>
-<script src="robux-direct-menu.js?v=robux-instant-open-1&checkout-account-required-20261206&repeat-pack-in-checkout-20261204&checkout-sheet-20261118&compact-checkout-20261110-1&custom-qty-20261108-1"></script>
+<script src="robux-direct-menu.js?v=robux-visible-first-1&checkout-account-required-20261206&repeat-pack-in-checkout-20261204&checkout-sheet-20261118&compact-checkout-20261110-1&custom-qty-20261108-1"></script>
 <script>
 (function(){
   const form=document.getElementById('topupForm');
@@ -1435,13 +1435,13 @@ html body #robloxGamePage.rgp-category-hub .rgp-hero img {opacity:1!important;tr
 html:has(#robloxGamePage.rgp-category-hub,#robuxModal:not(.hidden)) .game-cover-flight {
   visibility:hidden!important;
 }
+html body #robuxModal .robux-package {touch-action:manipulation}
 html body #robuxPurchaseScreen.l1017-robux-sheet {
   top:var(--robux-vt,0px)!important;bottom:auto!important;height:var(--robux-vh,100dvh)!important;
   display:grid!important;grid-template-rows:minmax(0,1fr);justify-items:center;align-items:end;
   padding:0!important;overflow:hidden!important;background:#03050bc7!important;
-  opacity:0;animation:none!important;transition:opacity .16s ease;
+  opacity:1;animation:none!important;transition:opacity .11s ease;
 }
-html body #robuxPurchaseScreen.l1017-robux-sheet.is-open {opacity:1}
 html body #robuxPurchaseScreen.l1017-robux-sheet.is-closing {opacity:0}
 html body #robuxPurchaseScreen.l1017-robux-sheet > .robux-purchase-sheet {
   display:grid;grid-template-rows:auto minmax(0,1fr) auto;
@@ -1449,12 +1449,13 @@ html body #robuxPurchaseScreen.l1017-robux-sheet > .robux-purchase-sheet {
   margin:0!important;overflow:hidden!important;align-self:end;
   padding:0!important;border:1px solid #494063!important;border-bottom:0!important;
   border-radius:26px 26px 0 0!important;background:#14172a!important;
-  box-shadow:0 -16px 56px #02030980!important;animation:none!important;
-  transform:translateY(105%);transition:transform .16s cubic-bezier(.15,.88,.28,1);
+  box-shadow:0 -16px 56px #02030980!important;
+  transform:translateY(var(--robux-drag,0px));transition:transform .11s ease-out;
+  animation:l1017-robux-sheet-settle 100ms ease-out!important;
 }
-#robuxPurchaseScreen.l1017-robux-sheet.is-open > .robux-purchase-sheet {transform:translateY(var(--robux-drag,0px))}
-#robuxPurchaseScreen.l1017-robux-sheet.is-dragging > .robux-purchase-sheet {transition:none}
-#robuxPurchaseScreen.l1017-robux-sheet.is-closing > .robux-purchase-sheet {transform:translateY(105%)}
+@keyframes l1017-robux-sheet-settle {from{translate:0 8px}to{translate:0 0}}
+html body #robuxPurchaseScreen.l1017-robux-sheet.is-dragging > .robux-purchase-sheet {animation:none!important;transition:none}
+html body #robuxPurchaseScreen.l1017-robux-sheet.is-closing > .robux-purchase-sheet {animation:none!important;transform:translateY(14px)}
 #robuxPurchaseScreen.l1017-robux-sheet .robux-sheet-head {
   padding:9px 16px 6px;touch-action:none;user-select:none;min-width:0;
 }
@@ -1502,7 +1503,7 @@ html body #robuxPurchaseScreen.l1017-robux-sheet :is(#purchaseBox,#submitRobloxP
 @keyframes robux-sheet-spinner {to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce) {
   html body #robuxPurchaseScreen.l1017-robux-sheet,
-  html body #robuxPurchaseScreen.l1017-robux-sheet > .robux-purchase-sheet {transition:none!important}
+  html body #robuxPurchaseScreen.l1017-robux-sheet > .robux-purchase-sheet {animation:none!important;transition:none!important}
   #robuxPurchaseScreen.l1017-robux-sheet #submitRobloxPurchase::before {animation:none!important}
 }
 </style>

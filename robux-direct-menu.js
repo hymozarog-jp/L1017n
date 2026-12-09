@@ -99,12 +99,8 @@
     if(!modal||!box)return;
     busy=true;
     tile.setAttribute('aria-busy','true');
-    modal.querySelectorAll('.robux-package').forEach(function(item){
-      var on=item===tile;
-      item.classList.toggle('selected',on);
-      var marker=item.querySelector('.robux-plus');
-      if(marker)marker.innerHTML=on?'<svg class="l1017-icon" aria-hidden="true"><use href="#l1017-icon-check"></use></svg>':'＋';
-    });
+    modal.querySelectorAll('.robux-package.selected').forEach(item=>item.classList.remove('selected'));
+    tile.classList.add('selected');
     Promise.resolve().then(async function(){
       if(typeof window.ensurePurchasePhone!=='function')throw new Error('نموذج الطلب غير جاهز');
       if(!modal.isConnected||modal.classList.contains('hidden'))return;
@@ -285,7 +281,7 @@
         };
         if(immediate||reduced.matches){finish();return;}
         screen.classList.add('is-closing');
-        cleanupTimer=setTimeout(finish,170);
+        cleanupTimer=setTimeout(finish,120);
       }
       back.addEventListener('click',()=>close());
       screen.addEventListener('click',event=>{if(event.target===screen)close();});
@@ -330,20 +326,19 @@
       viewport?.addEventListener('scroll',syncViewport,{passive:true});
       // The catalog stays in place so closing returns to the same card.
       modal.inert=true;
-      document.body.appendChild(screen);
-      void sheet.offsetHeight;
       screen.classList.add('is-open');
-      back.focus({preventScroll:true});
-      // Render the sheet first; keep account checks ahead of all checkout input.
+      document.body.appendChild(screen);
+      // Yield one frame so the visible sheet paints before focus or account SDK work.
       const isCurrent=()=>screen.isConnected&&!closing&&!modal.classList.contains('hidden');
-      requestAnimationFrame(async ()=>{
+      requestAnimationFrame(()=>requestAnimationFrame(async ()=>{
         if(!isCurrent())return;
+        back.focus({preventScroll:true});
         const allowed=await window.ensurePurchasePhone(document.body,closeRobuxCheckoutForSignIn,isCurrent);
         if(!isCurrent())return;
         if(!allowed){close(true);return;}
         setState('idle','تحقّق من اسم المستخدم قبل الشراء.');
         if(!screen.contains(document.activeElement))back.focus({preventScroll:true});
-      });
+      }));
     }).catch(function(err){
       console.warn('[robux/menu]',err);
       if(typeof window.toast==='function')window.toast('تعذر فتح القائمة، حاول من جديد');

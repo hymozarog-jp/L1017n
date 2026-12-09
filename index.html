@@ -143,6 +143,7 @@
 #requiredAccountName [role="status"]:empty{display:none}
 </style>
 <style>
+#leaderboardView .l1017-rank-toolbar > .l1017-rank-privacy-actions > .l1017-rank-settings-link{flex:1 1 0;min-width:0;min-height:44px;padding:6px 10px}
 #leaderboardView .lb-rank-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0 8px;padding:5px;border:1px solid rgba(175,135,248,.35);border-radius:15px;background:#181526}
 #leaderboardView .lb-rank-metrics button{min-height:44px;min-width:0;padding:5px 2px;line-height:1.25;font:inherit;font-size:clamp(12px,3.2vw,15px);font-weight:750;color:#ded2f4;background:transparent;border:1px solid transparent;border-radius:11px;cursor:pointer}
 #leaderboardView .lb-rank-metrics button[aria-pressed="true"]{background:#5c3685;border-color:#a476e1;color:#fff}
@@ -445,6 +446,7 @@
         <button type="button" data-account-action="verify"><span class="account-row-icon account-icon-verify" aria-hidden="true"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2" width="11" height="20" rx="2.4"/><path d="M10.5 18.3h3"/></svg></span><span class="account-core-copy"><b>رقم الهاتف</b><small>إضافة رقم للحساب</small></span><span class="account-row-arrow" aria-hidden="true">‹</span></button>
         <button type="button" data-account-action="ranking-privacy" aria-label="خصوصية التصنيف وإظهار الاسم والصورة الشخصية"><span class="account-row-icon account-icon-ranking-privacy" aria-hidden="true"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 5.2-3.5 8.5-8 10-4.5-1.5-8-4.8-8-10V7l8-4Z"/><path d="M9 12.3l2.1 2.1 4.1-4.4"/></svg></span><span class="account-core-copy"><b>خصوصية التصنيف</b><small>إظهار أو إخفاء اسمك وصورتك وترتيبك</small></span><span class="account-row-arrow" aria-hidden="true">‹</span></button>
 
+        <button type="button" id="accountPurchasePrivacyButton" data-account-action="purchase-privacy" aria-label="خصوصية المشتريات"><span class="account-row-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M5 3h14v18H5z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></span><span class="account-core-copy"><b>خصوصية المشتريات</b><small>تحكّم في ظهور اسمك في سجل المشتريات العام</small></span><span class="account-row-arrow" aria-hidden="true">‹</span></button>
         <button type="button" id="accountPackageFavorites" aria-haspopup="dialog">
           <span class="account-row-icon account-favorites-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9Z"/></svg></span>
           <span class="account-core-copy"><b>المفضلة</b><small>الباقات اللي حفظتها</small></span>
@@ -581,7 +583,7 @@
   <div class="lb-section-label"><h2><span class="lb-gold-icon" aria-hidden="true"><svg class="l1017-icon" aria-hidden="true" focusable="false"><use href="#l1017-icon-trophy"></use></svg></span> المتصدرين الثلاثة</h2><button class="lb-refresh" id="refreshLeaderboard" type="button">↻ تحديث</button></div>
   <div id="leaderboardList" aria-live="polite"><p class="lb-empty-message">جاري تحميل الترتيب…</p></div>
   <div id="leaderboardPrivacyActions" class="l1017-rank-privacy-actions" aria-label="التحكم في الخصوصية">
-    <button type="button" id="accountPurchasePrivacyButton" data-account-action="purchase-privacy" aria-label="تحكّم في خصوصية المشتريات"><span class="account-row-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M5 3h14v18H5z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></span><span class="account-core-copy"><b>تحكّم في خصوصية المشتريات</b></span></button>
+    <button type="button" class="l1017-rank-settings-link" data-account-action="ranking-privacy" aria-label="خصوصية التصنيف" aria-haspopup="dialog"><span class="account-row-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 3l8 4v5c0 5.2-3.5 8.5-8 10-4.5-1.5-8-4.8-8-10V7l8-4Z"/><path d="M9 12.3l2.1 2.1 4.1-4.4"/></svg></span><span class="account-core-copy"><b>خصوصية التصنيف</b></span></button>
   </div>
 </section>
 <section class="section hidden" id="referralsView" aria-label="دعوة صديق ومكافآت الدعوات" dir="rtl">
@@ -646,7 +648,7 @@
         };
         document.body.appendChild(script);
       }
-      loadApp('app.js?v=activity-ranks-1&order-product-photos-1&robux-bottom-sheet-1&robux-package-opening-r1&robux-art-910ce4e&typed-libyana-sender-20261207&checkout-account-required-20261206-2&ranking-name-visibility-20261206&copy-confirmation-20261204&notice-queue-20261204&smooth-dock-20261202&redeem-one-point-20261202&account-points-20261202&top-feedback-20261130&cf-cover-20261130&cloudflare-pro-20261130&general-review-20261130&review-form-state-20261130&review-actions-20261130&netflix-order-delivery-20261129',true);
+      loadApp('app.js?v=rank-privacy-toolbar-1&activity-ranks-1&order-product-photos-1&robux-bottom-sheet-1&robux-package-opening-r1&robux-art-910ce4e&typed-libyana-sender-20261207&checkout-account-required-20261206-2&ranking-name-visibility-20261206&copy-confirmation-20261204&notice-queue-20261204&smooth-dock-20261202&redeem-one-point-20261202&account-points-20261202&top-feedback-20261130&cf-cover-20261130&cloudflare-pro-20261130&general-review-20261130&review-form-state-20261130&review-actions-20261130&netflix-order-delivery-20261129',true);
     }catch(e){showError('خطأ أثناء تشغيل المتجر: '+(e.message||e))}
   }
   var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';

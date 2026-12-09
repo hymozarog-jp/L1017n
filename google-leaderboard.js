@@ -307,7 +307,13 @@ function addRankPrivacyToggle(root,user,isVisible) {
 // Google name/photo separately, without changing their wallet or orders.
 async function showAccountRankingPrivacy(){
   const user=await currentUser();
-  if(!user)return;
+  if(!user){
+    const account=document.querySelector('#llBottomNav [data-ll-nav="account"]')||
+      document.querySelector('.mobile-nav [data-view="account"]')||
+      document.querySelector('.desktop-nav [data-view="account"]');
+    account?.click();
+    return;
+  }
   let page=document.getElementById('l1017RankPrivacyPage');
   if(!page){
     page=document.createElement('section');
@@ -328,7 +334,7 @@ async function showAccountRankingPrivacy(){
       '<div class="rank-privacy-content"></div>'+
       '<div class="rank-privacy-safety">'+
         '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3 8-8 10-5-2-8-5-8-10V7l8-4Z"/><path d="M9 12l2 2 4-4"/></svg>'+
-        '<span>رقم هاتفك وبريدك وطلباتك ورصيد محفظتك ما يظهروش في التصنيف. إعدادات الخصوصية ما تأثرش على الشحن أو الشراء.</span>'+
+        '<span>رقم هاتفك وبريدك وتفاصيل طلباتك ورصيد محفظتك ما يظهروش في التصنيف. إعدادات الخصوصية ما تأثرش على الشحن أو الشراء.</span>'+
       '</div></div>';
     document.body.appendChild(page);
     page.querySelector('.rank-privacy-back').addEventListener('click',()=>{
@@ -360,7 +366,7 @@ async function showAccountRankingPrivacy(){
     label.append(text,input);controls.appendChild(label);
     return input;
   }
-  const visible=preference('accountRankPublic','إظهار حسابي في التصنيف','يعرض ترتيبي وإجمالي الشحن للزوار');
+  const visible=preference('accountRankPublic','إظهار حسابي في التصنيف','يشمل شحن الرصيد والطلبات المكتملة والنقاط. تقدر تلغي المشاركة في أي وقت.');
   const identity=preference('accountRankGoogle','إظهار اسمي وصورتي الشخصية','عند إيقافها يبقى ترتيبك ظاهرًا بصورة واسم مجهولين');
   const status=node('p','account-rank-privacy-status','جاري قراءة إعداداتك…');
   status.setAttribute('role','status');status.setAttribute('aria-live','polite');

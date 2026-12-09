@@ -192,10 +192,10 @@ async function renderOrders(){
  const handover=window.L1017nManualHandover;
  const productIds=[...new Set((pr.data||[]).map(x=>x.product_id).filter(Boolean))];
  const categories=new Map();
- if(handover&&productIds.length){
+ if(productIds.length){
    try{
      const {data:linked,error:lookupError}=await supabaseClient.from('products')
-       .select('id,game,product_key').in('id',productIds);
+       .select('id,game,product_key,image_url').in('id',productIds);
      if(!lookupError)(linked||[]).forEach(p=>categories.set(String(p.id),p));
    }catch(err){console.warn('[orders/handover] Product lookup failed',err)}
  }
@@ -224,11 +224,28 @@ async function renderOrders(){
  };
  const icon=x=>x.kind==='topup'?'＋':/roblox|robux|روبلوكس|روبوكس/i.test(x.product_name||'')?uiIcon('coins'):/pubg|ببجي|fortnite|فورت/i.test(x.product_name||'')?uiIcon('gamepad'):uiIcon('package');
  // Show static matching artwork; financial states, totals and transactions are unchanged.
- const orderArt=x=>{
-   if(x.kind==='topup'&&x.method==='libyana')
-     return {src:'game-covers/order-libyana-premium.webp',name:'ليبيانا',style:'orders-icon-libyana'};
-   if(x.kind==='purchase'&&/roblox|robux|روبلوكس|روبوكس/i.test(x.product_name||''))
-     return {src:'game-covers/order-robux-premium.webp',name:'روبلوكس',style:'orders-icon-robux'};
+ const orderArt=(x,product)=>{
+   if(x.kind==='topup')return x.method==='libyana'?{style:'orders-icon-libyana'}:null;
+   const name=String(x.product_name||'');
+   const key=String(product?.product_key||'').toLowerCase();
+   if(key==='netflix-monthly'||x.roblox_username==='NETFLIX_MANUAL'||/netflix|نتفلكس|نتفليكس/i.test(name))
+     return {src:'netflix-monthly.webp',style:'orders-icon-product'};
+   if(key==='cloudflare-pro-monthly'||x.roblox_username==='CLOUDFLARE_MANUAL'||/cloudflare|كلاودفلير/i.test(name))
+     return {src:'cloudflare-pro-monthly.webp',style:'orders-icon-product'};
+   const image=safeProductImageUrl(product?.image_url);
+   if(image)return {src:image,style:'orders-icon-product'};
+   const pack=key.match(/^robux-(25|50|100)$/);
+   if(pack)return {src:'game-covers/packages/robux-'+pack[1]+'.webp',style:'orders-icon-robux'};
+   if(/^robux(?:-|$)/.test(key)||/robux|روبوكس/i.test(name))
+     return {src:'game-covers/mobile/order-robux-premium.webp',style:'orders-icon-robux'};
+   if(/mm2|murder mystery 2/i.test([key,product?.game,name].join(' ')))
+     return {src:'game-covers/mobile/mm2-game-icon.webp',style:'orders-icon-product'};
+   if(/brainrot|ماب السرقة/i.test([key,product?.game,name].join(' ')))
+     return {src:'game-covers/mobile/steal-a-brainrot-original.webp',style:'orders-icon-product'};
+   if(/pubg|ببجي/i.test([key,product?.game,name].join(' ')))
+     return {src:'game-covers/mobile/pubg-battlefront.webp',style:'orders-icon-product'};
+   if(/roblox|روبلوكس/i.test([key,product?.game,name].join(' ')))
+     return {src:'game-covers/roblox-mark.svg',style:'orders-icon-product'};
    return null;
  };
  const label=x=>x.kind==='topup'?(String(x.transfer_reference||'').startsWith('card-batch:')?'شحن بالكروت':'شحن '+(x.method==='libyana'?'ليبيانا':'المدار الجديد')):(x.product_name||'طلب شراء');
@@ -272,7 +289,7 @@ async function renderOrders(){
    const parcelChip=x.kind==='purchase'
      ?'<span class="orders-parcel-chip" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M3 7 12 2l9 5v10l-9 5-9-5V7Z"/><path d="m3 7 9 5 9-5m-9 5v10M8 4.5l9 5"/></svg></span>'
      :'';
-   const art=orderArt(x);
+   const art=orderArt(x,product);
    const libyanaDrawing='<svg class="orders-topup-illustration" viewBox="0 0 56 56" role="img" aria-label="شحن ليبيانا" xmlns="http://www.w3.org/2000/svg">'
      +'<circle cx="28" cy="28" r="23" fill="#914bc2" opacity=".15"/>'
      +'<rect x="17" y="7.5" width="22" height="41" rx="5.5" fill="#282040" stroke="#d5b4ff" stroke-width="2"/>'
@@ -283,8 +300,8 @@ async function renderOrders(){
      +'<path d="m35 39 3 3 5-6" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'
      +'</svg>';
    const orderImage=x.kind==='topup'&&x.method==='libyana'?libyanaDrawing
-     :art?'<img class="orders-product-art" src="'+art.src+'" alt="'+art.name+'" loading="lazy" decoding="async" width="56" height="56">':icon(x);
-   return '<article class="orders-modern-card" data-order-id="'+escapeHtml(x.id)+'" data-order-status="'+g+'" data-visual-state="'+visualState+'" data-order-phase="'+(x.status==='approved'?'approved':g==='completed'?'delivered':g==='refunded'?'closed':'waiting')+'"><div class="orders-game-icon '+(x.kind==='topup'?'orders-icon-topup ':'')+(art?art.style:'')+'">'+orderImage+parcelChip+'</div><div class="orders-card-main"><div class="orders-card-title">'+title+'</div><div class="orders-card-meta">'+date(x)+' · '+escapeHtml(orderTime(x))+' · '+details+'</div><div class="orders-card-id">#'+escapeHtml(x.id.slice(0,8).toUpperCase())+'</div>'+note+(codeMap.has(x.id)?'<button type="button" class="btn btn-soft" data-order-code="'+escapeHtml(x.id)+'">'+uiIcon('key')+' عرض الكود</button>':'')+'</div><div class="orders-card-side"><strong>'+amount+' <small>د.ل</small></strong><span class="orders-status orders-status-'+g+'">'+stateEmblem+'<span class="orders-status-label">'+escapeHtml(status(x))+'</span></span></div>'+contact+'</article>';
+     :icon(x)+(art?.src?'<img class="orders-product-art" src="'+escapeHtml(art.src)+'" alt="" loading="lazy" decoding="async" width="56" height="56" onerror="this.remove()">':'');
+   return '<article class="orders-modern-card" data-order-id="'+escapeHtml(x.id)+'" data-order-status="'+g+'" data-visual-state="'+visualState+'" data-order-phase="'+(x.status==='approved'?'approved':g==='completed'?'delivered':g==='refunded'?'closed':'waiting')+'"><div class="orders-game-icon '+(x.kind==='topup'?'orders-icon-topup ':'')+(art?art.style:'')+'">'+orderImage+(art?.src?'':parcelChip)+'</div><div class="orders-card-main"><div class="orders-card-title">'+title+'</div><div class="orders-card-meta">'+date(x)+' · '+escapeHtml(orderTime(x))+' · '+details+'</div><div class="orders-card-id">#'+escapeHtml(x.id.slice(0,8).toUpperCase())+'</div>'+note+(codeMap.has(x.id)?'<button type="button" class="btn btn-soft" data-order-code="'+escapeHtml(x.id)+'">'+uiIcon('key')+' عرض الكود</button>':'')+'</div><div class="orders-card-side"><strong>'+amount+' <small>د.ل</small></strong><span class="orders-status orders-status-'+g+'">'+stateEmblem+'<span class="orders-status-label">'+escapeHtml(status(x))+'</span></span></div>'+contact+'</article>';
  }).join('');
  // Close any visible native dialog before regenerating the list on status refresh.
  root.querySelectorAll('.orders-view-dialog[open]').forEach(dialog=>dialog.close());
@@ -460,6 +477,11 @@ async function renderOrders(){
    heading.innerHTML='<div class="orders-modal-heading"><small>تفاصيل الطلب</small>'
      +'<strong>'+escapeHtml(label(order))+'</strong></div>'
      +'<button type="button" class="orders-modal-close" aria-label="إغلاق تفاصيل الطلب" title="إغلاق">×</button>';
+   const thumbnail=card.querySelector('.orders-product-art');
+   if(thumbnail){
+     const preview=thumbnail.cloneNode(false);
+     heading.prepend(preview);
+   }
    modal.append(heading,details);
    card.append(mini,modal);
    const openOrder=()=>{

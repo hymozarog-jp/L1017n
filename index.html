@@ -628,7 +628,7 @@
         };
         document.body.appendChild(script);
       }
-      loadApp('app.js?v=robux-bottom-sheet-1&robux-package-opening-r1&robux-art-910ce4e&typed-libyana-sender-20261207&checkout-account-required-20261206-2&ranking-name-visibility-20261206&copy-confirmation-20261204&notice-queue-20261204&smooth-dock-20261202&redeem-one-point-20261202&account-points-20261202&top-feedback-20261130&cf-cover-20261130&cloudflare-pro-20261130&general-review-20261130&review-form-state-20261130&review-actions-20261130&netflix-order-delivery-20261129',true);
+      loadApp('app.js?v=order-product-photos-1&robux-bottom-sheet-1&robux-package-opening-r1&robux-art-910ce4e&typed-libyana-sender-20261207&checkout-account-required-20261206-2&ranking-name-visibility-20261206&copy-confirmation-20261204&notice-queue-20261204&smooth-dock-20261202&redeem-one-point-20261202&account-points-20261202&top-feedback-20261130&cf-cover-20261130&cloudflare-pro-20261130&general-review-20261130&review-form-state-20261130&review-actions-20261130&netflix-order-delivery-20261129',true);
     }catch(e){showError('خطأ أثناء تشغيل المتجر: '+(e.message||e))}
   }
   var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
@@ -1979,6 +1979,20 @@ html body :is(#llSubscriptionsSection,#subscriptionsView) .subs-cover-card [data
 }
 html body :is(#llSubscriptionsSection,#subscriptionsView) .subs-cover-card :is(.subs-cta,.l1017-fav-toggle) {
   min-height:42px; margin:0;
+}
+</style>
+<style id="customer-order-product-photos">
+#ordersView #ordersList .orders-game-icon:has(>.orders-product-art) {
+  overflow:hidden!important; background:#111319!important;
+  border-color:#4a445b!important; border-radius:12px!important;
+}
+#ordersView #ordersList .orders-game-icon > .orders-product-art {
+  position:absolute; inset:0; width:100%!important; height:100%!important;
+  object-fit:contain!important; background:#111319; border-radius:inherit!important;
+}
+#ordersView .orders-modal-head > .orders-product-art {
+  width:46px; height:46px; flex:0 0 46px; object-fit:contain;
+  background:#111319; border:1px solid #4a445b; border-radius:10px;
 }
 </style>
 </body></html>

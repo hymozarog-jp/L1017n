@@ -651,7 +651,7 @@
         };
         document.body.appendChild(script);
       }
-      loadApp('app.js?v=madar-packages-1&rank-privacy-toolbar-1&activity-ranks-1&order-product-photos-1&robux-bottom-sheet-1&robux-package-opening-r1&robux-art-910ce4e&typed-libyana-sender-20261207&checkout-account-required-20261206-2&ranking-name-visibility-20261206&copy-confirmation-20261204&notice-queue-20261204&smooth-dock-20261202&redeem-one-point-20261202&account-points-20261202&top-feedback-20261130&cf-cover-20261130&cloudflare-pro-20261130&general-review-20261130&review-form-state-20261130&review-actions-20261130&netflix-order-delivery-20261129',true);
+      loadApp('app.js?v=remember-robux-account-1&madar-packages-1&rank-privacy-toolbar-1&activity-ranks-1&order-product-photos-1&robux-bottom-sheet-1&robux-package-opening-r1&robux-art-910ce4e&typed-libyana-sender-20261207&checkout-account-required-20261206-2&ranking-name-visibility-20261206&copy-confirmation-20261204&notice-queue-20261204&smooth-dock-20261202&redeem-one-point-20261202&account-points-20261202&top-feedback-20261130&cf-cover-20261130&cloudflare-pro-20261130&general-review-20261130&review-form-state-20261130&review-actions-20261130&netflix-order-delivery-20261129',true);
     }catch(e){showError('خطأ أثناء تشغيل المتجر: '+(e.message||e))}
   }
   var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
@@ -1579,6 +1579,13 @@ html body #robuxPurchaseScreen.l1017-robux-sheet :is(.robux-menu-top,.robux-menu
   display:grid;gap:7px;padding:9px 16px calc(12px + env(safe-area-inset-bottom,0px));
   border-top:1px solid #3d3453;background:#19182c;margin:0;width:100%;min-width:0;
 }
+html body #robuxPurchaseScreen #purchaseForm .robux-last-account[hidden]{display:none!important}
+#robuxPurchaseScreen #purchaseForm .robux-last-account{
+  align-self:flex-start;text-align:start;max-width:100%;min-height:32px;
+  padding:4px 9px;border:1px solid #554771;border-radius:9px;
+  background:#29233f;color:#e1d1ff;font-size:12px;line-height:1.5;overflow-wrap:anywhere;
+}
+#robuxPurchaseScreen #purchaseForm .robux-last-account:focus-visible{outline:2px solid #cdafff;outline-offset:2px}
 /* Leave the verification row room above the phone keyboard. */
 #robuxPurchaseScreen.l1017-robux-sheet.has-keyboard :is(.robux-menu-summary,.robux-sheet-footer) {display:none!important}
 #robuxPurchaseScreen.l1017-robux-sheet.has-keyboard .robux-sheet-head {padding-block:5px 2px}

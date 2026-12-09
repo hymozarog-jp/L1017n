@@ -682,7 +682,57 @@ function closeRobuxCheckoutForSignIn(){
  closeRobuxPackages();
  $('#robloxGamePage')?.remove();
 }
-async function selectPackage(id){const wallet=document.getElementById('robuxModal')?.dataset.checkoutWallet;const custom=wallet==='almadar'?null:/^custom:([0-9]{1,6})$/.exec(String(id));const customTile=custom&&document.querySelector('#robuxModal .robux-custom-package.selected');const customPrice=Number(customTile?.dataset.customPrice);const p=custom&&customTile?.dataset.robux===String(id)&&Number.isFinite(customPrice)&&customPrice>0?{id:String(id),name:custom[1]+' Robux',amount:Number(custom[1]),price:customPrice,isCustomQuantity:true}:robuxPackagesForWallet(wallet).find(x=>String(x.id)===String(id));if(!p){toast('تعذر تحديد كمية الروبوكس. حدث الصفحة وحاول مرة ثانية.');return false;}/* Show checkout form for selected catalog item; server validates live stock at purchase. */const box=document.querySelector('#robuxModal #purchaseBox');box.innerHTML='<form id="purchaseForm" class="topup-form"><h3>'+escapeHtml(p.name)+' — '+Number(p.price).toFixed(2)+' د.ل</h3>'+'<label for="robloxUsername">اسم المستخدم في Roblox</label><div class="roblox-verify-row"><input id="robloxUsername" type="text" minlength="3" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="مثال: Player123" required><button id="verifyRobloxBtn" class="btn btn-soft" type="button">تحقق</button></div><div id="robloxVerifyResult" class="roblox-verify-result" aria-live="polite"></div><button id="submitRobloxPurchase" class="btn btn-primary full-width" type="submit" disabled>تأكد من الحساب أولاً</button><p class="form-note">تحقق من صورة الحساب واسم المستخدم قبل الشراء. لا نطلب كلمة مرور Roblox أو رمز الدخول.</p><p class="form-note">المبلغ والكمية المطلوبة يُحجزان عند تأكيد الشراء. بعد التسليم يكتمل الطلب، ولو انرفض يرجع الرصيد والروبوكس للمخزون.</p></form>';let verifiedUsername='';let verifiedUserId='';const input=box.querySelector('#robloxUsername'),verifyBtn=box.querySelector('#verifyRobloxBtn'),result=box.querySelector('#robloxVerifyResult'),submit=box.querySelector('#submitRobloxPurchase');input.addEventListener('input',()=>{verifiedUsername='';verifiedUserId='';submit.disabled=true;submit.textContent='تأكد من الحساب أولاً';result.innerHTML='';});verifyBtn.addEventListener('click',async()=>{const username=input.value.trim();if(!/^[A-Za-z0-9_]{3,20}$/.test(username)){result.textContent='اكتب اسم مستخدم Roblox صحيح (3 إلى 20 حرفاً أو رقماً أو _).';result.className='roblox-verify-result error';return}verifyBtn.disabled=true;verifyBtn.textContent='جاري التحقق…';result.className='roblox-verify-result';result.textContent='جاري البحث عن الحساب في Roblox…';try{const {data:lookup,error:lookupError}=await supabaseClient.functions.invoke('roblox-user-lookup',{body:{username}});if(lookupError)throw new Error('تعذر الاتصال بخدمة التحقق. حدّث الصفحة وحاول مرة ثانية.');if(lookup?.error)throw new Error(lookup.error==='roblox_lookup_unavailable'?'خدمة Roblox لا تستجيب حالياً. جرّب بعد شوية.':'تعذر التحقق من الحساب حالياً.');if(!lookup?.found){result.textContent='ما لقيناش حساب بهذا الاسم. راجع اسم المستخدم وحاول من جديد.';result.className='roblox-verify-result error';return}const account={id:lookup.id,name:lookup.name,displayName:lookup.displayName};const avatar=lookup.avatar||'';verifiedUsername=account.name;verifiedUserId=String(account.id);result.innerHTML='<div class="roblox-profile-card">'+(avatar?'<img src="'+escapeHtml(avatar)+'" alt="صورة حساب Roblox" class="roblox-avatar">':'<div class="roblox-avatar-placeholder">R</div>')+'<div class="roblox-profile-info"><strong>'+escapeHtml(account.displayName||account.name)+'</strong><span>@'+escapeHtml(account.name)+'</span><small>'+uiIcon('check')+' تم العثور على الحساب</small></div></div><p class="form-note">تأكد أن هذه صورة واسم حسابك قبل المتابعة.</p>';result.className='roblox-verify-result success';submit.disabled=false;submit.textContent='تأكيد الشراء من المحفظة';}catch(err){result.textContent=err.message||'تعذر التحقق حالياً. حاول مرة ثانية.';result.className='roblox-verify-result error'}finally{verifyBtn.disabled=false;verifyBtn.textContent='تحقق'}});box.querySelector('#purchaseForm').addEventListener('submit',async e=>{e.preventDefault();if(!verifiedUsername||!verifiedUserId||input.value.trim().toLowerCase()!==verifiedUsername.toLowerCase()){toast('تحقق من حساب Roblox أولاً');result.textContent='تحقق من حساب Roblox أولاً.';result.className='roblox-verify-result error';return}let handledBySheet=false;submit.disabled=true;submit.textContent='جاري إنشاء الطلب…';result.textContent='تم الضغط على تأكيد الشراء. جاري فحص تسجيل الدخول…';result.className='roblox-verify-result';try{const user=await currentUser();if(!user){window.redirectPurchaseSignIn(closeRobuxCheckoutForSignIn);return}if(typeof window.ensurePurchasePhone!=='function'){result.textContent='تعذر تحميل التحقق من رقم الهاتف. حدّث الصفحة وحاول مرة ثانية.';result.className='roblox-verify-result error';return}if(!await window.ensurePurchasePhone(document.body,closeRobuxCheckoutForSignIn)){result.textContent='أضف رقم هاتفك في حسابك قبل تأكيد الشراء.';result.className='roblox-verify-result error';return}result.textContent='تم التأكد من رقم الهاتف. جاري إرسال طلب الشراء…';let request;
+let rememberedRobuxSessionId;
+function mountRememberedRobuxAccount(input){
+ const row=input.closest('.roblox-verify-row');
+ if(!row)return;
+ const affordance=document.createElement('button');
+ affordance.type='button';
+ affordance.className='robux-last-account';
+ affordance.hidden=true;
+ row.after(affordance);
+ let edited=false, lastName='', prefilled=false;
+ const render=()=>{
+  if(!lastName||!input.isConnected)return;
+  affordance.hidden=false;
+  affordance.textContent=prefilled&&input.value===lastName
+    ?'آخر حساب شحنت له · تقدر تغيّره'
+    :'استخدم آخر حساب: '+lastName;
+ };
+ input.addEventListener('input',()=>{edited=true;prefilled=input.value===lastName;render();});
+ affordance.addEventListener('click',()=>{
+  if(!lastName)return;
+  input.value=lastName;
+  input.dispatchEvent(new Event('input',{bubbles:true}));
+  input.focus({preventScroll:true});
+ });
+ // Reuse only this signed-in customer's paid order history; no extra storage or password.
+ void (async()=>{
+  try{
+   const user=await currentUser();
+   if(!user||!input.isConnected)return;
+   if(rememberedRobuxSessionId!==undefined&&rememberedRobuxSessionId!==user.id)return;
+   const {data,error}=await supabaseClient.from('purchase_orders')
+    .select('roblox_username')
+    .eq('user_id',user.id)
+    .eq('supplier_managed',false)
+    .in('status',['paid_pending_fulfillment','approved','processing','fulfilling','completed'])
+    .or('product_name.ilike.*robux*,product_name.ilike.*روبوكس*')
+    .not('roblox_username','is',null)
+    .order('created_at',{ascending:false}).order('id',{ascending:false}).limit(8);
+   if(error||!input.isConnected||(rememberedRobuxSessionId!==undefined&&rememberedRobuxSessionId!==user.id))return;
+   lastName=(data||[]).map(order=>String(order.roblox_username||'').trim())
+    .find(name=>/^[A-Za-z0-9_]{3,20}$/.test(name)&&name.toUpperCase()!=='DIGITAL_CODE')||'';
+   if(!lastName)return;
+   if(!edited&&!input.value&&document.activeElement!==input){
+    input.value=lastName;
+    prefilled=true;
+   }
+   render();
+  }catch(_){ /* A saved name is optional; the normal checkout stays available. */ }
+ })();
+}
+async function selectPackage(id){const wallet=document.getElementById('robuxModal')?.dataset.checkoutWallet;const custom=wallet==='almadar'?null:/^custom:([0-9]{1,6})$/.exec(String(id));const customTile=custom&&document.querySelector('#robuxModal .robux-custom-package.selected');const customPrice=Number(customTile?.dataset.customPrice);const p=custom&&customTile?.dataset.robux===String(id)&&Number.isFinite(customPrice)&&customPrice>0?{id:String(id),name:custom[1]+' Robux',amount:Number(custom[1]),price:customPrice,isCustomQuantity:true}:robuxPackagesForWallet(wallet).find(x=>String(x.id)===String(id));if(!p){toast('تعذر تحديد كمية الروبوكس. حدث الصفحة وحاول مرة ثانية.');return false;}/* Show checkout form for selected catalog item; server validates live stock at purchase. */const box=document.querySelector('#robuxModal #purchaseBox');box.innerHTML='<form id="purchaseForm" class="topup-form"><h3>'+escapeHtml(p.name)+' — '+Number(p.price).toFixed(2)+' د.ل</h3>'+'<label for="robloxUsername">اسم المستخدم في Roblox</label><div class="roblox-verify-row"><input id="robloxUsername" type="text" minlength="3" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="مثال: Player123" required><button id="verifyRobloxBtn" class="btn btn-soft" type="button">تحقق</button></div><div id="robloxVerifyResult" class="roblox-verify-result" aria-live="polite"></div><button id="submitRobloxPurchase" class="btn btn-primary full-width" type="submit" disabled>تأكد من الحساب أولاً</button><p class="form-note">تحقق من صورة الحساب واسم المستخدم قبل الشراء. لا نطلب كلمة مرور Roblox أو رمز الدخول.</p><p class="form-note">المبلغ والكمية المطلوبة يُحجزان عند تأكيد الشراء. بعد التسليم يكتمل الطلب، ولو انرفض يرجع الرصيد والروبوكس للمخزون.</p></form>';let verifiedUsername='';let verifiedUserId='';const input=box.querySelector('#robloxUsername'),verifyBtn=box.querySelector('#verifyRobloxBtn'),result=box.querySelector('#robloxVerifyResult'),submit=box.querySelector('#submitRobloxPurchase');mountRememberedRobuxAccount(input);input.addEventListener('input',()=>{verifiedUsername='';verifiedUserId='';submit.disabled=true;submit.textContent='تأكد من الحساب أولاً';result.innerHTML='';});verifyBtn.addEventListener('click',async()=>{const username=input.value.trim();if(!/^[A-Za-z0-9_]{3,20}$/.test(username)){result.textContent='اكتب اسم مستخدم Roblox صحيح (3 إلى 20 حرفاً أو رقماً أو _).';result.className='roblox-verify-result error';return}verifyBtn.disabled=true;verifyBtn.textContent='جاري التحقق…';result.className='roblox-verify-result';result.textContent='جاري البحث عن الحساب في Roblox…';try{const {data:lookup,error:lookupError}=await supabaseClient.functions.invoke('roblox-user-lookup',{body:{username}});if(lookupError)throw new Error('تعذر الاتصال بخدمة التحقق. حدّث الصفحة وحاول مرة ثانية.');if(lookup?.error)throw new Error(lookup.error==='roblox_lookup_unavailable'?'خدمة Roblox لا تستجيب حالياً. جرّب بعد شوية.':'تعذر التحقق من الحساب حالياً.');if(!lookup?.found){result.textContent='ما لقيناش حساب بهذا الاسم. راجع اسم المستخدم وحاول من جديد.';result.className='roblox-verify-result error';return}const account={id:lookup.id,name:lookup.name,displayName:lookup.displayName};const avatar=lookup.avatar||'';verifiedUsername=account.name;verifiedUserId=String(account.id);result.innerHTML='<div class="roblox-profile-card">'+(avatar?'<img src="'+escapeHtml(avatar)+'" alt="صورة حساب Roblox" class="roblox-avatar">':'<div class="roblox-avatar-placeholder">R</div>')+'<div class="roblox-profile-info"><strong>'+escapeHtml(account.displayName||account.name)+'</strong><span>@'+escapeHtml(account.name)+'</span><small>'+uiIcon('check')+' تم العثور على الحساب</small></div></div><p class="form-note">تأكد أن هذه صورة واسم حسابك قبل المتابعة.</p>';result.className='roblox-verify-result success';submit.disabled=false;submit.textContent='تأكيد الشراء من المحفظة';}catch(err){result.textContent=err.message||'تعذر التحقق حالياً. حاول مرة ثانية.';result.className='roblox-verify-result error'}finally{verifyBtn.disabled=false;verifyBtn.textContent='تحقق'}});box.querySelector('#purchaseForm').addEventListener('submit',async e=>{e.preventDefault();if(!verifiedUsername||!verifiedUserId||input.value.trim().toLowerCase()!==verifiedUsername.toLowerCase()){toast('تحقق من حساب Roblox أولاً');result.textContent='تحقق من حساب Roblox أولاً.';result.className='roblox-verify-result error';return}let handledBySheet=false;submit.disabled=true;submit.textContent='جاري إنشاء الطلب…';result.textContent='تم الضغط على تأكيد الشراء. جاري فحص تسجيل الدخول…';result.className='roblox-verify-result';try{const user=await currentUser();if(!user){window.redirectPurchaseSignIn(closeRobuxCheckoutForSignIn);return}if(typeof window.ensurePurchasePhone!=='function'){result.textContent='تعذر تحميل التحقق من رقم الهاتف. حدّث الصفحة وحاول مرة ثانية.';result.className='roblox-verify-result error';return}if(!await window.ensurePurchasePhone(document.body,closeRobuxCheckoutForSignIn)){result.textContent='أضف رقم هاتفك في حسابك قبل تأكيد الشراء.';result.className='roblox-verify-result error';return}result.textContent='تم التأكد من رقم الهاتف. جاري إرسال طلب الشراء…';let request;
 if(p.isMadar){
  const key=user.id+':'+p.id+':'+p.price+':'+verifiedUsername;
  if(madarRobuxRetry?.key!==key)madarRobuxRetry={key,id:crypto.randomUUID()};
@@ -1426,6 +1476,17 @@ supabaseClient.auth.onAuthStateChange((event,session)=>{
    // Immediately paint account identity from the current session rather than
    // waiting for several network requests to finish.
    if(event!=='INITIAL_SESSION')currentUserInFlight=null;
+   const nextRobuxSessionId=session?.user?.id||null;
+   if(rememberedRobuxSessionId!==undefined&&rememberedRobuxSessionId!==nextRobuxSessionId){
+     const openPlayerField=document.querySelector('#purchaseForm #robloxUsername');
+     if(openPlayerField){
+       openPlayerField.value='';
+       openPlayerField.dispatchEvent(new Event('input',{bubbles:true}));
+       openPlayerField.form?.querySelector('.robux-last-account')?.remove();
+       closeRobuxCheckoutForSignIn();
+     }
+   }
+   rememberedRobuxSessionId=nextRobuxSessionId;
    showKnownSessionQuickly(session?.user||null);
    void renderCustomerHeaderWallet(session?.user||null)
      .catch(err=>console.warn('[auth/header-wallet]',err));

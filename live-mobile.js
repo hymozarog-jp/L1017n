@@ -297,10 +297,6 @@
       + '<div class="ll-dots" role="group" aria-label="اختيار العرض">' + HEROES.map((slide,i) => '<button type="button" class="ll-dot ' + (i===0?'selected':'') + '" data-ll-dot="' + i + '" aria-label="العرض ' + (i+1) + ' من ' + HEROES.length + '" aria-current="' + (i===0) + '"></button>').join("") + '</div>'
       + '<button type="button" class="ll-slider-arrow" data-ll-slide-step="-1" aria-label="العرض السابق">' + SVG("chevron") + '</button>'
       + '<button type="button" class="ll-slider-arrow" data-ll-slide-step="1" aria-label="العرض التالي">' + SVG("chevron") + '</button></div></section>'
-      + '<a class="ll-telegram-channel" href="https://t.me/+peZu58SqdSQ1YjY0" target="_blank" rel="noopener noreferrer">'
-      + '<span class="ll-telegram-icon">' + SVG("telegram") + '</span>'
-      + '<strong>تيليجرام المتجر</strong><span class="ll-telegram-info">انضم الآن</span>'
-      + SVG("chevron") + '</a>'
       + '<div class="ll-search-wrap" id="llSearchWrap">' + SVG("search")
       + '<label class="ll-sr-only" for="llSearch">ابحث في روبلوكس والاشتراكات</label>'
       + '<input id="llSearch" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="ابحث في روبلوكس والاشتراكات…"></div>'

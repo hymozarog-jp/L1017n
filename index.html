@@ -2259,4 +2259,26 @@ html body #robuxModal .package-grid:has(.robux-package):not(:has(.robux-package:
  text-align:center;
 }
 </style>
+<script id="l1017-dock-tap-feedback">
+(() => {
+  const enabled = matchMedia('(max-width: 680px) and (prefers-reduced-motion: no-preference)');
+  let feedback;
+  document.addEventListener('click', event => {
+    if (!event.isTrusted || !enabled.matches) return;
+    const button = event.target.closest?.('#llBottomNav > button[data-ll-nav]');
+    if (!button || button.disabled || button.getAttribute('aria-current') === 'page') return;
+    requestAnimationFrame(() => {
+      if (!enabled.matches || !button.isConnected || button.getAttribute('aria-current') !== 'page') return;
+      const icon = button.querySelector('.ll-nav-icon');
+      if (!icon?.animate) return;
+      feedback?.cancel();
+      feedback = icon.animate(
+        [{ translate: '0 0', scale: '1' }, { translate: '0 1px', scale: '.91', offset: .35 },
+         { translate: '0 -1px', scale: '1.035', offset: .7 }, { translate: '0 0', scale: '1' }],
+        { duration: 160, easing: 'ease-out' }
+      );
+    });
+  }, { capture: true, passive: true });
+})();
+</script>
 </body></html>

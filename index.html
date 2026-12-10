@@ -2113,4 +2113,117 @@ html body :is(#llSubscriptionsSection,#subscriptionsView) .subs-cover-card :is(.
 
 @media(prefers-reduced-motion:reduce){#leaderboardView.l1017-rank-ready:not(.hidden){scroll-behavior:auto!important}}
 </style>
+<style id="l1017-home-banners-20261210">
+/* Home carousel only: keep its stock, navigation and checkout wiring intact. */
+body.l1017-live-ui #llLanding .ll-carousel-track {
+ --hero-gutter:clamp(10px,3vw,32px);
+ padding:3px 0 2px!important;
+}
+body.l1017-live-ui #llLanding .ll-slide {
+ --banner-light:#e6d5ff;
+ --banner-button:#f2e8ff;
+ --banner-shadow:#1f1040;
+ height:clamp(143px,43vw,220px)!important;
+ border:0!important;
+ border-radius:clamp(17px,5vw,25px)!important;
+ box-shadow:0 9px 22px #08041445!important;
+}
+body.l1017-live-ui #llLanding .ll-hero-violet {
+ background:radial-gradient(ellipse at 86% 24%,#ca9bf5a8,transparent 53%),linear-gradient(110deg,#28124c 4%,#5830a6 61%,#7449b5)!important;
+}
+body.l1017-live-ui #llLanding .ll-hero-gold {
+ --banner-light:#ffd7ee;
+ --banner-button:#ffe9f3;
+ --banner-shadow:#411631;
+ background:radial-gradient(ellipse at 85% 23%,#e899bba0,transparent 54%),linear-gradient(110deg,#38152e 3%,#82405f 62%,#aa5b80)!important;
+}
+body.l1017-live-ui #llLanding .ll-slide::before {
+ background:linear-gradient(100deg,#09041226 10%,transparent 70%)!important;
+}
+body.l1017-live-ui #llLanding .ll-slide::after,
+body.l1017-live-ui #llLanding .ll-slide .ll-hero-top-edge,
+body.l1017-live-ui #llLanding .ll-slide .ll-hero-eyebrow,
+body.l1017-live-ui #llLanding .ll-slide p,
+body.l1017-live-ui #llLanding .ll-slide .ll-hero-orbit,
+body.l1017-live-ui #llLanding .ll-slide .ll-hero-light-spark {display:none!important}
+body.l1017-live-ui #llLanding .ll-slide .ll-hero-art-stage {
+ left:auto!important; right:0!important;
+ width:49%!important;
+ overflow:visible!important;
+}
+body.l1017-live-ui #llLanding .ll-slide .ll-hero-art-stage::before {
+ background:radial-gradient(ellipse at 54% 62%,#f0cbff8a 0%,transparent 64%)!important;
+}
+body.l1017-live-ui #llLanding .ll-slide .ll-hero-art-stage::after {
+ content:""!important;
+ z-index:1!important;
+ inset:auto 9% 21% auto!important;
+ width:clamp(59px,19vw,121px)!important;
+ height:auto!important;
+ aspect-ratio:1;
+ border-radius:13%!important;
+ transform:rotate(15deg)!important;
+ background:linear-gradient(145deg,#d2acff,#5e379f)!important;
+ box-shadow:0 10px 20px #1407264d!important;
+}
+body.l1017-live-ui #llLanding .ll-hero-gold .ll-hero-art-stage::after {
+ background:#271a35 url("cloudflare-pro-monthly.webp") center/cover no-repeat!important;
+}
+body.l1017-live-ui #llLanding .ll-slide .ll-compact-art {
+ width:clamp(70px,23vw,153px)!important;
+ height:auto!important;
+ max-width:72%!important;
+ max-height:none!important;
+ aspect-ratio:1;
+ margin-right:15%!important;
+ border-radius:13%!important;
+ object-fit:cover!important;
+ mask-image:none!important;
+ -webkit-mask-image:none!important;
+ transform:rotate(-12deg)!important;
+ filter:drop-shadow(0 8px 8px #210d3977)!important;
+ animation:none!important;
+}
+body.l1017-live-ui #llLanding .ll-slide-copy {
+ width:54%!important;
+ max-width:54%!important;
+ margin-right:auto!important; margin-left:0!important;
+ padding:9px clamp(8px,2.5vw,22px) 9px clamp(12px,4vw,48px)!important;
+}
+body.l1017-live-ui #llLanding .ll-slide h2 {
+ margin:0 0 8px!important;
+ font-size:clamp(18px,5.4vw,42px)!important;
+ line-height:1.18!important;
+ letter-spacing:0!important;
+ text-shadow:none!important;
+}
+body.l1017-live-ui #llLanding .ll-slide h2 .ll-hero-highlight {
+ color:var(--banner-light)!important;
+ font-size:clamp(10px,2.9vw,18px)!important;
+ margin-top:5px!important;
+ line-height:1.3!important;
+}
+body.l1017-live-ui #llLanding .ll-slide .ll-slide-cta {
+ color:var(--banner-shadow)!important;
+ background:var(--banner-button)!important;
+ min-height:36px!important;
+ padding:5px clamp(7px,1.8vw,14px)!important;
+ border-radius:9px!important;
+ box-shadow:none!important;
+ font-size:clamp(10px,2.8vw,14px)!important;
+ white-space:nowrap!important;
+}
+body.l1017-live-ui #llLanding .ll-slide .ll-slide-cta:focus-visible {
+ outline:2px solid #fff!important;
+ outline-offset:3px!important;
+}
+body.l1017-live-ui #llLanding .ll-dot.selected::after {
+ width:19px!important;
+ background:#a579ff!important;
+}
+@media(min-width:720px){
+ body.l1017-live-ui #llLanding .ll-slide{height:clamp(218px,24vw,270px)!important}
+ body.l1017-live-ui #llLanding .ll-slide .ll-slide-cta{min-height:42px!important}
+}
+</style>
 </body></html>

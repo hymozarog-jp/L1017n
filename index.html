@@ -1808,8 +1808,21 @@ document.getElementById('walletActionBank').addEventListener('click', function (
   html body.l1017-live-ui #llBottomNav button svg { width: 20px; height: 20px; }
   html body.l1017-live-ui #llBottomNav button small { font-size: 11px; line-height: 1.15; }
   html body.l1017-live-ui #llBottomNav > button[data-ll-nav][aria-current="page"] {
-    color: #f7f0ff !important;
-    background: #523581 !important;
+    color: #fff !important;
+    background: #a68ade14 !important;
+    position: relative !important;
+    isolation: isolate;
+  }
+  html body.l1017-live-ui #llBottomNav > button[data-ll-nav][aria-current="page"]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(150deg, #6846a3, #523581);
+    transform-origin: right center;
+    transform: scaleX(1);
   }
   html body.l1017-live-ui #llBottomNav > button[data-ll-nav]:is([aria-current="page"], :not(.active)) :is(svg,small) {
     color: inherit !important;
@@ -1821,6 +1834,15 @@ document.getElementById('walletActionBank').addEventListener('click', function (
   html body.l1017-live-ui :is(#storeView, #ordersView, #leaderboardView, #walletView, #accountView):not(.hidden):not([hidden]) {
     animation: l1017-tab-arrive 145ms ease-out !important;
   }
+}
+@media (max-width: 680px) and (prefers-reduced-motion: no-preference) {
+  html body.l1017-live-ui #llBottomNav > button[data-ll-nav][aria-current="page"]::before {
+    animation: l1017-dock-fill 240ms cubic-bezier(.2,.7,.25,1) both;
+  }
+}
+@keyframes l1017-dock-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
 }
 @media (max-width: 680px) and (prefers-reduced-motion: reduce) {
   html body.l1017-live-ui :is(#storeView, #ordersView, #leaderboardView, #walletView, #accountView):not(.hidden):not([hidden]) {

@@ -2239,4 +2239,24 @@ html body :is(#robuxModal,#robloxGamePage,#completeSupplierCatalog,#psnStoreScre
  display:none!important;
 }
 </style>
+<style id="l1017-available-packages-only">
+/* Use the existing availability signals; never alter prices, stock or checkout. */
+html body #robuxModal .package-grid .robux-package:disabled,
+html body #robuxModal .package-grid .l1017-fav-shell:has(> .robux-package:disabled),
+html body :is(#robloxGamePage,#psnStoreScreen,#pubgCategoryPage,#completeSupplierCatalog)
+ :is(.rgp-package,.sab-item-card,.ox-product,.psn-product,.pubg-pack-detailed,.sc-product):has(.ll-stock-state[data-available="false"]),
+html body :is(#robloxGamePage,#psnStoreScreen,#pubgCategoryPage,#completeSupplierCatalog)
+ .l1017-fav-shell:has(> :is(.rgp-package,.sab-item-card,.ox-product,.psn-product,.pubg-pack-detailed,.sc-product) .ll-stock-state[data-available="false"]),
+html body :is(#llSubscriptionsSection,#subscriptionsView) .subs-service:has([data-subscription-buy]:disabled),
+html body :is(#llSubscriptionsSection,#subscriptionsView) .l1017-fav-shell:has(> .subs-service [data-subscription-buy]:disabled) {
+ display:none!important;
+}
+html body #robuxModal .package-grid:has(.robux-package):not(:has(.robux-package:not(:disabled)))::after {
+ content:"لا توجد باقات متوفرة للعرض حاليًا.";
+ grid-column:1/-1;
+ padding:18px 10px;
+ color:#e3d9f1;
+ text-align:center;
+}
+</style>
 </body></html>

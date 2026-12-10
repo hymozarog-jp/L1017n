@@ -33,7 +33,7 @@
       const available=Boolean(offer?.active&&stock>0);
       document.querySelectorAll(cardSelector).forEach(card=>{
         card.querySelector("[data-subscription-availability]").textContent=available?"متوفر":"غير متوفر";
-        card.querySelector("[data-subscription-stock]").textContent=available?"المتوفر: "+stock:"غير متاح حاليًا";
+        card.querySelector("[data-subscription-stock]").textContent=available?"متوفر":"غير متاح حاليًا";
         if(offer)card.querySelector("[data-subscription-price]").textContent=priceText(offer.price);
         card.querySelector("[data-subscription-buy]").disabled=!available;
       });

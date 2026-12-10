@@ -262,7 +262,7 @@ var styleId='robloxGamePageStyles';
         return '<button class="rgp-package" type="button" data-mm2-id="'+escapeHtml(x.id)+'">'+art+
           '<span class="mm2-pack-info"><strong>'+escapeHtml(x.name)+'</strong>'+
           '<span class="ll-pack-meta"><span class="mm2-price">'+Number(x.price).toFixed(2)+' د.ل</span>'+
-          '<small class="ll-stock-state" data-available="true" title="التسليم داخل اللعبة">المتوفر: 1</small></span>'+
+          '<small class="ll-stock-state" data-available="true" title="التسليم داخل اللعبة">متوفر</small></span>'+
           '<span class="gb-card-open">شراء الآن</span></span></button>';
       }).join('');
       grid.addEventListener('click',function(e){

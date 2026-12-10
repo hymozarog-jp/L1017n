@@ -44,7 +44,7 @@
     if(!available.length)return {available:false,label:"غير متوفر"};
     const quantities=available.map(recordedQuantity);
     const total=quantities.reduce((sum,quantity)=>sum+(quantity??0),0);
-    return {available:true,label:quantities.includes(null)||!Number.isSafeInteger(total)?"متوفر":"المتوفر: "+total};
+    return {available:true,label:"متوفر"};
   }
   let officialIcon = OFFICIAL_FALLBACK;
   let iconFetchStarted = false;
@@ -226,7 +226,7 @@ function getClient(){
       const income=baseIncome[item.key];
       mutationButtons.forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.sabMutation===selected)));
       box.querySelector("[data-sab-weight]").textContent=income?"الوزن الأساسي: "+(income*multiplier)+"M/s":"مضاعف الدخل: ×"+multiplier;
-      box.querySelector("[data-sab-stock]").textContent=!max?"غير متوفر":product.stock_quantity==null?"متوفر":"المتوفر: "+max;
+      box.querySelector("[data-sab-stock]").textContent=!max?"غير متوفر":"متوفر";
       box.querySelector("[data-sab-quantity]").textContent=max?quantity:0;
       box.querySelector(".sab-dialog-price").textContent=max?"الإجمالي: "+(Number(product.price)*quantity).toFixed(2)+" د.ل":product?priceText(product)+" · غير متوفر للشراء":"غير متوفر للشراء";
       stepButtons[0].disabled=checkoutBusy||!max||quantity<=1;

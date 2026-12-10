@@ -2226,4 +2226,14 @@ body.l1017-live-ui #llLanding .ll-dot.selected::after {
  body.l1017-live-ui #llLanding .ll-slide .ll-slide-cta{min-height:42px!important}
 }
 </style>
+<style id="l1017-public-stock-counts">
+/* Hide public inventory totals, not the individual availability badges or buttons. */
+body .ll-stock-count {
+ display:none!important;
+}
+/* Legacy Roblox card can receive the raw balance in its original subtitle. */
+#productGrid [data-game-open="roblox"] .game-tile-info small {
+ display:none!important;
+}
+</style>
 </body></html>

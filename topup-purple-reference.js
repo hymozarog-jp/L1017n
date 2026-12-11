@@ -107,7 +107,8 @@
   const saved=panel.querySelector('.dt-quick-saved');
   const senderHint=panel.querySelector('#dtSenderHint');
   let senderRead=0,editingSender=false,authUser;
-  const db=typeof supabaseClient!=='undefined'?supabaseClient:null;
+  const getDb=()=>typeof supabaseClient!=='undefined'?supabaseClient:null;
+  let authBound=false;
   function showSavedSender(phone){
     saved.querySelector('bdi').textContent=phone;
     saved.hidden=!phone;
@@ -116,6 +117,8 @@
   }
   async function loadSavedSender(){
     const version=++senderRead;
+    const db=getDb();
+    bindAuth();
     if(!db||method!=='ussd'||sender.value||editingSender)return;
     const canApply=()=>version===senderRead&&method==='ussd'&&!sender.value&&!editingSender&&!busy&&!prepared;
     try{
@@ -459,7 +462,11 @@
       }
     }
   });
-  db?.auth.onAuthStateChange?.((event,session)=>{
+  function bindAuth(){
+    const db=getDb();
+    if(authBound||!db?.auth?.onAuthStateChange)return;
+    authBound=true;
+    db.auth.onAuthStateChange((event,session)=>{
     const uid=session?.user?.id||null;
     if((authUser!==undefined&&authUser!==uid)||event==='SIGNED_OUT'){
       senderRead++;
@@ -469,9 +476,11 @@
       editingSender=false;
       refreshMethodActions();
     }
-    authUser=uid;
-  });
-  window.addEventListener('l1017n-direct-ready',sync);
+      authUser=uid;
+    });
+  }
+  bindAuth();
+  window.addEventListener('l1017n-direct-ready',()=>{sync();void loadSavedSender();});
   sync();
   openMethodMenu();
 })();

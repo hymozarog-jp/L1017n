@@ -8,7 +8,7 @@
     auto.onerror=function(){console.error('تعذر تحميل الشحن الآلي');var b=document.getElementById('transferInstructions');if(b)b.textContent='تعذر تحميل خدمة الشحن الآلي؛ لا تحوّل حتى يتم إصلاحها.'};
     document.body.appendChild(auto);
     var ranking=document.createElement('script');
-    ranking.src='google-leaderboard.js?v=rank-privacy-toolbar-1&activity-ranks-1&ranking-name-visibility-20261206';
+    ranking.src='google-leaderboard.js?v=rank-one-control-20261211&rank-privacy-toolbar-1&activity-ranks-1&ranking-name-visibility-20261206';
     ranking.onerror=function(){console.error('تعذر تحميل عرض التصنيف')};
     document.body.appendChild(ranking);
     // Record first-party anonymous browser sessions only after the store API loads.

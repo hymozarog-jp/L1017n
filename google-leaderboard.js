@@ -177,7 +177,7 @@ async function renderOwnRank(){
   track.appendChild(fill);
   root.appendChild(track);
   const caption=node('p','lb-progress-caption',message);if(rank===1)caption.prepend(iconNode('trophy'));root.appendChild(caption);
-  addRankPrivacyToggle(root,user,participating);
+  if(own)addRankPrivacyToggle(root,user);
   root.classList.remove('hidden');
 }
 const rankingPage=document.getElementById('leaderboardView');
@@ -253,58 +253,84 @@ window.loadLeaderboard=async function(){
   }
 };
 
-// Ranking can be hidden in the podium or under Account > Ranking privacy.
-// The name/photo preference is separate and is never overridden by hiding the rank.
-function addRankPrivacyToggle(root,user,isVisible) {
-  const row=node('label','lb-hide-row');
-  const title=node('span','lb-hide-label','◉  إخفاء حسابي من التصنيف');
+// Existing anonymous accounts stay anonymous until the account owner
+// explicitly shows their account under the new, clearly labeled rule.
+async function readRankPrivacy(user){
+  const {data,error}=await supabaseClient.from('leaderboard_profiles')
+    .select('nickname,public_visible,share_google_profile').eq('user_id',user.id).maybeSingle();
+  if(error)throw error;
+  return data;
+}
+function mountRankPrivacyControl(root,user,standalone=false){
+  const label=node('label',standalone?'account-rank-privacy-option':'lb-hide-row');
+  const title='إخفاء حسابي من التصنيف';
+  const copy=node('span',standalone?'account-rank-option-copy':'lb-hide-label');
+  copy.appendChild(node('b','',title));
   const toggle=document.createElement('input');
   toggle.type='checkbox';
-  toggle.className='lb-hide-switch';
-  toggle.id='lbHideSwitch';
-  toggle.checked=!isVisible;
-  toggle.setAttribute('aria-label','إخفاء حسابي من التصنيف');
-  row.append(title,toggle);
-  root.appendChild(row);
-  const privacyButton=node('button','btn btn-soft','إعدادات ظهور اسمي في التصنيف');
-  privacyButton.type='button';
-  privacyButton.dataset.accountAction='ranking-privacy';
-  root.appendChild(privacyButton);
-  root.appendChild(node('p','lb-hide-notice','فعّل «إظهار اسمي وصورتي» لو تبي يظهر اسمك للزوار.'));
-  const status=node('p','lb-hide-status');
+  toggle.id=standalone?'accountRankHide':'lbHideSwitch';
+  if(!standalone)toggle.className='lb-hide-switch';
+  toggle.setAttribute('aria-label',title);
+  toggle.disabled=true;
+  label.append(copy,toggle);
+  const notice=node('p','lb-hide-notice');
+  notice.id=toggle.id+'Notice';
+  toggle.setAttribute('aria-describedby',notice.id);
+  const status=node('p',standalone?'account-rank-privacy-status':'lb-hide-status','جاري قراءة إعداداتك…');
   status.setAttribute('role','status');
-  status.setAttribute('aria-live','polite');
-  root.appendChild(status);
-  toggle.addEventListener('change',async function(){
-    const hide=toggle.checked;
+  root.append(label,notice,status);
+
+  let saved,visible;
+  function describe(){
+    toggle.checked=!visible;
+    notice.textContent=!visible?'لو تطفّي الإخفاء، يبان اسمك وصورتك وترتيبك لزوّار التصنيف.'
+      :saved?.share_google_profile===true?'اسمك وصورتك يظهروا مع ترتيبك. تفعيل الإخفاء يشيل حسابك من التصنيف بالكامل.'
+      :'ترتيبك توا ظاهر بدون اسمك وصورتك. لو تخفي حسابك وترجع تظهره، يبان اسمك وصورتك مع ترتيبك.';
+  }
+  const ready=(async()=>{
+    try{
+      saved=await readRankPrivacy(user);
+      visible=saved?.public_visible??true;
+      describe();
+      status.textContent='';
+      toggle.disabled=false;
+    }catch(error){
+      status.textContent='تعذر قراءة إعدادات التصنيف. جرّب تحديث الصفحة.';
+      console.warn('[rank/privacy] Read failed',error);
+    }
+  })();
+  toggle.addEventListener('change',async()=>{
+    const nextVisible=!toggle.checked;
     toggle.disabled=true;
     status.textContent='جاري الحفظ…';
     try{
-      const prior=await supabaseClient.from('leaderboard_profiles')
-        .select('nickname,share_google_profile').eq('user_id',user.id).maybeSingle();
-      if(prior.error)throw prior.error;
-      const nickname=prior.data?.nickname||'متسوق'+user.id.replace(/-/g,'').slice(0,14);
-      const result=await supabaseClient.from('leaderboard_profiles').upsert({
-        user_id:user.id,nickname,
-        public_visible:!hide,
-        // Keep their independent Google identity-sharing preference unchanged.
-        share_google_profile:prior.data?.share_google_profile===true,
-        updated_at:new Date().toISOString()
-      },{onConflict:'user_id'});
-      if(result.error)throw result.error;
-      status.textContent=hide?'تم إخفاء ترتيبك عن الزوار.':'تم إظهار حسابك في التصنيف.';
-      await window.loadLeaderboard();
+      // When hiding, don't overwrite any other saved privacy preference.
+      const patch={public_visible:nextVisible,updated_at:new Date().toISOString()};
+      if(nextVisible)patch.share_google_profile=true;
+      const profiles=supabaseClient.from('leaderboard_profiles');
+      const write=saved
+        ?profiles.update(patch).eq('user_id',user.id)
+        :profiles.insert({...patch,user_id:user.id,nickname:'متسوق'+user.id.replace(/-/g,'').slice(0,14)});
+      const {data,error}=await write.select('nickname,public_visible,share_google_profile').single();
+      if(error)throw error;
+      if(data?.public_visible!==nextVisible || (nextVisible && data?.share_google_profile!==true))
+        throw new Error('Ranking preference not saved');
+      saved=data;
+      visible=nextVisible;
+      describe();
+      status.textContent=nextVisible?'تم إظهار حسابك في التصنيف.':'تم إخفاء حسابك من التصنيف بالكامل.';
+      safelyRefreshRanks();
     }catch(error){
-      console.warn('Could not update ranking visibility',error);
-      toggle.checked=!hide;
+      describe();
       status.textContent='تعذر الحفظ. جرّب مرة ثانية.';
-    }finally{
-      toggle.disabled=false;
-    }
+      console.warn('[rank/privacy] Save failed',error);
+    }finally{toggle.disabled=false;}
   });
+  return ready;
 }
-// Account settings entry: the customer can control public rank and personal
-// Google name/photo separately, without changing their wallet or orders.
+function addRankPrivacyToggle(root,user){
+  return mountRankPrivacyControl(root,user);
+}
 async function showAccountRankingPrivacy(){
   const user=await currentUser();
   if(!user){
@@ -329,7 +355,7 @@ async function showAccountRankingPrivacy(){
       '<section class="rank-privacy-lead">'+
         '<span class="rank-privacy-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3 8-8 10-5-2-8-5-8-10V7l8-4Z"/><path d="m9 12 2 2 4-4"/></svg></span>'+
         '<h1>تحكم بظهور حسابك</h1>'+
-        '<p>إنت اللي تختار شنو يبان للناس في ترتيب المتسوقين. غيّر الخيارات في أي وقت، وكل تغيير يتحفظ مباشرة.</p>'+
+        '<p>تحكّم في ظهور حسابك في شحن الرصيد والطلبات المكتملة والنقاط بزر واحد.</p>'+
       '</section>'+
       '<div class="rank-privacy-content"></div>'+
       '<div class="rank-privacy-safety">'+
@@ -353,72 +379,7 @@ async function showAccountRankingPrivacy(){
   const detail=page.querySelector('.rank-privacy-content');
   detail.replaceChildren();
   page.querySelector('.rank-privacy-back').focus({preventScroll:true});
-  const heading=node('h3','','اختار اللي يبان في التصنيف');
-  const intro=node('p','','تقدر تعرض اسمك وصورتك الشخصية في التصنيف سواء سجلت بالبريد أو Google. ويمكنك إخفاؤهما أو إخفاء ترتيبك بالكامل.');
-  const controls=node('div','account-rank-privacy-controls');
-  function preference(id,title,desc){
-    const label=node('label','account-rank-privacy-option');
-    const text=node('span','account-rank-option-copy');
-    text.append(node('b','',title),node('small','',desc));
-    const input=document.createElement('input');
-    input.type='checkbox';input.id=id;
-    input.setAttribute('aria-label',title);
-    label.append(text,input);controls.appendChild(label);
-    return input;
-  }
-  const visible=preference('accountRankPublic','إظهار حسابي في التصنيف','يشمل شحن الرصيد والطلبات المكتملة والنقاط. تقدر تلغي المشاركة في أي وقت.');
-  const identity=preference('accountRankGoogle','إظهار اسمي وصورتي الشخصية','عند إيقافها يبقى ترتيبك ظاهرًا بصورة واسم مجهولين');
-  const status=node('p','account-rank-privacy-status','جاري قراءة إعداداتك…');
-  status.setAttribute('role','status');status.setAttribute('aria-live','polite');
-  detail.append(heading,intro,controls,status);
-
-  visible.disabled=true;identity.disabled=true;
-  try{
-    const {data,error}=await supabaseClient.from('leaderboard_profiles')
-      .select('nickname,public_visible,share_google_profile')
-      .eq('user_id',user.id).maybeSingle();
-    if(error)throw error;
-    let saved={
-      nickname:data?.nickname||'متسوق'+user.id.replace(/-/g,'').slice(0,12),
-      public_visible:data?.public_visible??true,
-      share_google_profile:data?.share_google_profile??false
-    };
-    visible.checked=saved.public_visible;
-    identity.checked=saved.share_google_profile;
-    visible.disabled=false;
-    identity.disabled=false;
-    status.textContent='الإعدادات تُحفظ مباشرة لجميع أنواع الحسابات، ولن تتأثر المحفظة أو الطلبات.';
-    async function save(){
-      const nextPublic=visible.checked,nextShare=identity.checked;
-      visible.disabled=true;identity.disabled=true;
-      status.textContent='جاري حفظ التغيير…';
-      try{
-        const {error:saveError}=await supabaseClient.from('leaderboard_profiles').upsert({
-          user_id:user.id,nickname:saved.nickname,
-          public_visible:nextPublic,share_google_profile:nextShare,
-          updated_at:new Date().toISOString()
-        },{onConflict:'user_id'});
-        if(saveError)throw saveError;
-        saved={...saved,public_visible:nextPublic,share_google_profile:nextShare};
-        status.textContent=!nextPublic?'تم إخفاء حسابك من التصنيف.'
-          :nextShare?'اسمك وصورتك ظاهران في التصنيف.'
-          :'ترتيبك ظاهر بدون اسمك وصورتك الشخصية.';
-        safelyRefreshRanks();
-      }catch(err){
-        console.warn('[rank/account-settings] Save failed',err);
-        visible.checked=saved.public_visible;
-        identity.checked=saved.share_google_profile;
-        status.textContent='تعذر الحفظ. حاول مرة ثانية.';
-      }finally{
-        visible.disabled=false;identity.disabled=false;
-      }
-    }
-    visible.addEventListener('change',save);
-    identity.addEventListener('change',save);
-  }catch(err){
-    console.warn('[rank/account-settings] Read failed',err);
-    status.textContent='تعذر قراءة إعدادات التصنيف. افتح الإعدادات مرة ثانية.';
-  }
+  await mountRankPrivacyControl(detail,user,true);
 }
 // Capture before the generic account menu click handler.
 document.addEventListener('click',function(event){

@@ -39,7 +39,65 @@ async function currentUser(){
  try{return await pending}
  finally{if(currentUserInFlight===pending)currentUserInFlight=null}
 }
-async function loadProducts(){const [productResult,inventoryResult]=await Promise.all([supabaseClient.from('products').select('*').eq('active',true).order('sort_order'),supabaseClient.from('store_inventory').select('robux_available,robux_unlimited').eq('id',true).maybeSingle()]);if(productResult.error){toast('تعذر تحميل المنتجات');return}products=productResult.data||[];if(!inventoryResult.error&&inventoryResult.data){robuxAvailable=Math.max(0,Math.trunc(Number(inventoryResult.data.robux_available)||0));robuxUnlimited=inventoryResult.data.robux_unlimited===true;robuxStockLoaded=true;}renderProducts()}
+let catalogState='loading';
+let robuxStockUnavailable=false;
+let catalogLoadVersion=0;
+function syncStoreMaintenance(){
+ const home=document.querySelector('#storeView');
+ const modal=document.querySelector('#robuxModal');
+ function place(host,anchor,state){
+  if(!host||!anchor)return;
+  host.dataset.catalogStatus=state;
+  let notice=host.querySelector('[data-catalog-maintenance]');
+  if(state!=='maintenance'){notice?.remove();return}
+  if(notice)return;
+  notice=document.createElement('section');
+  notice.dataset.catalogMaintenance='';
+  notice.innerHTML='<div role="status"><strong>المتجر في صيانة مؤقتة</strong><p>تعذّر تحميل الباقات توا. جرّب من جديد بعد شوي.</p></div><button type="button">إعادة المحاولة</button>';
+  notice.querySelector('button').onclick=()=>window.location.reload();
+  anchor.before(notice);
+ }
+ const homeStatus=catalogState==='maintenance'?'maintenance':'ready';
+ place(home,home?.querySelector('#llLanding')||home?.querySelector('#productGrid'),homeStatus);
+ const stockStatus=(catalogState==='maintenance'||robuxStockUnavailable)?'maintenance':
+  (catalogState==='loading'||!robuxStockLoaded)?'loading':'ready';
+ place(modal,modal?.querySelector('.package-grid'),stockStatus);
+}
+async function loadProducts(){
+ const version=++catalogLoadVersion;
+ const controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),8000);
+ try{
+  const [productResult,inventoryResult]=await Promise.all([
+   supabaseClient.from('products').select('*').eq('active',true).order('sort_order').abortSignal(controller.signal),
+   supabaseClient.from('store_inventory').select('robux_available,robux_unlimited').eq('id',true).maybeSingle().abortSignal(controller.signal)
+  ]);
+  if(version!==catalogLoadVersion)return;
+  if(productResult.error||!Array.isArray(productResult.data))throw new Error('catalog_unavailable');
+  products=productResult.data;
+  catalogState='ready';
+  robuxStockUnavailable=!!inventoryResult.error||!inventoryResult.data;
+  if(!robuxStockUnavailable){
+   robuxAvailable=Math.max(0,Math.trunc(Number(inventoryResult.data.robux_available)||0));
+   robuxUnlimited=inventoryResult.data.robux_unlimited===true;
+   robuxStockLoaded=true;
+  }
+ }catch(_){
+  if(version!==catalogLoadVersion)return;
+  catalogState='maintenance';
+  syncStoreMaintenance();
+  return;
+ }finally{clearTimeout(timer)}
+ renderProducts();
+ const modal=document.querySelector('#robuxModal:not(.hidden)');
+ const grid=modal?.querySelector('.package-grid');
+ if(grid&&!grid.querySelector('.robux-package')&&robuxPackagesForWallet(modal.dataset.checkoutWallet).length){
+  const back=modal.querySelector('[data-close-packages]');
+  openRobuxPackages();
+  if(back)modal.querySelector('[data-close-packages]')?.replaceWith(back);
+ }
+ syncStoreMaintenance();
+}
 function renderProducts(){
  const g=$('#productGrid');if(!g)return;
  const games=[
@@ -645,20 +703,25 @@ function openRobuxPackages(){document.getElementById('robuxPurchaseScreen')?.rem
 // deduct a second time. Rejected/refunded orders restore the reservation.
 function refreshRobuxStockView(modal){
  if(!modal||!modal.isConnected||modal.classList.contains('hidden'))return;
- supabaseClient.from('store_inventory').select('robux_available,robux_unlimited').eq('id',true).maybeSingle()
+ const controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),7000);
+ function stockFailed(){
+  if(!modal.isConnected||modal.classList.contains('hidden'))return;
+  robuxStockUnavailable=true;
+  syncStoreMaintenance();
+ }
+ supabaseClient.from('store_inventory').select('robux_available,robux_unlimited').eq('id',true).maybeSingle().abortSignal(controller.signal)
   .then(({data,error})=>{
     if(!modal.isConnected||modal.classList.contains('hidden'))return;
-    if(error||!data){
-      const count=modal.querySelector('[data-robux-count]');
-      if(count)count.textContent='تعذر تحديث مخزون الروبوكس';
-      return;
-    }
+    if(error||!data){stockFailed();return;}
+    robuxStockUnavailable=false;
     const available=Math.max(0,Math.trunc(Number(data.robux_available)||0));
     const unlimited=data.robux_unlimited===true;
     const changed=!robuxStockLoaded||available!==robuxAvailable||unlimited!==robuxUnlimited;
     robuxAvailable=available;
     robuxUnlimited=unlimited;
     robuxStockLoaded=true;
+    syncStoreMaintenance();
     const packages=robuxPackagesForWallet(modal.dataset.checkoutWallet);
     const count=modal.querySelector('[data-robux-count]');
     if(count)count.textContent=robuxInventoryLabel(packages);
@@ -675,8 +738,9 @@ function refreshRobuxStockView(modal){
       const card=document.querySelector('#productGrid [data-game-open="roblox"] .game-tile-info small');
       if(card)card.textContent=unlimited?'شحن حسب الكمية':available>0?'متوفر '+available.toLocaleString('en-US')+' روبوكس':'غير متوفر';
     }
-  }).catch(()=>{});
+  }).catch(stockFailed).finally(()=>clearTimeout(timer));
 }
+syncStoreMaintenance();
 requestAnimationFrame(()=>refreshRobuxStockView(modal));
 if(robuxStockPoller)clearInterval(robuxStockPoller);
 robuxStockPoller=setInterval(()=>refreshRobuxStockView(modal),8000);

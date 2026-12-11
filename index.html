@@ -651,7 +651,7 @@
         };
         document.body.appendChild(script);
       }
-      loadApp('app.js?v=robux-libyana-1000-offer-1&remember-robux-one-tap-1&madar-packages-1&rank-privacy-toolbar-1&activity-ranks-1&order-product-photos-1&robux-bottom-sheet-1&robux-package-opening-r1&robux-art-910ce4e&typed-libyana-sender-20261207&checkout-account-required-20261206-2&ranking-name-visibility-20261206&copy-confirmation-20261204&notice-queue-20261204&smooth-dock-20261202&redeem-one-point-20261202&account-points-20261202&top-feedback-20261130&cf-cover-20261130&cloudflare-pro-20261130&general-review-20261130&review-form-state-20261130&review-actions-20261130&netflix-order-delivery-20261129',true);
+      loadApp('app.js?v=catalog-maintenance-20261211&robux-libyana-1000-offer-1&remember-robux-one-tap-1&madar-packages-1&rank-privacy-toolbar-1&activity-ranks-1&order-product-photos-1&robux-bottom-sheet-1&robux-package-opening-r1&robux-art-910ce4e&typed-libyana-sender-20261207&checkout-account-required-20261206-2&ranking-name-visibility-20261206&copy-confirmation-20261204&notice-queue-20261204&smooth-dock-20261202&redeem-one-point-20261202&account-points-20261202&top-feedback-20261130&cf-cover-20261130&cloudflare-pro-20261130&general-review-20261130&review-form-state-20261130&review-actions-20261130&netflix-order-delivery-20261129',true);
     }catch(e){showError('خطأ أثناء تشغيل المتجر: '+(e.message||e))}
   }
   var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
@@ -2238,6 +2238,14 @@ html body :is(#robuxModal,#robloxGamePage,#completeSupplierCatalog,#psnStoreScre
 #productGrid [data-game-open="roblox"] .game-tile-info small {
  display:none!important;
 }
+</style>
+<style id="l1017-catalog-maintenance">
+[data-catalog-maintenance]{margin:12px auto 16px;padding:16px;max-width:600px;border:1px solid #7657a7;border-radius:16px;background:#221b35;color:#fff;text-align:center;direction:rtl}
+[data-catalog-maintenance] strong{font-size:1.12rem}
+[data-catalog-maintenance] p{margin:5px 0 10px;color:#e2d9ef}
+[data-catalog-maintenance] button{min-height:44px;padding:7px 20px;border:1px solid #9d78ce;border-radius:12px;background:#563581;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+#robuxModal[data-catalog-status="maintenance"] .package-grid,#robuxModal[data-catalog-status="maintenance"] .robux-packages-help{display:none!important}
+html body #robuxModal[data-catalog-status="ready"] .package-grid:not(:has(.robux-package))::after{content:"لا توجد باقات متوفرة للعرض حاليًا.";grid-column:1/-1;text-align:center;padding:18px 10px;color:#e3d9f1}
 </style>
 <style id="l1017-available-packages-only">
 /* Use the existing availability signals; never alter prices, stock or checkout. */

@@ -556,7 +556,14 @@
     }catch(error){number.textContent='تعذر جلب الرقم';state.textContent='أعد المحاولة';state.className='tp-phone-state is-error'}
   }
   let directBusy=false;
-  window.L1017nDirectTransfer=Object.freeze({receiver:RECEIVER,prepare:async()=>{
+  window.L1017nDirectTransfer=Object.freeze({receiver:RECEIVER,check:async()=>{
+    const current=document.getElementById('tpReturnVerify');
+    if(!current?.dataset.requestId||!['pending','delayed'].includes(current.dataset.state))return false;
+    if(refreshBusy)return false;
+    refreshBusy=true;
+    try{await refreshRequest(current.dataset.requestId);return true}
+    finally{refreshBusy=false}
+  },prepare:async()=>{
     if(directBusy)return null;
     directBusy=true;chosen=true;
     try{await render();return host()?.querySelector('a.ussd-code')||null}

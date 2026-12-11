@@ -49,6 +49,11 @@
           'اضغط «حوّل» وأكّد من تطبيق الهاتف.',
           'تابع تأكيد الشحن في المحفظة.'
         ])+
+        topupMethod('manual','تحويل ليبيانا يدوي','يدوي',[
+          'سجّل رقمك والمبلغ.',
+          'حوّل من نفس الرقم إلى رقم المتجر.',
+          'اضغط «تحقّق من التحويل» بعد ما تحوّل.'
+        ])+
         topupMethod('cards','تعبئة كروت ليبيانا','كروت',[
           'اختار قيمة كرت ليبيانا.',
           'اكتب الرقم السري للكرت.',
@@ -67,7 +72,8 @@
       '<p class="dt-purple-message" id="dtPhoneStatus" role="status" aria-live="polite">اختار طريقة شحن ليبيانا أولًا.</p>'+
       '<div class="dt-transfer-actions"><button class="dt-purple-submit" id="dtConfirm" type="button"><svg class="dt-direct-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#l1017-icon-phone"></use></svg><span>متابعة الشحن</span><bdi class="dt-direct-amount" dir="rtl" hidden></bdi></button><button type="button" class="dt-manual-cancel" data-manual-back hidden>إلغاء</button></div>'+
       '<a class="dt-purple-fallback" id="dtFallback" hidden>فتح تطبيق الهاتف</a>'+
-      '<p id="dtManualInstructions" class="dt-manual-instructions" hidden>الطلب جاهز. حوّل من الرقم اللي كتبته وبنفس المبلغ، وبعدها تابع الحالة هنا.</p>'+
+      '<button type="button" class="btn btn-soft full-width dt-manual-verify" id="dtManualVerify" hidden>تحقّق من التحويل</button>'+
+      '<p id="dtManualInstructions" class="dt-manual-instructions" hidden>الطلب جاهز. حوّل من الرقم اللي كتبته وبنفس المبلغ، وبعدها اضغط «تحقّق من التحويل». ما تعاودش التحويل لو تأخّر التأكيد.</p>'+
     '</section>'+
     '<details class="dt-card dt-purple-guide dt-recharge-guide"><summary id="dtPurpleGuideTitle">كيف نشحن؟</summary>'+
       '<div class="dt-recharge-head"><span class="dt-recharge-head-icon" aria-hidden="true">'+svg('wallet')+'</span><div><h3>طريقة الشحن</h3><p>اتبع الخطوات بالترتيب لشحن محفظتك بليبيانا</p></div><span class="dt-recharge-count">4 خطوات</span></div>'+
@@ -96,6 +102,10 @@
   const methodMenu=panel.querySelector('.dt-topup-methods');
   const transferDetails=panel.querySelector('#dtTransferDetails');
   const manualInstructions=panel.querySelector('#dtManualInstructions');
+  const verify=panel.querySelector('#dtManualVerify');
+  let verifying=false;
+  const verifierState=()=>document.getElementById('tpReturnVerify')?.dataset.state;
+  const waitingVerification=()=>['pending','delayed'].includes(verifierState());
   const guide=panel.querySelector('.dt-purple-guide');
   const transferTitle=panel.querySelector('#dtPurpleTitle');
   const transferSubtitle=panel.querySelector('.dt-transfer-heading-copy p');
@@ -187,8 +197,35 @@
     refreshDirectAction();
     const ready=Boolean(prepared?.link?.isConnected);
     fallback.hidden=!method||isManual()||!ready;
-    manualInstructions.hidden=!isManual()||!ready;
-    copy.disabled=busy||(isManual()&&!ready);
+    manualInstructions.hidden=!isManual()||!ready||!waitingVerification();
+    copy.disabled=busy||(isManual()&&(!ready||verifierState()==='approved'||verifierState()==='rejected'));
+    syncVerifyAction();
+  }
+  function syncVerifyAction(){
+    const show=isManual()&&waitingVerification();
+    verify.hidden=!show;
+    confirm.hidden=show;
+    verify.disabled=verifying;
+    const label=verifying?'جاري التحقق…':'تحقّق من التحويل';
+    if(verify.textContent!==label)verify.textContent=label;
+  }
+  verify.addEventListener('click',async()=>{
+    if(!isManual()||!waitingVerification()||verifying)return;
+    if(typeof window.L1017nDirectTransfer?.check!=='function'){
+      message('حدّث الصفحة لمتابعة التحقق. ما تعاودش التحويل.','error');
+      return;
+    }
+    verifying=true;syncVerifyAction();
+    try{
+      await window.L1017nDirectTransfer.check();
+      if(waitingVerification())message('تقدر تتابع نتيجة التحقق هنا. ما تعاودش التحويل.','');
+    }finally{verifying=false;syncVerifyAction();}
+  });
+  new MutationObserver(syncVerifyAction).observe(form,{childList:true,subtree:true,attributes:true,attributeFilter:['data-state']});
+  function refreshAfterExistingManual(){
+    if(!isManual()||!waitingVerification())return false;
+    message('عندك تحويل قيد التحقق. تابع حالته وما تعاودش التحويل.','');
+    syncVerifyAction();verify.focus();return true;
   }
   function updateTopupScreen(){
     const page=form.closest('#topupDedicatedPage');
@@ -246,7 +283,7 @@
     amountLabel.textContent=manual?'مبلغ التحويل':'المبلغ المحوّل';
     enteredAmount.placeholder=manual?'0':'مثال: 10';
     if(manual)senderField.before(receiverField);
-    else fallback.after(receiverField);
+    else senderField.after(receiverField);
     refreshMethodActions();
     if(!confirm.disabled)confirm.querySelector('span').textContent=actionLabel();
     if(!prepared&&!document.getElementById('dtInlineTopupStatus'))message(helperText(),'');
@@ -410,6 +447,7 @@
       else refreshMethodActions();
       return;
     }
+    if(refreshAfterExistingManual())return;
     const chosenMethod=method;
     busy=true;confirm.disabled=true;
     methodButtons.forEach(button=>{button.disabled=true});

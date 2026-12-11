@@ -1534,3 +1534,11 @@ html,body{
 #topupDedicatedPage details > summary:focus-visible{outline:2px solid #d4bcff;outline-offset:2px}
 
 #topupDedicatedPage .dt-purple-form:has(#dtInlineTopupStatus[data-state="approved"]) .dt-direct-amount{display:none!important}
+
+/* Manual transfer uses the same inline verification as a dialed transfer. */
+#topupDedicatedPage .dt-manual-verify[hidden],
+#topupDedicatedPage #dtConfirm[hidden]{display:none!important}
+#topupDedicatedPage #topupForm .dt-manual-verify:not([hidden]){
+  display:flex;align-items:center;justify-content:center;min-height:46px;
+  width:100%;margin-block:12px 0;border-radius:14px;font-weight:700
+}

@@ -1498,3 +1498,39 @@ html,body{
 #topupDedicatedPage #dtSender:focus-visible { outline: 2px solid #acdfc7; outline-offset: 2px; }
 #topupDedicatedPage #dtSender[aria-invalid="true"] { border-color: #f18d87; }
 #topupDedicatedPage #dtSenderHint { margin: 4px 0 0; color: #c5bed5; font-size: .8125rem; }
+
+/* Compact Libyana checkout; the existing transfer and verifier remain unchanged. */
+#topupDedicatedPage .dt-quick-saved{
+ display:flex;align-items:center;gap:8px;min-width:0;padding:4px 8px 4px 4px;
+ background:#22294a;border:1px solid #7465a8;border-radius:13px;color:#eee7ff;
+}
+#topupDedicatedPage .dt-quick-saved bdi{font-weight:800;letter-spacing:.03em}
+#topupDedicatedPage .dt-quick-saved span{font-size:11px;color:#c8bfde}
+#topupDedicatedPage .dt-quick-saved button{margin-inline-start:auto}
+#topupDedicatedPage .dt-quick-saved button,
+#topupDedicatedPage .dt-quick-amounts button{
+ min-height:44px;padding:5px 7px;border-radius:10px;border:1px solid #6d5c99;
+ background:#211e3b;color:#f4ecff;font:inherit;font-size:12px;font-weight:700;cursor:pointer;
+}
+#topupDedicatedPage .dt-quick-amounts{
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.35fr);
+ gap:5px;margin:2px 0 12px;
+}
+#topupDedicatedPage .dt-quick-amounts button[aria-pressed="true"]{
+ background:#634694;border-color:#bf9df8;color:white;
+}
+#topupDedicatedPage .dt-quick-manual{margin:9px 0}
+#topupDedicatedPage .dt-quick-manual summary,
+#topupDedicatedPage .dt-purple-guide > summary{
+ color:#ddd0f6;font-weight:700;cursor:pointer;padding-block:8px;min-height:28px;
+}
+#topupDedicatedPage .dt-quick-manual-tip{font-size:12px;line-height:1.6;color:#c8bfde}
+#topupDedicatedPage .dt-purple-guide > .dt-recharge-head{display:none!important}
+#topupDedicatedPage .dt-quick-saved[hidden],
+#topupDedicatedPage #dtSender[hidden],
+#topupDedicatedPage #dtSenderHint[hidden],
+#topupDedicatedPage.libyana-manual-active .dt-quick-amounts{display:none!important}
+#topupDedicatedPage button:is(.dt-quick-change,[data-quick-amount]):focus-visible,
+#topupDedicatedPage details > summary:focus-visible{outline:2px solid #d4bcff;outline-offset:2px}
+
+#topupDedicatedPage .dt-purple-form:has(#dtInlineTopupStatus[data-state="approved"]) .dt-direct-amount{display:none!important}

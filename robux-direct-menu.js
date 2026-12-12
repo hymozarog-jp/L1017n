@@ -9,7 +9,7 @@
     if(wallet!=='libyana')return;
     const packages=robuxPackagesForWallet(wallet);
     const base=packages.find(pack=>String(pack.id)===tile.dataset.robux);
-    if(!base)return;
+    if(!base||base.product_key===robuxDayOfferKey)return;
     const baseQuantity=Number(base.amount);
     const home=modal.querySelector('.robux-store-box');
     if(!home)return;
@@ -46,7 +46,7 @@
       status.textContent='جاري تحديث الكمية…';
       let custom;
       try{
-        const fixed=next===1?base:packages.find(pack=>Number(pack.amount)===quantity);
+        const fixed=next===1?base:packages.find(pack=>Number(pack.amount)===quantity&&pack.product_key!==robuxDayOfferKey);
         let total=Number(fixed?.price);
         let id=String(fixed?.id||'');
         if(!fixed){

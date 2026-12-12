@@ -1,6 +1,6 @@
 (function(){
   var s=document.createElement('script');
-  s.src='legacy-app.js?v=catalog-maintenance-20261211&robux-libyana-1000-offer-1&remember-robux-one-tap-1&madar-packages-1&order-product-photos-1&robux-bottom-sheet-1&robux-art-5e3d56b&checkout-account-required-20261206-2&store-names-20261206&copy-confirmation-20261204&notice-queue-20261204&smooth-dock-20261202&cf-cover-20261130&cloudflare-pro-20261130&netflix-order-delivery-20261129';
+  s.src='legacy-app.js?robux-day-offer-20261212=1&v=catalog-maintenance-20261211&robux-libyana-1000-offer-1&remember-robux-one-tap-1&madar-packages-1&order-product-photos-1&robux-bottom-sheet-1&robux-art-5e3d56b&checkout-account-required-20261206-2&store-names-20261206&copy-confirmation-20261204&notice-queue-20261204&smooth-dock-20261202&cf-cover-20261130&cloudflare-pro-20261130&netflix-order-delivery-20261129';
   s.onerror=function(){console.error('تعذر تحميل وظائف المتجر')};
   s.onload=function(){
     var auto=document.createElement('script');

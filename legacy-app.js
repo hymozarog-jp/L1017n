@@ -664,8 +664,13 @@ async function renderOrders(){
 }
 
 const robuxPackageArt=new Map([25,50,100].map(amount=>[amount,'game-covers/packages/robux-'+amount+'.webp']));
+const robuxDayOfferKey='robux-promo-100-day-20261212';
+function isLiveRobuxDayOffer(pack){
+ return pack.product_key===robuxDayOfferKey&&Number(pack.amount)===100&&Number(pack.price)===14
+  &&Date.now()<Date.parse(pack.created_at)+86400000;
+}
 function robuxPackagesForWallet(wallet){
- const packs=products.filter(p=>p.active!==false&&String(p.game||'').toLowerCase()==='roblox'&&!String(p.product_key||'').startsWith('robux-promo-')).sort((a,b)=>Number(a.amount)-Number(b.amount));
+ const packs=products.filter(p=>p.active!==false&&String(p.game||'').toLowerCase()==='roblox'&&(!String(p.product_key||'').startsWith('robux-promo-')||(wallet!=='almadar'&&isLiveRobuxDayOffer(p)))).sort((a,b)=>Number(a.amount)-Number(b.amount)||Number(b.product_key===robuxDayOfferKey)-Number(a.product_key===robuxDayOfferKey));
  if(wallet!=='almadar')return packs;
  return packs.filter(pack=>pack.product_key==='robux-'+Number(pack.amount)&&Number(pack.price)>0)
   .map(pack=>({...pack,price:madarRobuxPackagePrice(pack),isMadar:true}));
@@ -677,6 +682,9 @@ function madarRobuxPackagePrice(pack){
  return Math.round(Math.round(price*100)*4/3)/100;
 }
 function robuxCardDiscount(pack, wallet){
+ if(wallet!=='almadar'&&isLiveRobuxDayOffer(pack)){
+  return '<span class="robux-price-off"><del>15.00 د.ل</del><span>عرض اليوم · مرة لكل حساب</span></span>';
+ }
  const current=Number(pack.price), previous=149;
  if(wallet==='almadar'||pack.isMadar||pack.product_key!=='robux-1000'||current!==135)return '';
  const percent=((previous-current)*100/previous).toFixed(1);
@@ -896,6 +904,8 @@ await loadProducts();await renderWallet();
 if(handledBySheet)return;
 if(orderId)window.L1017nJustPlacedOrderId=String(orderId);switchView('orders');toast('تم إنشاء طلب '+p.name+' وخصم المبلغ من المحفظة.')}catch(err){console.error('create_purchase_order failed:',err);if(handledBySheet)return;const message=String(err?.message||err?.details||err?.hint||'خطأ غير معروف');
 function checkoutErrorMessage(message){
+  if(/day_robux_offer_used/.test(message))return 'استخدمت العرض قبل. تقدر تختار الباقة العادية بـ15 د.ل.';
+  if(/day_robux_offer_ended/.test(message))return 'انتهى العرض. ارجع للباقات وشوف السعر الحالي.';
   if(!box.closest('.l1017-robux-sheet'))return 'فشل إنشاء الطلب: '+message;
   if(/انتهت مهلة الاتصال|fetch|network/i.test(message))return 'ما قدرناش نتأكد من نتيجة الطلب. راجع «طلباتي» قبل المحاولة من جديد.';
   return 'تعذّر إنشاء الطلب. حاول مرة ثانية.';

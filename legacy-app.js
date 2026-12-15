@@ -315,6 +315,19 @@ async function renderOrders(){
    if(['approved','processing','in_processing','fulfilling','in_progress'].includes(x.status))return 1;
    return 0;
  };
+ // This is only a display of the completed order's original recipient, not the saved profile username.
+ const deliveredRobuxRecipient=x=>{
+   if(x.kind!=='purchase'||x.status!=='completed')return '';
+   const product=categories.get(String(x.product_id));
+   const game=String(product?.game||'').trim().toLowerCase();
+   const key=String(product?.product_key||'').trim();
+   const name=String(x.product_name||'').trim();
+   if(game&&game!=='roblox')return '';
+   if(!/^robux(?:-|$)/i.test(key)&&!/^(?:[0-9٠-٩]+\s*(?:robux|روبوكس)|(?:robux|روبوكس)\s*[0-9٠-٩]+)$/i.test(name))return '';
+   const recipient=String(x.roblox_username||'').trim();
+   return /^[A-Za-z0-9_]{3,20}$/.test(recipient)&&!['DIGITAL_CODE','NETFLIX_MANUAL','CLOUDFLARE_MANUAL'].includes(recipient.toUpperCase())?recipient:'';
+ };
+ const robuxDeliveryMarkup=recipient=>'تم التسليم إلى <bdi dir="ltr">@'+escapeHtml(recipient)+'</bdi>';
  const tabs='<div class="orders-filter-tabs" role="group" aria-label="تصفية الطلبات"><button class="active" type="button" data-order-filter="all">الكل</button><button type="button" data-order-filter="pending">قيد التنفيذ</button><button type="button" data-order-filter="completed">مكتمل</button><button type="button" data-order-filter="refunded">مسترجع / مرفوض</button></div>';
  const manualOrders=new Map();
  const cards=orders.map(x=>{
@@ -323,6 +336,7 @@ async function renderOrders(){
      details=escapeHtml(x.kind==='topup'?'شحن محفظة':(x.roblox_username==='DIGITAL_CODE'?'كود رقمي تم تسليمه':(x.roblox_username==='NETFLIX_MANUAL'?'اشتراك نتفلكس':x.roblox_username==='CLOUDFLARE_MANUAL'?'اشتراك Cloudflare Pro':x.roblox_username?'@'+x.roblox_username:'طلب شراء'))),
      note=(x.kind==='topup'?visibleCustomerTopupNote(x.admin_note):String(x.admin_note||''))?'<p class="orders-card-note">'+escapeHtml(x.kind==='topup'?visibleCustomerTopupNote(x.admin_note):x.admin_note)+'</p>':'';
    const product=categories.get(String(x.product_id))||null;
+   const deliveredTo=deliveredRobuxRecipient(x);
    const manual=!!(x.kind==='purchase'&&g==='pending'&&x.roblox_username!=='DIGITAL_CODE'&&handover
      && (product?handover.isManualProduct(product.game,product.product_key)
        :/MM2|Murder Mystery 2|steal a brainrot|ماب السرقة/i.test(x.product_name||'')));
@@ -359,7 +373,7 @@ async function renderOrders(){
      +'</svg>';
    const orderImage=x.kind==='topup'&&x.method==='libyana'?libyanaDrawing
      :icon(x)+(art?.src?'<img class="orders-product-art" src="'+escapeHtml(art.src)+'" alt="" loading="lazy" decoding="async" width="56" height="56" onerror="this.remove()">':'');
-   return '<article class="orders-modern-card" data-order-id="'+escapeHtml(x.id)+'" data-order-status="'+g+'" data-visual-state="'+visualState+'" data-order-phase="'+(x.status==='approved'?'approved':g==='completed'?'delivered':g==='refunded'?'closed':'waiting')+'"><div class="orders-game-icon '+(x.kind==='topup'?'orders-icon-topup ':'')+(art?art.style:'')+'">'+orderImage+(art?.src?'':parcelChip)+'</div><div class="orders-card-main"><div class="orders-card-title">'+title+'</div><div class="orders-card-meta">'+date(x)+' · '+escapeHtml(orderTime(x))+' · '+details+'</div><div class="orders-card-id">#'+escapeHtml(x.id.slice(0,8).toUpperCase())+'</div>'+note+(codeMap.has(x.id)?'<button type="button" class="btn btn-soft" data-order-code="'+escapeHtml(x.id)+'">'+uiIcon('key')+' عرض الكود</button>':'')+'</div><div class="orders-card-side"><strong>'+amount+' <small>د.ل</small></strong><span class="orders-status orders-status-'+g+'">'+stateEmblem+'<span class="orders-status-label">'+escapeHtml(status(x))+'</span></span></div>'+contact+'</article>';
+   return '<article class="orders-modern-card" data-order-id="'+escapeHtml(x.id)+'" data-order-status="'+g+'" data-visual-state="'+visualState+'" data-order-phase="'+(x.status==='approved'?'approved':g==='completed'?'delivered':g==='refunded'?'closed':'waiting')+'"><div class="orders-game-icon '+(x.kind==='topup'?'orders-icon-topup ':'')+(art?art.style:'')+'">'+orderImage+(art?.src?'':parcelChip)+'</div><div class="orders-card-main"><div class="orders-card-title">'+title+'</div><div class="orders-card-meta">'+date(x)+' · '+escapeHtml(orderTime(x))+(deliveredTo?'':' · '+details)+'</div>'+(deliveredTo?'<div class="orders-card-meta orders-card-delivery" style="white-space:normal;overflow-wrap:anywhere">'+robuxDeliveryMarkup(deliveredTo)+'</div>':'')+'<div class="orders-card-id">#'+escapeHtml(x.id.slice(0,8).toUpperCase())+'</div>'+note+(codeMap.has(x.id)?'<button type="button" class="btn btn-soft" data-order-code="'+escapeHtml(x.id)+'">'+uiIcon('key')+' عرض الكود</button>':'')+'</div><div class="orders-card-side"><strong>'+amount+' <small>د.ل</small></strong><span class="orders-status orders-status-'+g+'">'+stateEmblem+'<span class="orders-status-label">'+escapeHtml(status(x))+'</span></span></div>'+contact+'</article>';
  }).join('');
  // Close any visible native dialog before regenerating the list on status refresh.
  root.querySelectorAll('.orders-view-dialog[open]').forEach(dialog=>dialog.close());
@@ -375,8 +389,9 @@ async function renderOrders(){
  [...root.querySelectorAll('.orders-modern-card')].forEach((card,index)=>{
    const order=orders[index],state=group(order),progress=stageFor(order);
    const topup=order.kind==='topup';
+   const deliveredTo=deliveredRobuxRecipient(order);
    const headline=state==='refunded'?(order.status==='rejected'?'مرفوض':'مسترجع')
-     :progress===2?'تم التنفيذ':progress===1?'تم القبول'
+     :progress===2?(deliveredTo?'تم التسليم':'تم التنفيذ'):progress===1?'تم القبول'
      :omnexByOrder.has(String(order.id))?'قيد الانتظار':'تم الاستلام';
    let caption=order.status==='approved'
      ?(topup?'تم قبول طلب شحن المحفظة وإضافة الرصيد.':'تم قبول طلب الشراء، ولم يتم التسليم بعد.')
@@ -403,7 +418,7 @@ async function renderOrders(){
      else caption='طلبك قيد الانتظار لدى المورد. نعرض لك الكود فور تأكيد تسليمه.';
    }
    // Source statuses only: intermediate phases are not silently assumed to happen.
-   const stageNames=['تم الاستلام','تم القبول','تم التنفيذ'];
+   const stageNames=['تم الاستلام','تم القبول',deliveredTo?'تم التسليم':'تم التنفيذ'];
    const stageCount=stageNames.length;
    const stageMarkup='<div class="orders-track-steps" data-stage-count="'+stageCount+'" aria-label="مراحل الطلب" style="--track-progress:'+(progress*50)+'%">'
      +stageNames.map((name,i)=>'<span class="orders-track-step '+(i<=progress?'is-on ':'')+(i===progress?'is-current':'')+'">'
@@ -425,7 +440,7 @@ async function renderOrders(){
      +(order.status==='approved'||state==='completed'?check:state==='refunded'?(order.status==='rejected'?decline:clock):hourglass)
      +'</span><div class="orders-track-heading"><span class="orders-track-eyebrow">حالة الطلب</span>'
      +'<strong class="orders-track-title">'+escapeHtml(headline)+'</strong></div></div>'
-     +'<p class="orders-track-note">'+escapeHtml(caption)+'</p>'
+     +'<p class="orders-track-note">'+(deliveredTo?robuxDeliveryMarkup(deliveredTo):escapeHtml(caption))+'</p>'
      +stageMarkup
      +'<button type="button" class="orders-track-refresh" data-order-refresh="'+escapeHtml(String(order.id))+'">'
      +refresh+' تحديث الحالة</button></div>';

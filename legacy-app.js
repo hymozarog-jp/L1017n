@@ -1081,11 +1081,11 @@ function normalizeStoreAccountName(value){
  const name=typeof value==='string'?value.trim().replace(/\s+/g,' '):'';
  return /\p{L}/u.test(name)&&!name.includes('@')&&!/^(?:مستخدم|متسوق(?:\s+المركز\s+\d+|[0-9a-f]{12,14})?)$/iu.test(name)?name:'';
 }
-function storeSavedAccountName(user){
+function storeSavedAccountName(user,{allowHandle=true}={}){
  const meta=user.user_metadata||{};
  const google=user.identities?.find(identity=>identity.provider==='google')?.identity_data||{};
  const savedNickname=storeLegacyProfileName?.userId===user.id?storeLegacyProfileName.nickname:'';
- return [meta.full_name,meta.name,google.full_name,google.name,meta.display_name,meta.nickname,meta.username,meta.given_name,google.given_name,savedNickname]
+ return [meta.full_name,meta.name,google.full_name,google.name,meta.display_name,meta.nickname,allowHandle?meta.username:null,meta.given_name,google.given_name,savedNickname]
   .map(normalizeStoreAccountName).find(Boolean)||'';
 }
 function storeAccountDisplayName(user,fallback='مستخدم'){
@@ -1114,7 +1114,7 @@ async function loadStoreLegacyProfileName(user){
 }
 function checkRequiredAccountName(user){
  const check=++requiredAccountNameCheck;
- if(!user||storeSavedAccountName(user)||$('#requiredAccountName')?.dataset.userId===user.id){
+ if(!user||storeSavedAccountName(user,{allowHandle:false})||$('#requiredAccountName')?.dataset.userId===user.id){
   syncRequiredAccountName(user);
   return;
  }
@@ -1542,7 +1542,7 @@ document.addEventListener('click',async e=>{if(e.target.closest('[data-show-topu
 // reads, payments and mutations still run with server-authenticated Supabase RLS.
 function syncRequiredAccountName(user){
  const recoveryOpen=$('#passwordRecoveryModal:not(.hidden)')||$('#passwordRecoveryCodeDialog[open]');
- const needsName=Boolean(user&&!RECOVERY_LINK&&!recoveryOpen&&!storeSavedAccountName(user));
+ const needsName=Boolean(user&&!RECOVERY_LINK&&!recoveryOpen&&!storeSavedAccountName(user,{allowHandle:false}));
  let dialog=$('#requiredAccountName');
  if(dialog&&(!needsName||dialog.dataset.userId!==user.id)){
   if(dialog.open)dialog.close();
@@ -1557,10 +1557,10 @@ function syncRequiredAccountName(user){
  dialog.setAttribute('aria-labelledby','requiredAccountNameTitle');
  dialog.innerHTML='<form>'
   +'<span class="account-name-initial" aria-hidden="true">م</span>'
-  +'<h2 id="requiredAccountNameTitle">كمّل اسم حسابك</h2>'
+  +'<h2 id="requiredAccountNameTitle">أضف اسم عرض لحسابك</h2>'
   +'<label for="requiredAccountNameInput">اسمك في المتجر</label>'
-  +'<input id="requiredAccountNameInput" name="name" autocomplete="name" dir="auto" required minlength="2" maxlength="60" placeholder="مثلاً محمد" autofocus>'
-  +'<p class="form-note">تقدر تختار إظهار اسمك من إعدادات خصوصية التصنيف.</p>'
+  +'<input id="requiredAccountNameInput" name="name" autocomplete="nickname" dir="auto" required minlength="2" maxlength="60" placeholder="مثلاً محمد" autofocus>'
+  +'<p class="form-note">اختار اسم تبي تستخدمه في المتجر. حفظ الاسم ما يغيّرش إعدادات خصوصية التصنيف.</p>'
   +'<p role="status" aria-live="polite"></p>'
   +'<button type="submit" class="btn btn-primary">حفظ ومتابعة</button>'
   +'<button type="button" class="btn btn-soft" data-name-sign-out>تسجيل الخروج</button></form>';
@@ -1585,7 +1585,7 @@ function syncRequiredAccountName(user){
   status.textContent='جاري حفظ الاسم…';
   try{
    const {data,error}=await supabaseClient.auth.updateUser({data:{full_name:name}});
-   if(error||data?.user?.id!==user.id)throw new Error('name_save_failed');
+   if(error||data?.user?.id!==user.id||normalizeStoreAccountName(data.user.user_metadata?.full_name)!==name)throw new Error('name_save_failed');
    if(dialog.isConnected)showKnownSessionQuickly(data.user);
   }catch(_){
    if(dialog.isConnected)status.textContent='تعذّر حفظ الاسم. حاول مرة ثانية.';

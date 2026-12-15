@@ -651,7 +651,7 @@
         };
         document.body.appendChild(script);
       }
-      loadApp('app.js?robux-day-offer-20261212=1&account-name-reminder-20261215=1&manual-check-20261211=1&v=rank-one-control-20261211&catalog-maintenance-20261211&robux-libyana-1000-offer-1&remember-robux-one-tap-1&madar-packages-1&rank-privacy-toolbar-1&activity-ranks-1&order-product-photos-1&robux-bottom-sheet-1&robux-package-opening-r1&robux-art-910ce4e&typed-libyana-sender-20261207&checkout-account-required-20261206-2&ranking-name-visibility-20261206&copy-confirmation-20261204&notice-queue-20261204&smooth-dock-20261202&redeem-one-point-20261202&account-points-20261202&top-feedback-20261130&cf-cover-20261130&cloudflare-pro-20261130&general-review-20261130&review-form-state-20261130&review-actions-20261130&netflix-order-delivery-20261129',true);
+      loadApp('app.js?robux-day-offer-20261212=1&robux-continue-20261215=1&account-name-reminder-20261215=1&manual-check-20261211=1&v=rank-one-control-20261211&catalog-maintenance-20261211&robux-libyana-1000-offer-1&remember-robux-one-tap-1&madar-packages-1&rank-privacy-toolbar-1&activity-ranks-1&order-product-photos-1&robux-bottom-sheet-1&robux-package-opening-r1&robux-art-910ce4e&typed-libyana-sender-20261207&checkout-account-required-20261206-2&ranking-name-visibility-20261206&copy-confirmation-20261204&notice-queue-20261204&smooth-dock-20261202&redeem-one-point-20261202&account-points-20261202&top-feedback-20261130&cf-cover-20261130&cloudflare-pro-20261130&general-review-20261130&review-form-state-20261130&review-actions-20261130&netflix-order-delivery-20261129',true);
     }catch(e){showError('خطأ أثناء تشغيل المتجر: '+(e.message||e))}
   }
   var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
@@ -713,6 +713,8 @@ document.addEventListener('click',async function(e){
 </script>
 <style>
 #walletView #topupForm{display:none!important}
+#insufficientBalanceDialog .balance-shortfall{margin:0 0 12px;color:#e7d8ff;line-height:1.5}
+:is(#topupDedicatedPage,#madarTopupDialog) .robux-topup-review{display:block;margin:12px auto 0;max-width:36rem}
 /* Prevent stale customer-journey scripts from showing the old big green guide. */
 #topupDedicatedPage #gbWalletGuide,#walletView #gbWalletGuide,#topupDedicatedPage .tp-steps{display:none!important}
 #topupDedicatedPage{position:fixed!important;inset:0!important;z-index:999990!important;background:#0b1510!important;overflow-y:auto!important;overscroll-behavior:contain;padding:calc(20px + env(safe-area-inset-top)) 16px calc(45px + env(safe-area-inset-bottom))!important;box-sizing:border-box!important;direction:rtl}
@@ -722,8 +724,8 @@ document.addEventListener('click',async function(e){
 </style>
 <script>
 (function(){
-function openDedicatedTopup(){
-  var selectedWallet=window.L1017nPrimaryWallets?.getSelected?.();
+function openDedicatedTopup(options){
+  var selectedWallet=options?.wallet==='libyana'?'libyana':window.L1017nPrimaryWallets?.getSelected?.();
   if(selectedWallet==='madar'){
     if(typeof window.openMadarTopup==='function')window.openMadarTopup();
     else if(typeof window.toast==='function')window.toast('تعذّر فتح شحن المدار. حدّث الصفحة وحاول مرة ثانية.');
@@ -1255,7 +1257,7 @@ window.openDedicatedTopup=openDedicatedTopup;
 #robuxPurchaseScreen.robux-direct-menu :is(button,input):focus-visible{outline:2px solid #d1c0ff;outline-offset:2px}
 #robuxPurchaseScreen.robux-direct-menu #purchaseForm>.form-note:first-of-type{display:block!important;margin:0!important;font-size:12px!important;color:#c4cddf!important;line-height:1.55!important}
 </style>
-<script src="robux-direct-menu.js?robux-day-offer-20261212=1&v=robux-order-eta-1&robux-keyboard-fit-1&checkout-account-required-20261206&repeat-pack-in-checkout-20261204&checkout-sheet-20261118&compact-checkout-20261110-1&custom-qty-20261108-1"></script>
+<script src="robux-direct-menu.js?robux-day-offer-20261212=1&robux-repeat-20261215=1&v=robux-order-eta-1&robux-keyboard-fit-1&checkout-account-required-20261206&repeat-pack-in-checkout-20261204&checkout-sheet-20261118&compact-checkout-20261110-1&custom-qty-20261108-1"></script>
 <script>
 (function(){
   const form=document.getElementById('topupForm');
@@ -1653,7 +1655,7 @@ html body #robuxPurchaseScreen.l1017-robux-sheet .robux-sheet-footer #submitRobl
 }
 </style>
 <link rel="stylesheet" href="insufficient-balance.css?v=2">
-<script src="insufficient-balance.js?v=2&madar-wallet=1" defer></script>
+<script src="insufficient-balance.js?v=2&madar-wallet=1&robux-continue-20261215=1" defer></script>
 <link rel="stylesheet" href="package-art.css?v=1">
 <style id="public-review-actions-style">
 #l1017PublicReviews .crr-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px auto 0;width:min(100%,460px)}

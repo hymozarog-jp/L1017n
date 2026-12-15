@@ -225,7 +225,7 @@ async function renderOrders(){
    return;
  }
  const [pr,tr,verifiedTopups,omnexReceipts]=await Promise.all([
-  supabaseClient.from('purchase_orders').select('id,product_id,product_name,total_amount,roblox_username,status,created_at,admin_note').eq('user_id',user.id).order('created_at',{ascending:false}).limit(50),
+  supabaseClient.from('purchase_orders').select('id,product_id,product_name,amount,total_amount,roblox_username,status,created_at,admin_note').eq('user_id',user.id).order('created_at',{ascending:false}).limit(50),
   supabaseClient.from('topup_requests').select('id,amount,method,transfer_reference,status,created_at,admin_note').eq('user_id',user.id).order('created_at',{ascending:false}).limit(50),
   // A dial-code tap only creates an internal payment intent. Require a linked
   // carrier receipt or approved top-up before listing it as a customer order.
@@ -253,7 +253,7 @@ async function renderOrders(){
  if(productIds.length){
    try{
      const {data:linked,error:lookupError}=await supabaseClient.from('products')
-       .select('id,game,product_key,image_url').in('id',productIds);
+       .select('id,game,product_key,image_url,amount').in('id',productIds);
      if(!lookupError)(linked||[]).forEach(p=>categories.set(String(p.id),p));
    }catch(err){console.warn('[orders/handover] Product lookup failed',err)}
  }
@@ -542,6 +542,76 @@ async function renderOrders(){
    }
    modal.append(heading,details);
    card.append(mini,modal);
+   const orderedProduct=categories.get(String(order.product_id));
+   const orderUsername=String(order.roblox_username||'').trim();
+   if(order.kind==='purchase'&&order.status==='completed'&&
+      String(orderedProduct?.game||'').toLowerCase()==='roblox'&&
+      Number(order.amount)>0&&Number(order.amount)===Number(orderedProduct.amount)&&
+      /^[A-Za-z0-9_]{3,20}$/.test(orderUsername)){
+     const repeat=document.createElement('button');
+     repeat.type='button';
+     repeat.className='btn btn-primary full-width';
+     repeat.textContent='اشحن نفس الباقة';
+     const status=document.createElement('p');
+     status.className='form-note';
+     status.setAttribute('role','status');
+     repeat.addEventListener('click',async()=>{
+       if(repeat.disabled)return;
+       repeat.disabled=true;
+       status.textContent='جاري التحقق من السعر والتوفر…';
+       const stillOpen=()=>repeat.isConnected&&modal.open&&!document.getElementById('ordersView')?.classList.contains('hidden');
+       try{
+         const refresh=loadProducts();
+         const expectedVersion=catalogLoadVersion;
+         await refresh;
+         if(!stillOpen())return;
+         if(catalogLoadVersion!==expectedVersion||catalogState!=='ready'||!robuxStockLoaded||robuxStockUnavailable){
+           status.textContent='تعذّر التحقق من السعر والتوفر. جرّب مرة ثانية.';
+           return;
+         }
+         const activeUser=await currentUser();
+         if(!stillOpen())return;
+         if(activeUser?.id!==user.id){
+           status.textContent='سجّل الدخول بحسابك لفتح نفس الباقة.';
+           return;
+         }
+         if(catalogLoadVersion!==expectedVersion||catalogState!=='ready'||robuxStockUnavailable){
+           status.textContent='تعذّر التحقق من السعر والتوفر. جرّب مرة ثانية.';
+           return;
+         }
+         const wallet=document.body.dataset.checkoutWallet;
+         const pack=robuxPackagesForWallet(wallet).find(candidate=>String(candidate.id)===String(order.product_id));
+         if(!pack||Number(pack.amount)!==Number(order.amount)||!(Number(pack.price)>0)||!canBuyRobuxPackage(pack)){
+           status.textContent='نفس الباقة غير متوفرة حاليًا في المحفظة المختارة.';
+           return;
+         }
+         if(typeof window.L1017nOpenRobuxOrderRepeat!=='function'){
+           status.textContent='تعذّر فتح الشراء. حدّث الصفحة وجرّب مرة ثانية.';
+           return;
+         }
+         openRobuxPackages();
+         const picker=document.getElementById('robuxModal');
+         const tile=[...(picker?.querySelectorAll('.robux-package[data-robux]')||[])]
+           .find(candidate=>candidate.dataset.robux===String(pack.id)&&!candidate.disabled);
+         if(!tile){
+           closeRobuxPackages();
+           status.textContent='تعذّر فتح نفس الباقة. جرّب مرة ثانية.';
+           return;
+         }
+         closeOrder();
+         if(!await window.L1017nOpenRobuxOrderRepeat(tile,orderUsername)){
+           closeRobuxPackages();
+           if(card.isConnected){openOrder();status.textContent='تعذّر فتح نفس الباقة. جرّب مرة ثانية.';}
+         }
+       }catch(_){
+         if(stillOpen())status.textContent='تعذّر التحقق من الباقة. جرّب مرة ثانية.';
+       }finally{
+         repeat.disabled=false;
+         if(status.textContent==='جاري التحقق من السعر والتوفر…')status.textContent='';
+       }
+     });
+     actions.append(repeat,status);
+   }
    const openOrder=()=>{
      if(modal.open)return;
      try{
@@ -888,7 +958,31 @@ async function verifyRobuxAccount(savedLookup){
 }
 verifyBtn.addEventListener('click',()=>void verifyRobuxAccount());
 mountRememberedRobuxAccount(input,verifyRobuxAccount);
-box.querySelector('#purchaseForm').addEventListener('submit',async e=>{e.preventDefault();if(!verifiedUsername||!verifiedUserId||input.value.trim().toLowerCase()!==verifiedUsername.toLowerCase()){toast('تحقق من حساب Roblox أولاً');result.textContent='تحقق من حساب Roblox أولاً.';result.className='roblox-verify-result error';return}let handledBySheet=false;submit.disabled=true;submit.textContent='جاري إنشاء الطلب…';result.textContent='تم الضغط على تأكيد الشراء. جاري فحص تسجيل الدخول…';result.className='roblox-verify-result';try{const user=await currentUser();if(!user){window.redirectPurchaseSignIn(closeRobuxCheckoutForSignIn);return}if(typeof window.ensurePurchasePhone!=='function'){result.textContent='تعذر تحميل التحقق من رقم الهاتف. حدّث الصفحة وحاول مرة ثانية.';result.className='roblox-verify-result error';return}if(!await window.ensurePurchasePhone(document.body,closeRobuxCheckoutForSignIn)){result.textContent='أضف رقم هاتفك في حسابك قبل تأكيد الشراء.';result.className='roblox-verify-result error';return}result.textContent='تم التأكد من رقم الهاتف. جاري إرسال طلب الشراء…';let request;
+let resumedRobuxCheckout=false;
+async function checkResumedRobuxQuote(){
+ if(p.isCustomQuantity)return true; // The existing custom RPC already compares the confirmed total.
+ const {data,error}=await supabaseClient.from('products').select('id,active,game,price,product_key,amount,created_at').eq('id',p.id).maybeSingle();
+ if(error)throw new Error('تعذّر التحقق من سعر الطلب توا. حاول مرة ثانية.');
+ if(data?.active!==true||data.game!=='roblox'||Number(data.amount)!==Number(p.amount)||
+    (String(data.product_key||'').startsWith('robux-promo-')&&!isLiveRobuxDayOffer(data)))return false;
+ return (p.isMadar?madarRobuxPackagePrice(data):Number(data.price))===Number(p.price);
+}
+async function getRobuxFundingStatus(ownerId){
+ const user=await currentUser();
+ if(user?.id!==ownerId)return null;
+ const column=p.isMadar?'madar_balance':'balance';
+ const {data,error}=await supabaseClient.from('wallet_accounts').select(column).eq('user_id',ownerId).maybeSingle();
+ if(error)throw new Error('wallet_balance_unavailable');
+ const available=data?Number(data[column]):0;
+ if(!Number.isFinite(available)||available<0)throw new Error('wallet_balance_unavailable');
+ return Math.max(0,Math.ceil((Number(p.price)-available)*1000-1e-7)/1000);
+}
+box.querySelector('#purchaseForm').addEventListener('submit',async e=>{e.preventDefault();if(!verifiedUsername||!verifiedUserId||input.value.trim().toLowerCase()!==verifiedUsername.toLowerCase()){toast('تحقق من حساب Roblox أولاً');result.textContent='تحقق من حساب Roblox أولاً.';result.className='roblox-verify-result error';return}let handledBySheet=false,checkoutOwnerId=null;submit.disabled=true;submit.textContent='جاري إنشاء الطلب…';result.textContent='تم الضغط على تأكيد الشراء. جاري فحص تسجيل الدخول…';result.className='roblox-verify-result';try{const user=await currentUser();if(!user){window.redirectPurchaseSignIn(closeRobuxCheckoutForSignIn);return}if(typeof window.ensurePurchasePhone!=='function'){result.textContent='تعذر تحميل التحقق من رقم الهاتف. حدّث الصفحة وحاول مرة ثانية.';result.className='roblox-verify-result error';return}if(!await window.ensurePurchasePhone(document.body,closeRobuxCheckoutForSignIn)){result.textContent='أضف رقم هاتفك في حسابك قبل تأكيد الشراء.';result.className='roblox-verify-result error';return}checkoutOwnerId=user.id;
+if(resumedRobuxCheckout&&!(await checkResumedRobuxQuote())){
+ result.textContent='السعر أو توفر الباقة تغيّر. اقفل الطلب وافتح الباقة من جديد لمراجعة السعر الحالي.';
+ result.className='roblox-verify-result error';return;
+}
+result.textContent='تم التأكد من رقم الهاتف. جاري إرسال طلب الشراء…';let request;
 if(p.isMadar){
  const key=user.id+':'+p.id+':'+p.price+':'+verifiedUsername;
  if(madarRobuxRetry?.key!==key)madarRobuxRetry={key,id:crypto.randomUUID()};
@@ -909,7 +1003,25 @@ function checkoutErrorMessage(message){
   if(!box.closest('.l1017-robux-sheet'))return 'فشل إنشاء الطلب: '+message;
   if(/انتهت مهلة الاتصال|fetch|network/i.test(message))return 'ما قدرناش نتأكد من نتيجة الطلب. راجع «طلباتي» قبل المحاولة من جديد.';
   return 'تعذّر إنشاء الطلب. حاول مرة ثانية.';
-}if(/insufficient_(madar_)?balance/i.test(message))window.showInsufficientBalance?.(undefined,p.isMadar?'almadar':'libyana');result.textContent=/checkout_wallet_mismatch/i.test(message)?'تغيّرت المحفظة الأساسية. ارجع للباقات واختر من جديد.':/insufficient_madar_balance/i.test(message)?'رصيد المدار ما يكفيش. اشحن محفظة المدار وحاول من جديد.':/robux_price_changed/i.test(message)?'سعر الروبوكس تغيّر. حدّث الباقات وراجع السعر قبل ما تشتري.':/invalid_robux_quantity/i.test(message)?'الكمية غير صحيحة. ارجع وحدد عدد روبوكس صحيح.':/insufficient_balance/i.test(message)?'رصيدك ما يكفيش للكمية المختارة، يرجى تعبئة المحفظة.':/robux_out_of_stock/i.test(message)?'غير متوفر: نفدت كمية الروبوكس لهذه الباقة.':/phone_verification_required_before_purchase/i.test(message)?'لازم تضيف رقم هاتفك من «حسابي» أولًا.':/phone_required_before_purchase/i.test(message)?'لازم تضيف رقم هاتفك لحسابك قبل الشراء.':/not_authenticated|JWT/i.test(message)?'انتهت جلسة الدخول. سجّل دخولك من جديد.':(checkoutErrorMessage(message));result.className='roblox-verify-result error';toast(result.textContent)}finally{submit.disabled=false;submit.textContent='تأكيد الشراء من المحفظة'}})}
+}if(/insufficient_(madar_)?balance/i.test(message)){
+ const sheet=box.closest('#robuxPurchaseScreen.l1017-robux-sheet');
+ if(typeof window.showInsufficientBalance==='function'){
+  window.showInsufficientBalance(undefined,p.isMadar?'almadar':'libyana',sheet&&checkoutOwnerId?{
+   sheet,
+   readRemaining:()=>getRobuxFundingStatus(checkoutOwnerId),
+   onReturning:()=>{resumedRobuxCheckout=true;},
+   onResume:remaining=>{
+    if(['submitting','success'].includes(sheet.dataset.state))return;
+    result.className='roblox-verify-result error';
+    result.textContent=remaining===0?'الرصيد يكفي الآن. راجع طلبك واضغط «اشترِ الآن» لو تبي تكمل.':
+     remaining>0?'باقي '+remaining.toFixed(3)+' د.ل في محفظة '+(p.isMadar?'المدار':'ليبيانا')+'؛ تقدر ترجع للشحن.':
+     'ما قدرناش نتأكد من الرصيد الآن. تأكد من إضافة الشحنة قبل ما تكمل.';
+    const note=sheet.querySelector('.robux-sheet-status');
+    if(note)note.textContent=result.textContent;
+   }
+  }:null);
+ }
+}result.textContent=/checkout_wallet_mismatch/i.test(message)?'تغيّرت المحفظة الأساسية. ارجع للباقات واختر من جديد.':/insufficient_madar_balance/i.test(message)?'رصيد المدار ما يكفيش. اشحن محفظة المدار وحاول من جديد.':/robux_price_changed/i.test(message)?'سعر الروبوكس تغيّر. حدّث الباقات وراجع السعر قبل ما تشتري.':/invalid_robux_quantity/i.test(message)?'الكمية غير صحيحة. ارجع وحدد عدد روبوكس صحيح.':/insufficient_balance/i.test(message)?'رصيدك ما يكفيش للكمية المختارة، يرجى تعبئة المحفظة.':/robux_out_of_stock/i.test(message)?'غير متوفر: نفدت كمية الروبوكس لهذه الباقة.':/phone_verification_required_before_purchase/i.test(message)?'لازم تضيف رقم هاتفك من «حسابي» أولًا.':/phone_required_before_purchase/i.test(message)?'لازم تضيف رقم هاتفك لحسابك قبل الشراء.':/not_authenticated|JWT/i.test(message)?'انتهت جلسة الدخول. سجّل دخولك من جديد.':(checkoutErrorMessage(message));result.className='roblox-verify-result error';toast(result.textContent)}finally{submit.disabled=false;submit.textContent='تأكيد الشراء من المحفظة'}})}
 
 function openPasswordRecovery(){
   let modal=$('#passwordRecoveryModal');

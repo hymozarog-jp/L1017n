@@ -92,8 +92,8 @@
     plus.addEventListener('click',()=>void change(count+1));
     minus.addEventListener('click',()=>void change(count-1));
   }
-  function openMenu(tile){
-    if(busy||document.getElementById('robuxPurchaseScreen')||!tile||tile.disabled)return;
+  function openMenu(tile,repeatUsername=''){
+    if(busy||document.getElementById('robuxPurchaseScreen')||!tile||tile.disabled)return false;
     var modal=tile.closest('#robuxModal');
     var box=modal&&modal.querySelector('#purchaseBox');
     if(!modal||!box)return;
@@ -101,7 +101,7 @@
     tile.setAttribute('aria-busy','true');
     modal.querySelectorAll('.robux-package.selected').forEach(item=>item.classList.remove('selected'));
     tile.classList.add('selected');
-    Promise.resolve().then(async function(){
+    return Promise.resolve().then(async function(){
       if(typeof window.ensurePurchasePhone!=='function')throw new Error('نموذج الطلب غير جاهز');
       if(!modal.isConnected||modal.classList.contains('hidden'))return;
       if(typeof window.selectPackage!=='function')throw new Error('نموذج الطلب غير جاهز');
@@ -232,6 +232,7 @@
         }
       });
       mountForm();
+      if(repeatUsername)field.value=repeatUsername;
       setState('checking','جاري التحقق من حسابك…');
       mountPackMultiplier({modal,tile,box,screen,sheet:scroll,summary,product,price,mountForm});
       let orderId=null;
@@ -308,7 +309,8 @@
         const finish=()=>{
           clean();
           screen.remove();
-          if(tile.isConnected&&!modal.classList.contains('hidden'))tile.focus({preventScroll:true});
+          if(repeatUsername)window.closeRobuxPackages();
+          else if(tile.isConnected&&!modal.classList.contains('hidden'))tile.focus({preventScroll:true});
         };
         if(immediate||reduced.matches){finish();return;}
         screen.classList.add('is-closing');
@@ -370,14 +372,17 @@
         setState('idle','تحقّق من اسم المستخدم قبل الشراء.');
         if(!screen.contains(document.activeElement))back.focus({preventScroll:true});
       }));
+      return true;
     }).catch(function(err){
       console.warn('[robux/menu]',err);
       if(typeof window.toast==='function')window.toast('تعذر فتح القائمة، حاول من جديد');
+      return false;
     }).finally(function(){
       busy=false;
       tile.removeAttribute('aria-busy');
     });
   }
+  window.L1017nOpenRobuxOrderRepeat=(tile,username)=>/^[A-Za-z0-9_]{3,20}$/.test(username)&&openMenu(tile,username);
   document.addEventListener('click',function(event){
     var tile=event.target&&event.target.closest&&event.target.closest('#robuxModal .robux-package[data-robux]');
     if(!tile||tile.disabled)return;

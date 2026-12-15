@@ -24,6 +24,7 @@
         <path d="M83 76v6m0 5h.01" stroke="#64401d" stroke-width="2.5" stroke-linecap="round"/>
       </svg>
       <h2 id="insufficientBalanceTitle">رصيد غير كافي</h2>
+      <p class="balance-shortfall" role="status" aria-live="polite" hidden></p>
       <button type="button" class="balance-topup">شحن المحفظة</button>
       <form method="dialog">
         <button type="submit" class="balance-cancel" autofocus>إلغاء</button>
@@ -32,26 +33,79 @@
     return dialog;
   }
 
-  window.showInsufficientBalance = function (beforeTopup, wallet) {
+  function readRemaining(draft) {
+    return Promise.resolve().then(() => draft.readRemaining()).catch(() => null);
+  }
+
+  function returnToDraft(draft, topup, wallet, display, priority) {
+    const {sheet} = draft;
+    const back=wallet==='almadar'
+      ? topup.querySelector('[data-madar-close]')
+      : topup.querySelector('.topup-dedicated-back');
+    const review = document.createElement('button');
+    review.type='button';
+    review.className='btn btn-soft full-width robux-topup-review';
+    review.textContent='راجع طلبك بعد التعبئة';
+    review.addEventListener('click', () => back?.click());
+    topup.append(review);
+    let finished=false;
+    function cleanup(){
+      watcher.disconnect();
+      review.remove();
+    }
+    async function check(){
+      if(finished)return;
+      if(!sheet.isConnected){finished=true;cleanup();return;}
+      if(topup.isConnected&&(wallet!=='almadar'||topup.open))return;
+      finished=true;cleanup();
+      draft.onReturning?.();
+      if(display)sheet.style.setProperty('display',display,priority);
+      else sheet.style.removeProperty('display');
+      sheet.querySelector('.robux-purchase-back')?.focus({preventScroll:true});
+      const remaining=await readRemaining(draft);
+      if(sheet.isConnected)draft.onResume?.(remaining);
+    }
+    const watcher=new MutationObserver(()=>void check());
+    watcher.observe(document.body,{childList:true});
+    if(wallet==='almadar')watcher.observe(topup,{attributes:true,attributeFilter:['open']});
+  }
+
+  window.showInsufficientBalance = function (beforeTopup, wallet, draft) {
     const dialog = document.getElementById('insufficientBalanceDialog') || createDialog();
     if (dialog.open) return;
+    const shortfall=dialog.querySelector('.balance-shortfall');
+    const carrier=wallet==='almadar'?'المدار':'ليبيانا';
+    shortfall.hidden=!draft;
+    shortfall.textContent=draft?'جاري التحقق من رصيد '+carrier+'…':'';
     dialog.querySelector('.balance-topup').onclick = () => {
       if(wallet==='almadar'){
         dialog.close();
         beforeTopup?.();
         void window.openMadarTopup?.();
-        return;
+      }else{
+        window.openDedicatedTopup?.({wallet:'libyana'});
       }
-      window.openDedicatedTopup?.();
-      const page = document.getElementById('topupDedicatedPage');
-      if (!page) return;
-      page.classList.add('balance-topup-page');
-      const back = page.querySelector('.topup-dedicated-back');
-      if (back) back.textContent = 'رجوع';
-      beforeTopup?.();
-      dialog.close();
-      back?.focus({preventScroll: true});
+      const topup=wallet==='almadar'?document.getElementById('madarTopupDialog'):document.getElementById('topupDedicatedPage');
+      if(!topup||(wallet==='almadar'&&!topup.open))return;
+      if(wallet!=='almadar'){
+        topup.classList.add('balance-topup-page');
+        beforeTopup?.();
+        dialog.close();
+        topup.querySelector('.topup-dedicated-back')?.focus({preventScroll:true});
+      }
+      if(draft?.sheet?.isConnected){
+        const {style}=draft.sheet;
+        const display=style.getPropertyValue('display'),priority=style.getPropertyPriority('display');
+        style.setProperty('display','none','important');
+        returnToDraft(draft,topup,wallet,display,priority);
+      }
     };
     dialog.showModal();
+    if(draft)void readRemaining(draft).then(remaining=>{
+      if(!dialog.open||!draft.sheet.isConnected||shortfall.hidden)return;
+      shortfall.textContent=remaining===0?'الرصيد يكفي الآن. ارجع للطلب وراجعه قبل الشراء.':
+        remaining>0?'ناقصك '+remaining.toFixed(3)+' د.ل في محفظة '+carrier+'.':
+        'تعذّر قراءة الرصيد الآن. تقدر تشوفه من المحفظة.';
+    });
   };
 })();

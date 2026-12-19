@@ -18,7 +18,7 @@
     if(custom.startsWith(prefix)&&/^[a-z0-9_/-]+\.(?:png|jpe?g|webp)$/i.test(custom.slice(prefix.length)))return custom;
     var key=String(product&&product.product_key||'');
     if(key==='mm2-icecream')return 'game-covers/mm2-icecream.webp';
-    if(key==='mm2-treat'||key==='mm2-green-luger')return key+'.png';
+    if(key==='mm2-treat'||key==='mm2-green-luger'||key==='mm2-candy'||key==='mm2-chroma-darkbringer'||key==='mm2-heartblade')return key+'.png';
     if(key==='mm2-minty-gun')return mm2MintyImage;
     if(key==='mm2-deathshard')return mm2DeathshardImage;
     if(key==='mm2-elderwood-blade')return mm2ElderwoodBladeImage;

@@ -98,6 +98,39 @@ var styleId='robloxGamePageStyles';
       #rgpMm2Checkout .mm2-state{font-size:13px;color:#f8ca95;min-height:20px;margin-top:12px;line-height:1.7}
       #${pageId} .rgp-package span{display:block;color:#62b9ff;margin-top:5px}
       #${pageId} .rgp-empty{padding:30px;text-align:center;border:1px dashed #28455e;border-radius:18px;color:#9bb0c5}
+      html body #rgpMm2Checkout.gb-package-dialog.mm2-checkout-v2{background:radial-gradient(ellipse at 92% -12%,#362258 0%,#19192e 40%,#111424 78%)!important;padding:calc(12px + env(safe-area-inset-top,0px)) 16px calc(18px + env(safe-area-inset-bottom,0px))!important}
+      html body #rgpMm2Checkout.mm2-checkout-v2>.mm2-checkout-box{display:grid;gap:12px;width:min(100%,540px)!important}
+      #rgpMm2Checkout.mm2-checkout-v2 .mm2-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+      #rgpMm2Checkout.mm2-checkout-v2 .mm2-head strong{font-size:16px;display:block}
+      #rgpMm2Checkout.mm2-checkout-v2 .mm2-kicker{display:block;color:#c2b4ec;font:750 10px/1.5 system-ui;letter-spacing:.09em}
+      #rgpMm2Checkout.mm2-checkout-v2 .mm2-back{display:flex;gap:5px;align-items:center;justify-content:center;min-height:44px;border:1px solid #605382;border-radius:13px;background:#242039;color:#fff;font:inherit;font-size:14px;padding:7px 11px;cursor:pointer}
+      #rgpMm2Checkout.mm2-checkout-v2 .mm2-back svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+      #rgpMm2Checkout.mm2-checkout-v2 .mm2-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(88px,35%);align-items:center;gap:10px;padding:14px;border-radius:20px;border:1px solid #594778;background:linear-gradient(145deg,#2c2346,#201f38);min-width:0}
+      #rgpMm2Checkout.mm2-checkout-v2 .mm2-hero.no-art{grid-template-columns:1fr}
+      #rgpMm2Checkout.mm2-checkout-v2 .mm2-hero h2{font-size:clamp(20px,5.3vw,29px)!important;line-height:1.2!important;text-align:right;overflow-wrap:anywhere;margin:6px 0 10px!important}
+      #rgpMm2Checkout.mm2-checkout-v2 .mm2-tag{display:inline-block;color:#d2c4ff;background:#b894ff1c;border-radius:999px;font-size:11px;font-weight:750;padding:4px 9px;line-height:1.5}
+      #rgpMm2Checkout.mm2-checkout-v2 .mm2-total{color:#adf2c1;font-size:clamp(22px,6vw,30px);font-weight:850;line-height:1.15;font-variant-numeric:tabular-nums}
+      #rgpMm2Checkout.mm2-checkout-v2 .mm2-art{display:grid;place-items:center;min-width:0;height:clamp(88px,28vw,136px);border-radius:14px;background:radial-gradient(ellipse at center,#644b8855,transparent 74%)}
+      #rgpMm2Checkout.mm2-checkout-v2 .mm2-art>img{display:block;width:100%!important;height:100%!important;max-height:136px!important;max-width:100%!important;object-fit:contain!important;padding:2px!important;margin:0!important;background:transparent!important;filter:drop-shadow(0 6px 10px #0b06178c)}
+      html body #rgpMm2Checkout.gb-package-dialog.mm2-checkout-v2 form{display:grid;gap:9px;min-width:0;border:1px solid #504368!important;border-radius:19px!important;background:#1c1d33!important;padding:14px!important;margin:0}
+      #rgpMm2Checkout.mm2-checkout-v2 .mm2-form-head{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+      #rgpMm2Checkout.mm2-checkout-v2 label{font-weight:800;font-size:15px}
+      #rgpMm2Checkout.mm2-checkout-v2 .mm2-help,#rgpMm2Checkout.mm2-checkout-v2 .mm2-method{margin:0;color:#c5bddc;font-size:12px;line-height:1.55}
+      #rgpMm2Checkout.mm2-checkout-v2 .mm2-method{text-align:center}
+      #rgpMm2Checkout.mm2-checkout-v2 .mm2-check-status{color:#dbcaff;font-size:11px;font-weight:750}
+      #rgpMm2Checkout.mm2-checkout-v2 .mm2-check-status.is-verified{color:#adf2c1}
+      html body #rgpMm2Checkout.mm2-checkout-v2 #mm2RobloxName{font-size:16px!important;min-height:48px!important;padding:10px 12px;margin:0!important;scroll-margin-block:16px;background:#12162b!important;border-color:#675c82!important}
+      #rgpMm2Checkout.mm2-checkout-v2 input::placeholder{color:#aea7c2;opacity:1}
+      html body #rgpMm2Checkout.mm2-checkout-v2 form>.btn-soft{display:block!important;width:100%!important;min-height:44px!important;margin:0!important;border-radius:12px!important;background:#31274b!important;border:1px solid #746296!important;color:#f5efff!important;font-size:14px!important}
+      #rgpMm2Checkout.mm2-checkout-v2 .roblox-verify-result:empty,#rgpMm2Checkout.mm2-checkout-v2 .mm2-state:empty{display:none!important}
+      #rgpMm2Checkout.mm2-checkout-v2 .roblox-verify-result,#rgpMm2Checkout.mm2-checkout-v2 .mm2-state{min-height:0;margin:0;padding:9px 10px;background:#13192e;border-radius:11px;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+      html body #rgpMm2Checkout.mm2-checkout-v2 .mm2-actions>button[type="submit"]{width:100%;min-height:49px!important;margin:0!important;border:0!important;border-radius:12px!important;background:linear-gradient(115deg,#b09aff,#835bed)!important;color:#140b27!important;font-size:15px!important;font-weight:900!important}
+      html body #rgpMm2Checkout.mm2-checkout-v2 .mm2-actions>button[type="submit"]:disabled{opacity:1!important;background:#373149!important;color:#c4bad9!important;cursor:not-allowed!important}
+      #rgpMm2Checkout.mm2-checkout-v2 .mm2-delivery-note{display:flex;align-items:flex-start;gap:10px;border:1px solid #49405f;border-radius:15px;background:#18192d;padding:12px;font-size:12px;line-height:1.65;color:#c9bfdc}
+      #rgpMm2Checkout.mm2-checkout-v2 .mm2-delivery-note strong{display:block;color:#f7efff;margin-bottom:2px;font-size:13px}
+      #rgpMm2Checkout.mm2-checkout-v2 .mm2-delivery-note svg{flex:none;width:20px;height:20px;fill:none;stroke:#c6adff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+      #rgpMm2Checkout.mm2-checkout-v2 :is(button,input):focus-visible{outline:2px solid #d5bfff!important;outline-offset:2px}
+      @media(max-width:359px){html body #rgpMm2Checkout.gb-package-dialog.mm2-checkout-v2{padding-inline:11px!important}#rgpMm2Checkout.mm2-checkout-v2 .mm2-hero{padding:12px}}
       @media(max-width:700px){
         #${pageId} .rgp-mm2-subcategory .rgp-packages{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
         #${pageId} .rgp-mm2-subcategory .rgp-package{min-width:0;padding:12px 9px}
@@ -269,13 +302,13 @@ var styleId='robloxGamePageStyles';
       grid.addEventListener('click',function(e){
         var b=e.target.closest('[data-mm2-id]');if(!b)return;
         var product=list.find(function(p){return String(p.id)===String(b.dataset.mm2Id)});
-        if(product&&canBuyMm2(product))showMm2Checkout(product);
+        if(product&&canBuyMm2(product))showMm2Checkout(product,b);
       });
     }catch(err){grid.innerHTML='<div class="rgp-empty">تعذر تحميل باقات MM2. حاول مرة ثانية.</div>'}
   }
 
 
-  async function showMm2Checkout(product){
+  async function showMm2Checkout(product,opener){
     if(typeof window.ensurePurchasePhone!=='function'){
       if(typeof toast==='function')toast('تعذّر تحميل التحقق من الحساب. حدّث الصفحة.','error');
       return;
@@ -283,21 +316,31 @@ var styleId='robloxGamePageStyles';
     if(!await window.ensurePurchasePhone(document.body,closePage))return;
     var old=document.getElementById('rgpMm2Checkout');if(old)old.remove();
     var overlay=document.createElement('div');overlay.id='rgpMm2Checkout';
+    overlay.className='gb-package-dialog mm2-checkout-v2';
+    overlay.dataset.gbPackageMenuReady='1';
     overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');
-    overlay.setAttribute('aria-label','طلب سلاح MM2');
+    overlay.setAttribute('aria-labelledby','mm2CheckoutTitle');
     var checkoutArt=mm2Artwork(product);
-    overlay.innerHTML='<div class="mm2-checkout-box">'+(checkoutArt?'<img class="l1017n-catalog-image" loading="eager" referrerpolicy="no-referrer" src="'+escapeHtml(checkoutArt)+'" alt="سلاح '+escapeHtml(product.name)+'">':'')+
-      '<h2 style="margin:14px 0 7px">'+escapeHtml(product.name)+'</h2>'+
-      '<p style="color:#92e8a9;font-size:22px;font-weight:800;margin:0 0 12px">'+Number(product.price).toFixed(2)+' د.ل</p>'+
-      '<p style="font-size:13px;line-height:1.8;color:#c1c6d7">اكتب اسم حساب Roblox. بعد إتمام الشراء لازم تتواصل مع المتجر عبر واتساب أو تيليجرام وتبعث رقم طلبك لاستلام السلاح داخل MM2.</p>'+
-      '<form><label for="mm2RobloxName">اسم مستخدم Roblox</label>'+
-      '<input id="mm2RobloxName" type="text" pattern="[A-Za-z0-9_]{3,20}" minlength="3" maxlength="20" autocomplete="off" required placeholder="Roblox username">'+
-      '<div class="mm2-actions"><button type="button" data-mm2-cancel>إلغاء</button><button type="submit" disabled>تأكيد الشراء</button></div>'+
-      '<div class="mm2-state" role="status" aria-live="polite"></div></form></div>';
+    overlay.innerHTML='<div class="mm2-checkout-box">'+
+      '<header class="mm2-head"><div><span class="mm2-kicker">L1017N · MM2</span><strong id="mm2CheckoutTitle" tabindex="-1">إتمام الشراء</strong></div>'+
+      '<button type="button" class="mm2-back" data-mm2-cancel aria-label="العودة إلى الباقات"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 5 7 7-7 7"/></svg>رجوع</button></header>'+
+      '<section class="mm2-hero'+(checkoutArt?'':' no-art')+'"><div><span class="mm2-tag">قطعة داخل اللعبة</span><h2><bdi>'+escapeHtml(product.name)+'</bdi></h2>'+
+      '<span class="mm2-total"><bdi>'+Number(product.price).toFixed(2)+'</bdi> د.ل</span></div>'+
+      (checkoutArt?'<div class="mm2-art"><img class="l1017n-catalog-image" loading="eager" referrerpolicy="no-referrer" src="'+escapeHtml(checkoutArt)+'" alt="صورة '+escapeHtml(product.name)+'"></div>':'')+'</section>'+
+      '<form><div class="mm2-form-head"><label for="mm2RobloxName">اسم مستخدم Roblox</label><span class="mm2-check-status" aria-hidden="true">غير متحقق</span></div>'+
+      '<p class="mm2-help" id="mm2NameHelp">اكتب اسم المستخدم، مش اسم العرض، وتأكد من الحساب قبل الدفع.</p>'+
+      '<input id="mm2RobloxName" type="text" pattern="[A-Za-z0-9_]{3,20}" minlength="3" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="mm2NameHelp" required placeholder="Roblox username">'+
+      '<div class="mm2-state" role="status" aria-live="polite"></div>'+
+      '<div class="mm2-actions"><button type="submit" disabled>تأكيد الشراء</button></div><p class="mm2-method">الدفع من رصيد المحفظة بعد التأكيد.</p></form>'+
+      '<aside class="mm2-delivery-note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8 12 4l8 4v8l-8 4-8-4zM4 8l8 4 8-4m-8 4v8"/></svg>'+
+      '<div><strong>كيف تستلمها؟</strong>بعد الشراء، ابعت رقم الطلب للمتجر على واتساب أو تيليجرام للاستلام داخل MM2.</div></aside></div>';
     document.body.appendChild(overlay);
-    function close(){overlay.remove()}
-    overlay.querySelector('[data-mm2-cancel]').addEventListener('click',close);
-    overlay.addEventListener('click',function(e){if(e.target===overlay)close()});
+    const back=overlay.querySelector('[data-mm2-cancel]');
+    function close(){overlay.remove();if(opener?.isConnected)opener.focus({preventScroll:true})}
+    function cancel(){if(!buying)close()}
+    back.addEventListener('click',cancel);
+    overlay.addEventListener('keydown',function(e){if(e.key==='Escape'){e.preventDefault();cancel()}});
+    overlay.addEventListener('click',function(e){if(e.target===overlay)cancel()});
     var form=overlay.querySelector('form'),send=form.querySelector('[type="submit"]'),state=form.querySelector('.mm2-state');
     var client=typeof supabaseClient!=='undefined'?supabaseClient:null;
     let buying=false, soldOut=false;
@@ -306,8 +349,13 @@ var styleId='robloxGamePageStyles';
       client,
       onChange:()=>{state.textContent='';syncPurchaseButton();}
     });
+    const checkStatus=overlay.querySelector('.mm2-check-status');
     function syncPurchaseButton(){
-      send.disabled=buying||soldOut||!verification.getUsername();
+      const verified=Boolean(verification.getUsername());
+      send.disabled=buying||soldOut||!verified;
+      back.disabled=buying;
+      checkStatus.textContent=verified?'تم التحقق':'غير متحقق';
+      checkStatus.classList.toggle('is-verified',verified);
     }
     form.addEventListener('submit',async function(e){
       e.preventDefault();
@@ -357,7 +405,7 @@ var styleId='robloxGamePageStyles';
         syncPurchaseButton();
       }
     });
-    form.querySelector('input').focus();
+    overlay.querySelector('#mm2CheckoutTitle').focus({preventScroll:true});
   }
 
   // Refresh visible MM2 stock when returning to the store on mobile.

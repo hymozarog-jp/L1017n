@@ -769,13 +769,13 @@ window.openDedicatedTopup=openDedicatedTopup;
 .madar-wallet-card{background:linear-gradient(145deg,#153a2d,#0d201a);border:1px solid #4d9574;border-radius:22px;padding:22px;margin:18px 0;color:#f0fff7;box-shadow:0 10px 28px #0002}
 .madar-wallet-card-top{display:flex;align-items:center;gap:14px}.madar-wallet-logo{display:grid;place-items:center;width:58px;height:58px;border-radius:16px;background:#348f63;color:#fff;font-size:29px;font-weight:800}.madar-wallet-card strong{display:block;font-size:20px}.madar-wallet-card small{display:block;color:#b5d5c4;margin-top:4px}.madar-wallet-card p{color:#bdd0c4;font-size:13px;margin:18px 0}.madar-wallet-card button{width:100%;background:#77d59e;color:#092118;border:0;border-radius:13px;padding:15px;font-size:16px;font-weight:800}
 </style>
-<dialog id="madarTopupDialog" dir="rtl" aria-labelledby="madarTopupTitle">
+<dialog id="madarTopupDialog" data-madar-paused dir="rtl" aria-labelledby="madarTopupTitle">
   <header class="madar-topup-head">
     <span class="madar-topup-brand" aria-hidden="true"><span>المدار</span><img src="https://upload.wikimedia.org/wikipedia/commons/f/f2/Almadar_Aljadid_Logo.png" alt="" onerror="this.remove()"></span>
-    <div><h2 id="madarTopupTitle">الشحن عبر المدار</h2><p>حوّل من رصيد المدار وأكّد المبلغ</p></div>
+    <div><h2 id="madarTopupTitle">تعبئة رصيد المدار متوقفة مؤقتًا</h2><p>ما تحوّلش رصيد توا. تقدر تشتري من رصيدك الموجود، ولو حولت قبل راجع «طلباتي».</p></div>
     <button type="button" class="madar-topup-close" data-madar-close aria-label="إغلاق شحن المدار" autofocus>×</button>
   </header>
-  <form id="madarTransferForm" novalidate>
+  <form id="madarTransferForm" hidden inert novalidate>
     <div class="madar-transfer-fields">
       <div class="madar-sheet-divider" aria-hidden="true">حوّل الرصيد إلى الرقم</div>
       <section class="madar-transfer-receiver" aria-labelledby="madarReceiverLabel">
@@ -885,7 +885,17 @@ window.openDedicatedTopup=openDedicatedTopup;
   background:#212126; color:#eee8ed; border-color:#45363b;
 }
 </style>
-<script src="madar-topup.js?v=madar-phone-paste-r1&typed-madar-sender-20261207&direct-amount-20261207&madar-server-notice-20261207&primary-topup-prompt-20261207" defer></script>
+<style>#madarTopupDialog[data-madar-paused] #madarTransferForm{display:none!important}</style>
+<script>
+(function(){
+  var dialog=document.getElementById('madarTopupDialog');
+  if(!dialog)return;
+  window.openMadarTopup=function(){if(!dialog.open)dialog.showModal();};
+  dialog.querySelectorAll('[data-madar-close]').forEach(function(button){
+    button.addEventListener('click',function(){dialog.close();});
+  });
+})();
+</script>
 <style>
 /* Wallet reference-inspired mobile design */
 #walletView{background:#070d19!important;color:#eef3ff!important;padding-bottom:110px!important}

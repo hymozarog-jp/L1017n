@@ -254,10 +254,7 @@
     root.style.setProperty('position','static','important');
     (document.getElementById('topupForm')||document.body).appendChild(root);
     document.body.classList.remove('tpv-open');
-    // When returning from the dialer/reloading, show the normal top-up form,
-    // not the former separate verification overlay.
-    if(!document.getElementById('topupDedicatedPage')
-      && typeof window.openDedicatedTopup==='function')window.openDedicatedTopup();
+    // Stay on the current screen; the wallet form is opened only by the customer.
     inlineTopupStatus('pending','بانتظار وصول التحويل',
       'نراجع حالة الطلب في الخلفية؛ لا تحوّل المبلغ مرة ثانية.');
     currentRequest=String(id);

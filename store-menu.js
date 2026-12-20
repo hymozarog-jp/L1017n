@@ -17,6 +17,7 @@
     var prefix='https://cmtxsjlehjworqypbxjz.supabase.co/storage/v1/object/public/l1017n-product-images/products/';
     if(custom.startsWith(prefix)&&/^[a-z0-9_/-]+\.(?:png|jpe?g|webp)$/i.test(custom.slice(prefix.length)))return custom;
     var key=String(product&&product.product_key||'');
+    if(['mm2-harvester','mm2-icepiercer','mm2-bat','mm2-blizzard-snowstorm'].includes(key))return key+'-dec20.webp';
     if(key==='mm2-icecream')return 'game-covers/mm2-icecream.webp';
     if(key==='mm2-treat'||key==='mm2-green-luger'||key==='mm2-candy'||key==='mm2-chroma-darkbringer'||key==='mm2-heartblade')return key+'.png';
     if(key==='mm2-minty-gun')return mm2MintyImage;

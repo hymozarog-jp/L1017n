@@ -65,10 +65,10 @@
       '<p class="dt-purple-message" id="dtPhoneStatus" role="status" aria-live="polite">اختار طريقة شحن ليبيانا أولًا.</p>'+
       '<div class="dt-transfer-actions"><button class="dt-purple-submit" id="dtConfirm" type="button"><svg class="dt-direct-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#l1017-icon-phone"></use></svg><span>متابعة الشحن</span><bdi class="dt-direct-amount" dir="rtl" hidden></bdi></button></div>'+
       '<a class="dt-purple-fallback" id="dtFallback" hidden>فتح تطبيق الهاتف</a>'+
-      '<div id="dtUssdHandoff" class="dt-purple-field" hidden>'+
+      '<div id="dtUssdHandoff" class="dt-ussd-handoff" hidden>'+
         '<label for="dtUssdCode">كود ليبيانا (USSD)</label>'+
-        '<div class="dt-purple-receiver"><input id="dtUssdCode" type="text" dir="ltr" readonly>'+
-          '<button class="dt-copy" id="dtCopyUssd" type="button">'+svg('copy')+'<span>نسخ الكود</span></button></div>'+
+        '<div class="dt-ussd-controls"><input id="dtUssdCode" type="text" dir="ltr" readonly>'+
+          '<button class="dt-ussd-copy" id="dtCopyUssd" type="button">'+svg('copy')+'<span>نسخ الكود</span></button></div>'+
         '<p>الصق الكود في لوحة الاتصال واستخدم نفس خط ليبيانا. لو حوّلت، ما تعاودش التحويل.</p>'+
         '<p id="dtCopyFeedback" class="dt-copy-feedback" role="status" aria-atomic="true"></p>'+
       '</div>'+

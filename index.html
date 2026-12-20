@@ -1306,13 +1306,36 @@ window.openDedicatedTopup=openDedicatedTopup;
 <link rel="stylesheet" href="wallet-compact-counter.css?v=compact-balanced-20261106-1">
 
 <style>
-#dtUssdHandoff[hidden]{display:none!important}
-#dtUssdHandoff .dt-purple-receiver{display:flex;gap:8px;align-items:center}
-#dtUssdCode{flex:1;min-width:0;font-family:monospace;user-select:all;-webkit-user-select:all}
-#dtCopyUssd{display:inline-flex;gap:6px;align-items:center;justify-content:center;flex-shrink:0;width:auto;min-height:44px;padding-inline:10px;white-space:nowrap}
-#dtCopyUssd svg{width:18px;height:18px}
+#topupDedicatedPage #topupForm .dt-ussd-handoff[hidden],
+#topupDedicatedPage #topupForm.dt-enabled .dt-purple-home #dtSender[hidden],
+#topupDedicatedPage #topupForm.dt-enabled .dt-purple-home #dtSenderHint[hidden],
+#topupDedicatedPage #topupForm .dt-quick-saved[hidden],
+#topupDedicatedPage #topupForm #dtFallback[hidden]{display:none!important}
+#topupDedicatedPage #topupForm .dt-ussd-handoff{
+ box-sizing:border-box;min-width:0;width:100%;margin-top:12px;padding:12px;border:1px solid #7360a8;
+ border-radius:14px;background:#1e2040;color:#f5edff;overflow-wrap:anywhere
+}
+#topupDedicatedPage #topupForm .dt-ussd-handoff label{
+ display:block;margin:0 0 8px;color:#f5edff;font-weight:750
+}
+#topupDedicatedPage #topupForm .dt-ussd-controls{
+ display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0
+}
+#topupDedicatedPage #topupForm .dt-ussd-controls #dtUssdCode{
+ box-sizing:border-box;width:100%;min-width:0;margin:0;padding:10px 8px;min-height:44px;
+ border:1px solid #8173af;border-radius:10px;background:#121630;color:#fff;
+ text-align:center;font:600 16px/1.3 ui-monospace,monospace;user-select:all;-webkit-user-select:all
+}
+#topupDedicatedPage #topupForm .dt-ussd-controls #dtCopyUssd{
+ display:flex;gap:7px;align-items:center;justify-content:center;box-sizing:border-box;width:100%;
+ min-height:44px;padding:8px;margin:0;border:1px solid #a78adc;border-radius:10px;
+ background:#3d2b6a;color:#fff;font:inherit;font-size:15px;font-weight:700;white-space:normal;cursor:pointer
+}
+#topupDedicatedPage #topupForm #dtCopyUssd svg{width:18px;height:18px;flex:none}
+#topupDedicatedPage #topupForm .dt-ussd-handoff p{margin:8px 0 0;color:#d8cde9;font-size:13px;line-height:1.55}
+#topupDedicatedPage #topupForm .dt-ussd-handoff #dtCopyFeedback:empty{display:none}
 </style>
-<script src="topup-purple-reference.js?ussd-copy-20261220=1&manual-check-20261211=1&quick-libyana-20261211=2&v=typed-libyana-sender-20261207&direct-amount-20261207&madar-typed-sender-20261207&hide-libyana-manual-20261207&madar-manual-20261207&manual-copy-top-2&notice-queue-20261204&method-steps-20261128-1&topup-art-20261128&manual-libyana-20261128-1&copy-top-20261128-2&libyana-methods-20261125-6&drawn-picker-20261118&store-sender-picker-20261118&restore-transfer-code-20261118&saved-sender-20261118&phone-save-only-20261118&sender-full-row-20261110-1&verified-sender-picker-20261110-1&inline-real-credit-20261108-2&real-pending-spinner-dial-fix-20261109=1&direct-transfer-label-20261109=1&accurate-four-step-guide-20261109=1&manual-screen-20261125-1" defer></script>
+<script src="topup-purple-reference.js?ussd-copy-20261220=2&manual-check-20261211=1&quick-libyana-20261211=2&v=typed-libyana-sender-20261207&direct-amount-20261207&madar-typed-sender-20261207&hide-libyana-manual-20261207&madar-manual-20261207&manual-copy-top-2&notice-queue-20261204&method-steps-20261128-1&topup-art-20261128&manual-libyana-20261128-1&copy-top-20261128-2&libyana-methods-20261125-6&drawn-picker-20261118&store-sender-picker-20261118&restore-transfer-code-20261118&saved-sender-20261118&phone-save-only-20261118&sender-full-row-20261110-1&verified-sender-picker-20261110-1&inline-real-credit-20261108-2&real-pending-spinner-dial-fix-20261109=1&direct-transfer-label-20261109=1&accurate-four-step-guide-20261109=1&manual-screen-20261125-1" defer></script>
 <link rel="stylesheet" href="direct-transfer.css?v=direct-amount-20261207&restore-topup-steps-20261108-1">
 
 <link rel="stylesheet" href="orders-animated.css?v=order-status-box-20261108-1">

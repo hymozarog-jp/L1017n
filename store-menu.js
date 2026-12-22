@@ -19,7 +19,7 @@
     var key=String(product&&product.product_key||'');
     if(['mm2-harvester','mm2-icepiercer','mm2-bat','mm2-blizzard-snowstorm'].includes(key))return key+'-dec20.webp?v=transparent-20261220';
     if(key==='mm2-icecream')return 'game-covers/mm2-icecream.webp';
-    if(key==='mm2-treat'||key==='mm2-green-luger'||key==='mm2-candy'||key==='mm2-chroma-darkbringer'||key==='mm2-heartblade')return key+'.png';
+    if(key==='mm2-treat'||key==='mm2-green-luger'||key==='mm2-candy'||key==='mm2-chroma-darkbringer'||key==='mm2-heartblade')return key+'-optimized.webp?v=20261222';
     if(key==='mm2-minty-gun')return mm2MintyImage;
     if(key==='mm2-deathshard')return mm2DeathshardImage;
     if(key==='mm2-elderwood-blade')return mm2ElderwoodBladeImage;

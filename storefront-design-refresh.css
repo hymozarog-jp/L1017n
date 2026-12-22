@@ -1,0 +1,191 @@
+/* Product and checkout polish only: no changes to pricing, visibility, wallet or order logic. */
+:root {
+  --l1017-card-surface: #191b28;
+  --l1017-card-border: #71608a;
+  --l1017-card-price: #dfcaff;
+  --l1017-card-action: #21854b;
+  --l1017-card-action-text: #fff;
+  --l1017-card-radius: 17px;
+}
+/* Keep the same visual rhythm across Robux, MM2 and subscription cards. */
+html body :is(#robuxModal.robux-fixed-packs .package-grid, #robloxGamePage.rgp-mm2-page .rgp-mm2-subcategory .rgp-packages, #llLanding #llSubscriptionsSection .ll-catalog, #subscriptionsView .subs-grid) {
+  align-items: stretch;
+  gap: clamp(10px, 2.8vw, 16px) !important;
+}
+html body :is(
+  #robuxModal.robux-fixed-packs .package-grid .robux-package,
+  #robloxGamePage.rgp-mm2-page .rgp-mm2-subcategory .rgp-package,
+  #llSubscriptionsSection .subs-cover-card,
+  #subscriptionsView .subs-cover-card
+) {
+  box-sizing: border-box;
+  min-width: 0 !important;
+  height: 100% !important;
+  border: 1px solid var(--l1017-card-border) !important;
+  border-radius: var(--l1017-card-radius) !important;
+  background: var(--l1017-card-surface) !important;
+  box-shadow: 0 3px 12px #09071140 !important;
+  overflow: hidden;
+}
+html body #robuxModal.robux-fixed-packs .package-grid .robux-package.selected {
+  border-color: #c6a0ff !important;
+}
+html body #robloxGamePage.rgp-mm2-page .rgp-mm2-subcategory .rgp-package {
+  padding: 0 !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+}
+html body #robloxGamePage.rgp-mm2-page .rgp-mm2-subcategory .rgp-package .mm2-item-art {
+  box-sizing: border-box;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  aspect-ratio: 1 !important;
+  flex: 0 0 auto !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  background: radial-gradient(ellipse at 50% 40%, #3d3359, #211f35 72%) !important;
+}
+html body #robloxGamePage.rgp-mm2-page .rgp-mm2-subcategory .rgp-package .mm2-item-art img {
+  width: 88% !important;
+  height: 88% !important;
+  max-width: 88% !important;
+  max-height: 88% !important;
+  object-fit: contain !important;
+  transform: none !important;
+}
+html body :is(
+  #robuxModal.robux-fixed-packs .package-grid .robux-pack-copy,
+  #robloxGamePage.rgp-mm2-page .rgp-mm2-subcategory .rgp-package .mm2-pack-info,
+  #llSubscriptionsSection .subs-cover-card .subs-cover-details,
+  #subscriptionsView .subs-cover-card .subs-cover-details
+) {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 auto !important;
+  align-items: stretch !important;
+  min-width: 0 !important;
+  gap: 7px !important;
+  padding: 10px !important;
+  box-sizing: border-box;
+}
+html body :is(
+  #robuxModal.robux-fixed-packs .package-grid .robux-pack-copy > strong,
+  #robloxGamePage.rgp-mm2-page .rgp-mm2-subcategory .mm2-pack-info > strong,
+  #llSubscriptionsSection .subs-cover-card h3,
+  #subscriptionsView .subs-cover-card h3
+) {
+  color: #f8f5ff !important;
+  font-size: clamp(13px, 3.5vw, 17px) !important;
+  font-weight: 800 !important;
+  line-height: 1.35 !important;
+  min-height: 2.7em !important;
+  margin: 0 !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+}
+html body :is(
+  #robuxModal.robux-fixed-packs .package-grid .robux-pack-price,
+  #robloxGamePage.rgp-mm2-page .rgp-mm2-subcategory .mm2-price,
+  #llSubscriptionsSection .subs-cover-card [data-subscription-price],
+  #subscriptionsView .subs-cover-card [data-subscription-price]
+) {
+  color: var(--l1017-card-price) !important;
+  font-size: clamp(14px, 3.8vw, 18px) !important;
+  font-weight: 850 !important;
+  line-height: 1.3 !important;
+  font-variant-numeric: tabular-nums;
+}
+html body #robloxGamePage.rgp-mm2-page .rgp-mm2-subcategory .mm2-pack-info .ll-pack-meta {
+  margin-top: auto !important;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+html body :is(#llSubscriptionsSection, #subscriptionsView) .subs-cover-card .subs-service-foot {
+  margin-top: auto !important;
+}
+html body :is(
+  #robuxModal.robux-fixed-packs .package-grid .robux-package:not(:disabled) .stock-label,
+  #robloxGamePage.rgp-mm2-page .rgp-mm2-subcategory button.rgp-package:not(:disabled) .gb-card-open,
+  #llSubscriptionsSection .subs-cover-card .subs-cta:not(:disabled),
+  #subscriptionsView .subs-cover-card .subs-cta:not(:disabled)
+) {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box;
+  min-height: 44px !important;
+  border: 1px solid #42a96c !important;
+  border-radius: 11px !important;
+  background: var(--l1017-card-action) !important;
+  color: var(--l1017-card-action-text) !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  line-height: 1.35 !important;
+  text-align: center !important;
+  margin-bottom: 0 !important;
+  box-shadow: none !important;
+}
+html body :is(#robuxModal .robux-package, #robloxGamePage .rgp-package, #llSubscriptionsSection .subs-cta, #subscriptionsView .subs-cta):focus-visible {
+  outline: 2px solid #dfcaff !important;
+  outline-offset: -3px !important;
+}
+/* Payment screens share a consistent dark surface, legible summary and accessible controls.
+   Layout is intentionally independent of checkout open/close, verification and submit handlers. */
+html body #robuxPurchaseScreen.robux-direct-menu .robux-menu-summary,
+html body #rgpMm2Checkout.mm2-checkout-v2 .mm2-hero,
+html body #netflixCheckout .netflix-checkout-summary {
+  border: 1px solid #71608a !important;
+  border-radius: 16px !important;
+  background: linear-gradient(145deg,#30263f,#202237) !important;
+}
+html body #robuxPurchaseScreen.robux-direct-menu #purchaseForm,
+html body #rgpMm2Checkout.gb-package-dialog.mm2-checkout-v2 form,
+html body #netflixCheckout .netflix-checkout-form {
+  border-radius: 16px !important;
+  background: #191b28 !important;
+}
+html body #robuxPurchaseScreen.robux-direct-menu .robux-menu-summary span,
+html body #rgpMm2Checkout.mm2-checkout-v2 .mm2-total,
+html body #netflixCheckout .netflix-checkout-summary dd strong {
+  color: var(--l1017-card-price) !important;
+  font-variant-numeric: tabular-nums;
+}
+html body :is(#robuxPurchaseScreen,#rgpMm2Checkout,#netflixCheckout) :is(input,textarea) {
+  box-sizing: border-box;
+  font-size: 16px !important; /* prevent automatic iOS zoom when typing */
+  max-width: 100%;
+  scroll-margin-block: 16px;
+}
+html body :is(#robuxPurchaseScreen,#rgpMm2Checkout,#netflixCheckout) :is(input,textarea,button,a):focus-visible {
+  outline: 2px solid #cfb2ff !important;
+  outline-offset: 2px;
+}
+html body :is(
+  #robuxPurchaseScreen.robux-direct-menu #submitRobloxPurchase:not(:disabled),
+  #rgpMm2Checkout.mm2-checkout-v2 .mm2-actions>button[type="submit"]:not(:disabled),
+  #netflixCheckout button[type="submit"]:not(:disabled)
+) {
+  min-height: 48px !important;
+  background: #21854b !important;
+  color: #fff !important;
+  border: 1px solid #42a96c !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+}
+@media (max-width: 380px) {
+  html body :is(#robuxModal.robux-fixed-packs .package-grid, #robloxGamePage.rgp-mm2-page .rgp-mm2-subcategory .rgp-packages, #llLanding #llSubscriptionsSection .ll-catalog, #subscriptionsView .subs-grid) {
+    grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+    gap: 8px !important;
+  }
+  html body :is(#robuxModal.robux-fixed-packs .robux-pack-copy,#robloxGamePage.rgp-mm2-page .mm2-pack-info,#llSubscriptionsSection .subs-cover-details,#subscriptionsView .subs-cover-details) {
+    padding: 8px !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body :is(#robuxModal,#robloxGamePage,#llSubscriptionsSection,#subscriptionsView,#robuxPurchaseScreen,#rgpMm2Checkout,#netflixCheckout) :is(.robux-package,.rgp-package,.subs-cover-card,.stock-label,.gb-card-open,.subs-cta) {
+    transition: none !important;
+    animation: none !important;
+  }
+}

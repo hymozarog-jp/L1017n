@@ -339,3 +339,9 @@ html body #topupDedicatedPage.libyana-ussd-active #topupForm #dtConfirm .dt-dire
 /* Keep the copy control above the code; native dial remains on the main action. */
 html body #topupDedicatedPage.libyana-ussd-active #topupForm .dt-ussd-controls #dtCopyUssd {grid-row:1!important;background:#294335!important;}
 html body #topupDedicatedPage.libyana-ussd-active #topupForm .dt-ussd-controls #dtUssdCode {grid-row:2!important;}
+
+html body #topupDedicatedPage.libyana-ussd-active #topupForm .dt-amount-limit {
+ grid-column:1/-1;display:block;margin:2px 0 0!important;font-size:12px!important;line-height:1.55;color:#b9cec0!important;text-align:start;
+}
+#topupDedicatedPage .dt-amount-limit bdi {font-weight:800;color:#d8ffe0;white-space:nowrap;}
+html body #topupDedicatedPage.libyana-ussd-active #topupForm #dtAmount[aria-invalid="true"] {outline:1px solid #f19aa0!important;outline-offset:-2px;}

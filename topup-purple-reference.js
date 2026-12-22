@@ -63,7 +63,7 @@
     '<section class="dt-card dt-purple-form" aria-labelledby="dtPurpleTitle">'+
       '<div class="dt-purple-form-top"><span class="dt-purple-form-icon" aria-hidden="true">'+illustration('ussd')+'</span><div class="dt-transfer-heading-copy"><h2 id="dtPurpleTitle" tabindex="-1">بيانات التحويل</h2><p>اكتب رقمك وحدّد مبلغ التحويل</p></div></div>'+
       '<div class="dt-purple-field dt-sender-field"><label for="dtSender"><span class="dt-purple-field-icon">'+svg('user')+'</span><span>الرقم المحوّل منه</span></label><div class="dt-quick-saved" hidden><bdi dir="ltr"></bdi><span>رقم محفوظ</span><button type="button" class="dt-quick-change">تغيير</button></div><input id="dtSender" type="tel" inputmode="tel" autocomplete="off" dir="ltr" placeholder="092xxxxxxx" aria-describedby="dtSenderHint"><p id="dtSenderHint">اكتب رقم خط ليبيانا اللي بتحوّل منه، يبدأ بـ 092 أو 094.</p><div class="dt-saved-phones" hidden><div class="dt-phones-header"><strong>أرقامك المحفوظة</strong><span class="dt-phone-count"></span></div><div class="dt-phone-list" role="group" aria-label="اختر رقم التحويل"></div><div class="dt-inline-phone-add"><input class="dt-new-saved-phone" type="tel" inputmode="tel" autocomplete="off" dir="ltr" placeholder="092 أو 094" maxlength="16" aria-label="إضافة رقم ليبيانا"><button type="button" class="dt-save-phone">✓ حفظ</button></div><div class="dt-phone-actions"><button type="button" class="dt-manage-phones">إدارة الأرقام</button></div><p class="dt-phone-save-status" role="status" aria-live="polite"></p></div></div>'+
-      '<div class="dt-purple-field"><label for="dtAmount"><span class="dt-purple-field-icon">'+svg('coins')+'</span><span>المبلغ المحوّل</span></label><div class="dt-purple-amount"><input id="dtAmount" type="text" inputmode="numeric" autocomplete="off" dir="ltr" placeholder="مثال: 10" maxlength="5" aria-label="قيمة المبلغ بالدينار الليبي"><span>د.ل</span></div></div>'+
+      '<div class="dt-purple-field"><label for="dtAmount"><span class="dt-purple-field-icon">'+svg('coins')+'</span><span>المبلغ المحوّل</span></label><div class="dt-purple-amount"><input id="dtAmount" type="text" inputmode="numeric" autocomplete="off" dir="ltr" placeholder="مثال: 10" maxlength="5" aria-label="قيمة المبلغ بالدينار الليبي" aria-describedby="dtAmountLimit"><span>د.ل</span></div><p class="dt-amount-limit" id="dtAmountLimit">الحد الأدنى <bdi>1 د.ل</bdi>، الحد الأقصى <bdi>50 د.ل</bdi> للتحويل الواحد.</p></div>'+
       '<div class="dt-quick-amounts" role="group" aria-label="مبالغ شحن سريعة">'+
         [5,10,20,50].map(value=>'<button type="button" data-quick-amount="'+value+'" aria-pressed="false">'+value+' د.ل</button>').join('')+
         '<button type="button" data-quick-amount="custom" aria-pressed="false">مبلغ آخر</button></div>'+
@@ -296,7 +296,7 @@
   function readTransferAmount(){
     const raw=enteredAmount.value.trim().replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776));
     const value=Number(raw);
-    return /^\d+$/.test(raw)&&Number.isSafeInteger(value)&&value>=1&&value<=10000?value:0;
+    return /^\d+$/.test(raw)&&Number.isSafeInteger(value)&&value>=1&&value<=50?value:0;
   }
   function refreshDirectAction(){
     const direct=method==='ussd';
@@ -462,7 +462,9 @@
   enteredAmount.addEventListener('input',()=>{
     prepared=null;refreshMethodActions();
     resetApprovedPresentation();
-    message(helperText(),'');
+    const invalid=enteredAmount.value.trim()!==''&&!readTransferAmount();
+    if(invalid){enteredAmount.setAttribute('aria-invalid','true');message('المبلغ لازم يكون من 1 إلى 50 د.ل.','error');}
+    else{enteredAmount.removeAttribute('aria-invalid');message(helperText(),'');}
   });
   for(const option of amountOptions){
     option.addEventListener('click',()=>{
@@ -516,7 +518,7 @@
     }
     const value=readTransferAmount();
     if(!value){
-      message('اكتب مبلغًا صحيحًا من 1 إلى 10000 دينار.','error');enteredAmount.focus();return;
+      message('اكتب مبلغًا صحيحًا من 1 إلى 50 دينارًا.','error');enteredAmount.focus();return;
     }
     const key=from+':'+value;
     if(prepared?.key===key&&prepared.link?.isConnected){

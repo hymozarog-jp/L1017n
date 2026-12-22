@@ -317,3 +317,33 @@ html body #topupDedicatedPage.libyana-ussd-active #topupForm .dt-new-saved-phone
 #topupDedicatedPage .dt-remove-dialog-actions button {min-height:49px;border-radius:13px;border:1px solid #53635b;background:#293731;color:#e8f6ed;font-size:14px;font-family:inherit;font-weight:750;cursor:pointer;}
 #topupDedicatedPage .dt-remove-dialog-actions .dt-remove-confirm {background:#b73543;border-color:#d65d67;color:white;}
 #topupDedicatedPage .dt-remove-dialog-actions button:focus-visible {outline:2px solid #dcebe1;outline-offset:3px;}
+
+/* Illustrated direct-transfer button; button identity and transfer flow are unchanged. */
+html body #topupDedicatedPage.libyana-ussd-active #topupForm #dtConfirm.dt-direct-action:not([hidden]) {
+ position:relative;isolation:isolate;overflow:hidden;min-height:65px!important;
+ padding:8px 13px!important;gap:10px!important;flex-wrap:nowrap!important;
+ background:linear-gradient(118deg,#146244 0%,#208250 50%,#2a9961 100%)!important;
+ border:1px solid #78c58e!important;border-radius:17px!important;
+ box-shadow:inset 0 1px 0 #d5ffe64a,0 6px 14px #102c2080!important;
+ color:#f0fff4!important;
+}
+html body #topupDedicatedPage.libyana-ussd-active #topupForm #dtConfirm.dt-direct-action:not([hidden])::before {
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+ background:radial-gradient(ellipse at 84% 5%,#b0ef9e32,transparent 60%);
+}
+html body #topupDedicatedPage.libyana-ussd-active #topupForm #dtConfirm .dt-transfer-illustration {
+ width:44px!important;height:44px!important;flex:0 0 44px!important;filter:drop-shadow(0 3px 3px #193b3590);
+}
+html body #topupDedicatedPage.libyana-ussd-active #topupForm #dtConfirm>span {
+ font-size:clamp(15px,4vw,20px)!important;font-weight:850!important;line-height:1.25;
+}
+html body #topupDedicatedPage.libyana-ussd-active #topupForm #dtConfirm .dt-direct-amount:not([hidden]) {
+ padding:7px 11px!important;border-radius:11px!important;border:1px solid #b5edbf77!important;
+ background:#123c2c!important;color:#edffdd!important;font-size:15px!important;font-weight:850!important;
+}
+#topupDedicatedPage #dtConfirm.dt-direct-action:focus-visible {outline:2px solid #d2f8d6!important;outline-offset:3px;}
+@media(max-width:355px) {
+ html body #topupDedicatedPage.libyana-ussd-active #topupForm #dtConfirm.dt-direct-action:not([hidden]) {gap:6px!important;padding:7px 8px!important;}
+ html body #topupDedicatedPage.libyana-ussd-active #topupForm #dtConfirm .dt-transfer-illustration {width:38px!important;height:38px!important;flex-basis:38px!important;}
+ html body #topupDedicatedPage.libyana-ussd-active #topupForm #dtConfirm .dt-direct-amount:not([hidden]) {font-size:13px!important;padding:6px 7px!important;}
+}

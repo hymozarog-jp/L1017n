@@ -54,6 +54,11 @@
           'أرسل الطلب للمراجعة.'
         ])+
       '</div></dialog>'+
+    '<dialog class="dt-phone-remove-dialog" aria-labelledby="dtRemovePhoneTitle" aria-describedby="dtRemovePhoneDescription">'+
+      '<div class="dt-phone-remove-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16m-10 4v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></div>'+
+      '<h2 id="dtRemovePhoneTitle">إزالة الرقم؟</h2>'+
+      '<p id="dtRemovePhoneDescription">تبي تزيل هذا الرقم من أرقامك المحفوظة؟</p><bdi class="dt-remove-number" dir="ltr"></bdi>'+
+      '<div class="dt-remove-dialog-actions"><button type="button" class="dt-remove-cancel" autofocus>إلغاء</button><button type="button" class="dt-remove-confirm">إزالة الرقم</button></div></dialog>'+
     '<div id="dtTransferDetails" hidden>'+
     '<section class="dt-card dt-purple-form" aria-labelledby="dtPurpleTitle">'+
       '<div class="dt-purple-form-top"><span class="dt-purple-form-icon" aria-hidden="true">'+illustration('ussd')+'</span><div class="dt-transfer-heading-copy"><h2 id="dtPurpleTitle" tabindex="-1">بيانات التحويل</h2><p>اكتب رقمك وحدّد مبلغ التحويل</p></div></div>'+
@@ -115,6 +120,7 @@
   const phoneSaveStatus=phonesBox.querySelector('.dt-phone-save-status');
   let savedPhones=[],savedOwner=null,savingPhone=false,savedAccountCount=0,savedHasPrimary=false;
   function clearPhoneList(){
+    if(removeDialog.open)removeDialog.close('cancel');
     savedPhones=[];savedOwner=null;savedAccountCount=0;savedHasPrimary=false;phonesList.replaceChildren();phonesBox.hidden=true;newPhone.value='';phoneSaveStatus.textContent='';
   }
   function syncPhoneControls(){
@@ -215,11 +221,28 @@
     if(typeof window.openAccountPhonesPage==='function')window.openAccountPhonesPage('libyana');
   });
   newPhone.addEventListener('input',syncPhoneControls);
+  const removeDialog=panel.querySelector('.dt-phone-remove-dialog');
+  removeDialog.querySelector('.dt-remove-cancel').addEventListener('click',()=>removeDialog.close('cancel'));
+  removeDialog.querySelector('.dt-remove-confirm').addEventListener('click',()=>removeDialog.close('remove'));
+  removeDialog.addEventListener('cancel',event=>{event.preventDefault();removeDialog.close('cancel');});
+  function confirmPhoneRemoval(phone){
+    if(removeDialog.open)return Promise.resolve(false);
+    removeDialog.returnValue='';
+    removeDialog.querySelector('.dt-remove-number').textContent=phone;
+    return new Promise(resolve=>{
+      const finish=()=>{resolve(removeDialog.returnValue==='remove');};
+      removeDialog.addEventListener('close',finish,{once:true});
+      try{removeDialog.showModal();}
+      catch(_){removeDialog.removeEventListener('close',finish);resolve(false);}
+    });
+  }
   async function removeSavedPhone(phone){
     if(busy||savingPhone||!savedOwner||method!=='ussd'||!savedPhones.some(row=>row.phone===phone))return;
     if(prepared){phoneSaveStatus.textContent='راجع التحويل الحالي أولًا قبل إزالة الرقم.';return;}
-    if(!window.confirm('هل تريد إزالة الرقم '+phone+' من أرقامك المحفوظة؟'))return;
-    const uid=savedOwner,db=getDb();if(!db)return;
+    const uid=savedOwner;
+    if(!await confirmPhoneRemoval(phone))return;
+    if(busy||savingPhone||prepared||savedOwner!==uid||method!=='ussd'||!savedPhones.some(row=>row.phone===phone))return;
+    const db=getDb();if(!db)return;
     const current=()=>savedOwner===uid&&method==='ussd'&&(authUser===undefined||authUser===uid);
     const previouslyDisabled=confirm.disabled;
     savingPhone=true;confirm.disabled=true;syncPhoneControls();
@@ -371,6 +394,7 @@
     if(!method)return;
     event.preventDefault();
     const previous=method;
+    if(removeDialog.open)removeDialog.close('cancel');
     method=null;
     senderRead++;
     copyFeedback.textContent='';

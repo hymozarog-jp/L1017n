@@ -303,3 +303,17 @@ html body #topupDedicatedPage.libyana-ussd-active #topupForm .dt-new-saved-phone
 #topupDedicatedPage .dt-inline-phone-add .dt-save-phone:disabled {opacity:.55;cursor:not-allowed;}
 #topupDedicatedPage .dt-phone-actions {grid-template-columns:repeat(2,minmax(0,1fr));}
 @media(max-width:360px){#topupDedicatedPage .dt-phone-row .dt-phone-option{gap:3px;padding:4px 1px;}#topupDedicatedPage .dt-phone-option .dt-saved-badge{padding:3px 4px;gap:3px;}#topupDedicatedPage .dt-phone-option .dt-saved-badge span{font-size:10px;}#topupDedicatedPage .dt-remove-phone{flex-basis:36px;}}
+
+/* In-site phone removal confirmation: no system alert. */
+#topupDedicatedPage .dt-phone-remove-dialog:not([open]) {display:none!important;}
+#topupDedicatedPage .dt-phone-remove-dialog[open] {display:block;position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(92vw,360px);max-width:calc(100vw - 28px);max-height:90vh;padding:21px;border:1px solid #6f454c;border-radius:23px;background:#1d2428;color:#f3f6f4;text-align:center;direction:rtl;box-shadow:0 20px 65px #0009;}
+#topupDedicatedPage .dt-phone-remove-dialog::backdrop {background:#080d10b8;backdrop-filter:blur(3px);}
+#topupDedicatedPage .dt-phone-remove-dialog .dt-phone-remove-icon {display:grid;place-items:center;width:56px;height:56px;margin:0 auto 13px;border-radius:18px;background:#482a31;color:#ff858c;}
+#topupDedicatedPage .dt-phone-remove-icon svg {width:28px;height:28px;}
+#topupDedicatedPage .dt-phone-remove-dialog h2 {margin:0 0 8px;color:#fff;font-size:21px;font-weight:850;line-height:1.5;}
+#topupDedicatedPage .dt-phone-remove-dialog p {margin:0 0 13px;color:#bac7bf;font-size:14px;line-height:1.6;}
+#topupDedicatedPage .dt-remove-number {display:block;font:750 20px/1.45 system-ui,sans-serif;letter-spacing:.4px;color:#fff;background:#141b1e;border:1px solid #444f4b;padding:10px;border-radius:12px;margin-bottom:18px;}
+#topupDedicatedPage .dt-remove-dialog-actions {display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+#topupDedicatedPage .dt-remove-dialog-actions button {min-height:49px;border-radius:13px;border:1px solid #53635b;background:#293731;color:#e8f6ed;font-size:14px;font-family:inherit;font-weight:750;cursor:pointer;}
+#topupDedicatedPage .dt-remove-dialog-actions .dt-remove-confirm {background:#b73543;border-color:#d65d67;color:white;}
+#topupDedicatedPage .dt-remove-dialog-actions button:focus-visible {outline:2px solid #dcebe1;outline-offset:3px;}

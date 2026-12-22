@@ -97,10 +97,6 @@ function makeMoneyMeter(amount, topValue, compact){
   return wrap;
 }
 
-const activityMetrics={
-  orders:{label:'طلب مكتمل',icon:'list',empty:'ما فيش طلبات مكتملة في التصنيف حتى الآن.'},
-  points:{label:'نقطة مكتسبة',icon:'trophy',empty:'ما فيش نقاط مكتسبة في التصنيف حتى الآن.'}
-};
 const formatScore=(value,metric)=>metric?(Number(value)||0).toLocaleString('en-US')+' '+metric.label:formatDinar(value)+' د.ل';
 
 function makeOtherRow(item,rank,topValue,metric){
@@ -168,45 +164,28 @@ async function renderOwnRank(){
   root.classList.remove('hidden');
 }
 const rankingPage=document.getElementById('leaderboardView');
-let preferredMetric='money';
 let leaderboardRequest=0;
-rankingPage?.querySelector('[data-rank-metrics]')?.addEventListener('click',function(event){
-  const button=event.target.closest('button[data-metric]');
-  if(!button||button.dataset.metric===preferredMetric)return;
-  preferredMetric=button.dataset.metric;
-  this.querySelectorAll('button[data-metric]').forEach(item=>{
-    item.setAttribute('aria-pressed',String(item===button));
-  });
-  void window.loadLeaderboard();
-});
 window.loadLeaderboard=async function(){
   const host=document.getElementById('leaderboardList');
   if(!host)return;
   const friendsMode=rankingPage?.dataset.rankMode==='friends';
-  const metricKey=friendsMode?'money':preferredMetric;
-  const metric=activityMetrics[metricKey];
+  const metric=null; // Ranking is based on confirmed wallet top-ups only.
   const request=++leaderboardRequest;
-  if(rankingPage)rankingPage.dataset.rankMetric=metricKey;
+  if(rankingPage)rankingPage.dataset.rankMetric='money';
   host.replaceChildren(node('p','lb-empty-message',friendsMode?'جاري تحميل ترتيب الأصدقاء…':'جاري تحميل الترتيب…'));
   // The personal card contains a public/global rank, never present it as
   // though it was the user's position among their friends.
   if(friendsMode){
     document.getElementById('lbMyRank')?.classList.add('hidden');
-  }else if(!metric){
+  }else{
     renderOwnRank().catch(err=>console.warn('Could not show personal rank',err));
   }
   try{
-    const result=metric
-      ?await supabaseClient.rpc('get_store_activity_leaderboard',{metric_key:metricKey})
-      :await supabaseClient.rpc(friendsMode?'get_store_friends_leaderboard':'get_store_leaderboard_with_google');
+    const result=await supabaseClient.rpc(friendsMode?'get_store_friends_leaderboard':'get_store_leaderboard_with_google');
     if(result.error)throw result.error;
     const data=Array.isArray(result.data)?result.data:[];
     // Ignore a delayed previous-tab result so it cannot replace the open tab.
     if(request!==leaderboardRequest)return;
-    if(metric&&!data.length){
-      host.replaceChildren(node('p','lb-empty-message',metric.empty));
-      return;
-    }
     if(friendsMode&&!data.length){
       host.replaceChildren(node('p','lb-empty-message','ما عندك أصدقاء ظاهرين في التصنيف بعد. شارك كود الصداقة واقبلوا الطلبات، وفعّلوا الظهور في التصنيف.'));
       return;

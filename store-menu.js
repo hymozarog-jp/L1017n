@@ -309,13 +309,13 @@ var styleId='robloxGamePageStyles';
   }
 
 
-  async function showMm2Checkout(product,opener){
-    if(typeof window.ensurePurchasePhone!=='function'){
+  function showMm2Checkout(product,opener){
+    if(typeof window.ensurePurchasePhone!=='function'||typeof window.bindRobloxCheckoutVerification!=='function'){
       if(typeof toast==='function')toast('تعذّر تحميل التحقق من الحساب. حدّث الصفحة.','error');
       return;
     }
-    if(!await window.ensurePurchasePhone(document.body,closePage))return;
-    var old=document.getElementById('rgpMm2Checkout');if(old)old.remove();
+    // Open immediately; account and phone verification run after the dialog paints.
+    if(document.getElementById('rgpMm2Checkout'))return;
     var overlay=document.createElement('div');overlay.id='rgpMm2Checkout';
     overlay.className='gb-package-dialog mm2-checkout-v2';
     overlay.dataset.gbPackageMenuReady='1';
@@ -337,14 +337,14 @@ var styleId='robloxGamePageStyles';
       '<div><strong>كيف تستلمها؟</strong>بعد الشراء، ابعت رقم الطلب للمتجر على واتساب أو تيليجرام للاستلام داخل MM2.</div></aside></div>';
     document.body.appendChild(overlay);
     const back=overlay.querySelector('[data-mm2-cancel]');
-    function close(){overlay.remove();if(opener?.isConnected)opener.focus({preventScroll:true})}
+    function close(){if(!overlay.isConnected)return;overlay.remove();if(opener?.isConnected)opener.focus({preventScroll:true})}
     function cancel(){if(!buying)close()}
     back.addEventListener('click',cancel);
     overlay.addEventListener('keydown',function(e){if(e.key==='Escape'){e.preventDefault();cancel()}});
     overlay.addEventListener('click',function(e){if(e.target===overlay)cancel()});
     var form=overlay.querySelector('form'),send=form.querySelector('[type="submit"]'),state=form.querySelector('.mm2-state');
     var client=typeof supabaseClient!=='undefined'?supabaseClient:null;
-    let buying=false, soldOut=false;
+    let buying=false, soldOut=false, accountReady=false;
     const verification=window.bindRobloxCheckoutVerification({
       input:form.querySelector('#mm2RobloxName'),
       client,
@@ -353,14 +353,14 @@ var styleId='robloxGamePageStyles';
     const checkStatus=overlay.querySelector('.mm2-check-status');
     function syncPurchaseButton(){
       const verified=Boolean(verification.getUsername());
-      send.disabled=buying||soldOut||!verified;
+      send.disabled=!accountReady||buying||soldOut||!verified;
       back.disabled=buying;
       checkStatus.textContent=verified?'تم التحقق':'غير متحقق';
       checkStatus.classList.toggle('is-verified',verified);
     }
     form.addEventListener('submit',async function(e){
       e.preventDefault();
-      if(buying||soldOut)return;
+      if(!accountReady||buying||soldOut)return;
       const username=verification.getUsername();
       if(!username){state.textContent='تحقق من حساب Roblox قبل الشراء.';return}
       buying=true;
@@ -406,7 +406,27 @@ var styleId='robloxGamePageStyles';
         syncPurchaseButton();
       }
     });
-    overlay.querySelector('#mm2CheckoutTitle').focus({preventScroll:true});
+    verification.setLocked(true);
+    syncPurchaseButton();
+    state.textContent='جارٍ التحقق من حسابك…';
+    const isCurrent=()=>overlay.isConnected&&document.getElementById('rgpMm2Checkout')===overlay;
+    // Yield two animation frames so the product summary is visible even on a slow connection.
+    requestAnimationFrame(()=>requestAnimationFrame(async()=>{
+      if(!isCurrent())return;
+      overlay.querySelector('#mm2CheckoutTitle').focus({preventScroll:true});
+      try{
+        const allowed=await window.ensurePurchasePhone(document.body,()=>{close();closePage()},isCurrent);
+        if(!isCurrent())return;
+        if(!allowed){close();return;}
+        accountReady=true;
+        verification.setLocked(false);
+        state.textContent='';
+        syncPurchaseButton();
+      }catch(error){
+        if(!isCurrent())return;
+        state.textContent='تعذّر التحقق من حسابك. ارجع للباقات وحاول مرة ثانية.';
+      }
+    }));
   }
 
   // Refresh visible MM2 stock when returning to the store on mobile.

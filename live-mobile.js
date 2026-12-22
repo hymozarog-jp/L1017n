@@ -103,7 +103,7 @@
   function robloxParentCard(count){
     return '<article class="ll-game-section ll-game-roblox ll-reveal ll-shown" data-ll-accent="roblox" dir="rtl">'
       +'<button type="button" class="ll-game-section-link" data-ll-game="roblox" aria-label="فتح روبلوكس">'
-      +'<span class="ll-game-section-art"><img src="game-covers/l1017n-neon-loot-chest.svg?v=robux-chest-20261222" alt="" loading="eager" decoding="async"></span>'
+      +'<span class="ll-game-section-art"><img src="game-covers/roblox-mark.svg?v=logo-square1" alt="" loading="eager" decoding="async"></span>'
       +'<span class="ll-game-section-details"><strong>روبلوكس</strong>' + packageAvailability(count) + '</span>'
       +'</button></article>';
   }

@@ -103,22 +103,9 @@ const activityMetrics={
 };
 const formatScore=(value,metric)=>metric?(Number(value)||0).toLocaleString('en-US')+' '+metric.label:formatDinar(value)+' د.ل';
 
-function makePodiumCard(item,rank,topValue,metric){
-  const style=rank===1?'lb-first':rank===2?'lb-second':'lb-third';
-  const card=node('div','lb-podium-card '+style+(item?'':' lb-empty'));
-  const avatar=node('div','lb-podium-avatar');
-  avatar.appendChild(rankAvatarFallback('span','',item));
-  if(item)attachImage(avatar,item.avatar_url,'صورة المتسوق');
-  avatar.appendChild(node('span','lb-podium-medal',String(rank)));
-  card.appendChild(avatar);
-  card.appendChild(node('strong','lb-podium-name',item?publicName(item,rank):'المركز متاح'));
-  card.appendChild(item?iconLabel('div','lb-podium-amount',metric?.icon||'coins',' '+formatScore(item.points,metric)):node('div','lb-podium-amount','—'));
-  card.appendChild(node('small','',item?(metric?'الإجمالي':'إجمالي الشحن'):'بانتظار متسوق'));
-  if(item&&!metric)card.appendChild(makeMoneyMeter(item.points,topValue,false));
-  return card;
-}
 function makeOtherRow(item,rank,topValue,metric){
-  const row=node('div','lb-other-row');
+  const row=node('div','lb-other-row'+(rank>=1&&rank<=3?' lb-top-rank lb-rank-'+rank:''));
+  row.dataset.rank=String(rank);
   row.appendChild(node('span','lb-other-position',String(rank)));
   const avatar=rankAvatarFallback('span','lb-other-avatar',item);
   attachImage(avatar,item.avatar_url,'صورة المتسوق');
@@ -226,9 +213,13 @@ window.loadLeaderboard=async function(){
     }
     const topValue=Math.max(0,Number(data[0]?.points)||0);
     const shell=node('div','lb-results');
-    const podium=node('div','lb-podium');
-    [2,1,3].forEach(rank=>podium.appendChild(makePodiumCard(data.find(item=>Number(item.rank)===rank),rank,topValue,metric)));
-    shell.appendChild(podium);
+    const topRows=node('div','lb-other-rows lb-top-rows');
+    topRows.setAttribute('aria-label','المتصدرين الثلاثة');
+    [1,2,3].forEach(rank=>{
+      const item=data.find(entry=>Number(entry.rank)===rank);
+      if(item)topRows.appendChild(makeOtherRow(item,rank,topValue,metric));
+    });
+    shell.appendChild(topRows);
     const header=node('div','lb-section-label');
     const label=iconLabel('h2','','list',friendsMode?' باقي الأصدقاء':' باقي المتصدرين');
     const count=node('small','',friendsMode?(data.length+' صديق في التصنيف'):(data.length+' مشارك في التصنيف'));

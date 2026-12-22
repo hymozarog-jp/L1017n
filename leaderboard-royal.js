@@ -69,7 +69,7 @@
   // Compact "your rank" summary beneath the top three. Reuse the personal
   // rank already fetched from get_my_store_leaderboard_rank; never guess a place.
   const ownRank=document.getElementById('lbMyRank');
-  function showCompactRank(podium){
+  function showCompactRank(topRows){
    let mini=host.querySelector('#royalMiniMyRank');
    const number=ownRank?.querySelector('.lb-self-position strong')?.textContent?.trim();
    if(!ownRank||ownRank.classList.contains('hidden')||!number){
@@ -94,7 +94,7 @@
     mini.querySelector('.royal-mini-rank-settings').addEventListener('click',()=>{
       document.querySelector('[data-account-action="ranking-privacy"]')?.click();
     });
-    podium.insertAdjacentElement('afterend',mini);
+    topRows.insertAdjacentElement('afterend',mini);
    }
    // A dash is preserved if the real personal-rank endpoint has no rank.
    const value=mini.querySelector('.royal-mini-rank-number');
@@ -104,28 +104,25 @@
    if(info&&info.textContent!==caption)info.textContent=caption;
   }
   function decorate(){
-   const podium=host.querySelector('.lb-podium');
-   if(!podium){
+   const topRows=host.querySelector('.lb-top-rows');
+   if(!topRows){
     set('ranked','—');set('total','—');set('members','—');
     return;
    }
-   showCompactRank(podium);
-   const cards=[...podium.querySelectorAll('.lb-podium-card:not(.lb-empty)')];
+   showCompactRank(topRows);
+   const cards=[...topRows.querySelectorAll('.lb-other-row')];
    let sum=0;
    for(const card of cards){
-    const amount=card.querySelector('.lb-podium-amount')?.textContent||'';
+    const amount=card.querySelector('.lb-other-amount')?.textContent||'';
     const match=amount.match(/[0-9][0-9,]*(?:\.[0-9]+)?/);
     if(match){const value=Number(match[0].replace(/,/g,''));if(Number.isFinite(value))sum+=value}
    }
    const countText=host.querySelector('.lb-results>.lb-section-label small')?.textContent||'';
    const countMatch=countText.match(/[0-9]+/);
-   const count=countMatch?Number(countMatch[0]):(cards.length+host.querySelectorAll('.lb-other-row').length);
+   const count=countMatch?Number(countMatch[0]):host.querySelectorAll('.lb-other-row').length;
    set('ranked',String(cards.length));
    set('total',sum.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' د.ل');
    set('members',String(count));
-   podium.querySelectorAll('.lb-podium-card').forEach(card=>{
-     card.classList.add('royal-ranked-card');
-   });
    host.querySelectorAll('.lb-other-row').forEach((row,index)=>{
      row.style.setProperty('--royal-index',String(Math.min(index,12)));
    });

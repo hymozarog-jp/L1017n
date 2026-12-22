@@ -602,3 +602,12 @@
   #leaderboardView .lb-money-rail{height:12px!important}
   #leaderboardView .lb-other-row .lb-money-rail{height:10px!important}
 }
+
+/* All participants use the same compact horizontal row, including ranks 1–3. */
+#leaderboardView #leaderboardList .lb-top-rows {order:2!important;margin:0 auto 5px!important;}
+#leaderboardView #leaderboardList .lb-other-row.lb-rank-1 {border-inline-start-color:#ffd469!important;}
+#leaderboardView #leaderboardList .lb-other-row.lb-rank-2 {border-inline-start-color:#a8d7ff!important;}
+#leaderboardView #leaderboardList .lb-other-row.lb-rank-3 {border-inline-start-color:#ffb594!important;}
+#leaderboardView #leaderboardList .lb-rank-1 .lb-other-position {color:#ffe59b!important;border-color:#eabf66;background:#e8b74728;}
+#leaderboardView #leaderboardList .lb-rank-2 .lb-other-position {color:#d3ecff!important;border-color:#84abd7;background:#77afe328;}
+#leaderboardView #leaderboardList .lb-rank-3 .lb-other-position {color:#ffccbb!important;border-color:#ca9079;background:#d99e7a28;}

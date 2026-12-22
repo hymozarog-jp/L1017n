@@ -651,7 +651,7 @@
         };
         document.body.appendChild(script);
       }
-      loadApp('app.js?no-topup-popup-20261220=1&robux-day-offer-20261212=1&robux-continue-20261215=1&orders-robux-delivery-20261215=1&account-name-reminder-20261215=1&manual-check-20261211=1&v=rank-one-control-20261211&catalog-maintenance-20261211&robux-libyana-1000-offer-1&remember-robux-one-tap-1&madar-packages-1&rank-privacy-toolbar-1&activity-ranks-1&order-product-photos-1&robux-bottom-sheet-1&robux-package-opening-r1&robux-art-910ce4e&typed-libyana-sender-20261207&checkout-account-required-20261206-2&ranking-name-visibility-20261206&copy-confirmation-20261204&notice-queue-20261204&smooth-dock-20261202&redeem-one-point-20261202&account-points-20261202&top-feedback-20261130&cf-cover-20261130&cloudflare-pro-20261130&general-review-20261130&review-form-state-20261130&review-actions-20261130&netflix-order-delivery-20261129',true);
+      loadApp('app.js?compact-rank-20261222=1&no-topup-popup-20261220=1&robux-day-offer-20261212=1&robux-continue-20261215=1&orders-robux-delivery-20261215=1&account-name-reminder-20261215=1&manual-check-20261211=1&v=rank-one-control-20261211&catalog-maintenance-20261211&robux-libyana-1000-offer-1&remember-robux-one-tap-1&madar-packages-1&rank-privacy-toolbar-1&activity-ranks-1&order-product-photos-1&robux-bottom-sheet-1&robux-package-opening-r1&robux-art-910ce4e&typed-libyana-sender-20261207&checkout-account-required-20261206-2&ranking-name-visibility-20261206&copy-confirmation-20261204&notice-queue-20261204&smooth-dock-20261202&redeem-one-point-20261202&account-points-20261202&top-feedback-20261130&cf-cover-20261130&cloudflare-pro-20261130&general-review-20261130&review-form-state-20261130&review-actions-20261130&netflix-order-delivery-20261129',true);
     }catch(e){showError('خطأ أثناء تشغيل المتجر: '+(e.message||e))}
   }
   var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
@@ -1287,10 +1287,10 @@ window.openDedicatedTopup=openDedicatedTopup;
 <link rel="stylesheet" href="notifications-page.css?v=verified-status-messages-20261104-1">
 <link rel="stylesheet" href="customer-journey.css?v=1">
 <link rel="stylesheet" href="home-compact.css?v=catalog-menu-20261120">
-<link rel="stylesheet" href="leaderboard-royal.css?v=rank-prize-countdown-20261129">
+<link rel="stylesheet" href="leaderboard-royal.css?v=compact-rank-20261222&rank-prize-countdown-20261129">
 <script src="notifications-page.js?v=notice-queue-20261204&top-feedback-20261130&confirmed-activity-20261127-1"></script>
 <script src="customer-journey.js?v=checkout-sheet-20261118&compact-checkout-20261110-1&fix-wallet-guide-reference-20261104-1" defer></script>
-<script src="leaderboard-royal.js?v=rank-prize-countdown-20261129" defer></script>
+<script src="leaderboard-royal.js?v=compact-rank-20261222&rank-prize-countdown-20261129" defer></script>
 <link rel="stylesheet" href="homepage-game-covers.css?v=equal-code-cover-20261118&compact-original-roblox-20261112-2">
 <link rel="stylesheet" href="roblox-category-pages.css?v=roblox-3-methods-20261102-1">
 <link rel="stylesheet" href="robux-compact-catalog.css?v=robux-all-packages-20261103-1">
@@ -2128,7 +2128,7 @@ html body :is(#llSubscriptionsSection,#subscriptionsView) .subs-cover-card :is(.
 #leaderboardView .lb-filter-panel .lb-metric-note{margin:8px 2px 1px;font-size:12px;line-height:1.6}
 #leaderboardView[data-rank-mode="friends"] .lb-filter-panel{display:none!important}
 #leaderboardView .lb-prize{margin:0 auto 8px!important;padding:8px 11px!important;min-height:0!important}
-#leaderboardView > .lb-section-label:has(~ #leaderboardList .lb-podium){display:flex!important;order:2!important;margin:3px auto 7px!important;padding:5px 2px!important;min-height:0!important;background:none!important}
+#leaderboardView > .lb-section-label:has(~ #leaderboardList .lb-top-rows:not(:empty)){display:flex!important;order:2!important;margin:3px auto 7px!important;padding:5px 2px!important;min-height:0!important;background:none!important}
 #leaderboardView > .lb-section-label h2{font-size:15px!important;line-height:1.4;margin:0}
 #leaderboardView > .lb-section-label #refreshLeaderboard{display:none!important}
 #leaderboardView #leaderboardList .lb-podium{min-height:0!important;gap:7px!important;padding:3px 0 7px!important;margin:0 auto 8px!important;align-items:stretch!important}
@@ -2138,7 +2138,21 @@ html body :is(#llSubscriptionsSection,#subscriptionsView) .subs-cover-card :is(.
 #leaderboardView #leaderboardList .lb-podium-avatar{width:clamp(38px,10.7vw,60px)!important;height:clamp(38px,10.7vw,60px)!important;margin:0 0 5px!important;box-shadow:none!important;border-width:2px!important}
 #leaderboardView #leaderboardList .lb-podium-name{max-width:100%;word-break:break-word}
 #leaderboardView #leaderboardList .lb-other-rows{gap:6px!important}
-#leaderboardView #leaderboardList .lb-other-row{min-height:60px!important;box-shadow:none!important;border-radius:13px!important;animation:none!important}
+#leaderboardView #leaderboardList .lb-other-row{min-height:49px!important;padding:6px 8px!important;gap:7px!important;box-shadow:none!important;border-radius:11px!important;animation:none!important;border-inline-start-width:3px!important;align-items:center!important}
+#leaderboardView #leaderboardList .lb-other-position{width:25px!important;min-width:25px!important;height:25px!important;font-size:12px!important;border-radius:8px!important}
+#leaderboardView #leaderboardList .lb-other-avatar{width:30px!important;height:30px!important;min-width:30px!important;font-size:13px!important;border-width:1px!important;box-shadow:none!important}
+#leaderboardView #leaderboardList .lb-other-info{gap:2px!important}
+#leaderboardView #leaderboardList .lb-other-info-top{flex-wrap:nowrap!important;gap:5px!important}
+#leaderboardView #leaderboardList .lb-other-info-top .lb-other-name{font-size:12px!important;flex:1 1 0!important;line-height:1.35!important}
+#leaderboardView #leaderboardList .lb-other-info-top .lb-other-amount{font-size:11px!important;line-height:1.35!important}
+#leaderboardView #leaderboardList .lb-other-row .lb-money-widget{margin-top:1px!important}
+#leaderboardView #leaderboardList .lb-other-row .lb-money-action{min-height:29px!important;padding:3px 6px!important;border-radius:8px!important}
+#leaderboardView #leaderboardList .lb-other-row .lb-money-rail{height:6px!important}
+#leaderboardView #leaderboardList .lb-other-row .lb-money-label{font-size:10px!important}
+#leaderboardView #leaderboardList .lb-other-row .lb-money-percent{font-size:11px!important}
+#leaderboardView #leaderboardList .lb-top-rows:empty{display:none!important}
+@media(max-width:355px){#leaderboardView #leaderboardList .lb-other-row{padding-inline:5px!important;gap:4px!important}#leaderboardView #leaderboardList .lb-other-info-top .lb-other-amount{font-size:10px!important}}
+
 #leaderboardView #leaderboardList .lb-section-label{margin:8px auto!important;padding-top:10px!important}
 #leaderboardView .royal-stat{box-shadow:none!important}
 /* The fixed-height room scrolls; its content must never shrink to fit the viewport. */

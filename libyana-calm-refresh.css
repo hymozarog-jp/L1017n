@@ -290,3 +290,16 @@ html body #topupDedicatedPage.libyana-ussd-active #topupForm .dt-saved-phones[hi
 #topupDedicatedPage .dt-just-saved {animation:dtSavedPop .35s ease-out both;}
 @keyframes dtSavedPop {0% {transform:scale(.8);opacity:.4;} 70% {transform:scale(1.06);} 100% {transform:scale(1);opacity:1;}}
 @media (prefers-reduced-motion:reduce) {#topupDedicatedPage .dt-just-saved {animation:none;}}
+
+#topupDedicatedPage .dt-phone-row {display:flex;align-items:stretch;gap:5px;min-width:0;padding:4px;background:#202e28;border:1px solid #45594a;border-radius:12px;}
+#topupDedicatedPage .dt-phone-row:has(.dt-phone-option[aria-pressed="true"]) {border-color:#6bc879;background:#21392b;}
+#topupDedicatedPage .dt-phone-row .dt-phone-option {flex:1 1 0;width:auto;border:0;background:transparent;min-height:44px;padding:5px;}
+#topupDedicatedPage .dt-remove-phone {display:grid;place-items:center;flex:0 0 40px;min-height:44px;border:0;border-radius:9px;color:#ff7979;background:#442e2e;cursor:pointer;}
+#topupDedicatedPage .dt-remove-phone svg {width:20px;height:20px;}
+#topupDedicatedPage .dt-remove-phone:disabled {opacity:.5;cursor:not-allowed;}
+#topupDedicatedPage .dt-inline-phone-add {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;align-items:stretch;}
+html body #topupDedicatedPage.libyana-ussd-active #topupForm .dt-new-saved-phone {box-sizing:border-box;width:100%;min-width:0;min-height:46px;padding:7px 9px;background:#242d2a;color:#fff;border:1px solid #52635b;border-radius:10px;font:700 16px system-ui,sans-serif;}
+#topupDedicatedPage .dt-inline-phone-add .dt-save-phone {min-height:46px;min-width:70px;padding:5px 10px;border:1px solid #6dbd7b;border-radius:10px;background:#65bd73;color:#102d18;font-family:inherit;font-size:14px;font-weight:750;cursor:pointer;}
+#topupDedicatedPage .dt-inline-phone-add .dt-save-phone:disabled {opacity:.55;cursor:not-allowed;}
+#topupDedicatedPage .dt-phone-actions {grid-template-columns:repeat(2,minmax(0,1fr));}
+@media(max-width:360px){#topupDedicatedPage .dt-phone-row .dt-phone-option{gap:3px;padding:4px 1px;}#topupDedicatedPage .dt-phone-option .dt-saved-badge{padding:3px 4px;gap:3px;}#topupDedicatedPage .dt-phone-option .dt-saved-badge span{font-size:10px;}#topupDedicatedPage .dt-remove-phone{flex-basis:36px;}}

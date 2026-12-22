@@ -341,3 +341,10 @@ body.phone-wizard-open{overflow:hidden!important}
 #phoneVerifyWizard .pv-just-saved {animation:pvSavedPop .35s ease-out both;}
 @keyframes pvSavedPop {0% {transform:scale(.8);opacity:.4;} 70% {transform:scale(1.06);} 100% {transform:scale(1);opacity:1;}}
 @media (prefers-reduced-motion:reduce) {#phoneVerifyWizard .pv-just-saved {animation:none;}}
+
+#phoneVerifyWizard .pv-inline-phone-add {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch;}
+#phoneVerifyWizard .pv-inline-phone-add .pv-input-row {min-height:50px;min-width:0;padding:0 9px;background:#252d30;border-color:#52635e;}
+#phoneVerifyWizard .pv-inline-phone-add input {min-height:48px;font-size:16px;}
+#phoneVerifyWizard .pv-registration .pv-inline-phone-add .pv-action {margin:0;width:auto;min-width:70px;min-height:50px;padding-inline:12px;background:#64bc74;color:#112d19;box-shadow:none;}
+#phoneVerifyWizard .pv-remove {width:44px;min-width:44px;display:grid;place-items:center;padding:0;color:#ff7879;background:#4a2b2e;border-color:#754143;}
+#phoneVerifyWizard .pv-remove svg {width:22px;height:22px;}

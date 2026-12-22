@@ -57,7 +57,7 @@
     '<div id="dtTransferDetails" hidden>'+
     '<section class="dt-card dt-purple-form" aria-labelledby="dtPurpleTitle">'+
       '<div class="dt-purple-form-top"><span class="dt-purple-form-icon" aria-hidden="true">'+illustration('ussd')+'</span><div class="dt-transfer-heading-copy"><h2 id="dtPurpleTitle" tabindex="-1">بيانات التحويل</h2><p>اكتب رقمك وحدّد مبلغ التحويل</p></div></div>'+
-      '<div class="dt-purple-field dt-sender-field"><label for="dtSender"><span class="dt-purple-field-icon">'+svg('user')+'</span><span>الرقم المحوّل منه</span></label><div class="dt-quick-saved" hidden><bdi dir="ltr"></bdi><span>رقم محفوظ</span><button type="button" class="dt-quick-change">تغيير</button></div><input id="dtSender" type="tel" inputmode="tel" autocomplete="off" dir="ltr" placeholder="092xxxxxxx" aria-describedby="dtSenderHint"><p id="dtSenderHint">اكتب رقم خط ليبيانا اللي بتحوّل منه، يبدأ بـ 092 أو 094.</p><div class="dt-saved-phones" hidden><div class="dt-phones-header"><strong>أرقامك المحفوظة</strong><span class="dt-phone-count"></span></div><div class="dt-phone-list" role="group" aria-label="اختر رقم التحويل"></div><div class="dt-phone-actions"><button type="button" class="dt-add-phone">رقم آخر +</button><button type="button" class="dt-save-phone">حفظ الرقم</button><button type="button" class="dt-manage-phones">إدارة الأرقام</button></div><p class="dt-phone-save-status" role="status" aria-live="polite"></p></div></div>'+
+      '<div class="dt-purple-field dt-sender-field"><label for="dtSender"><span class="dt-purple-field-icon">'+svg('user')+'</span><span>الرقم المحوّل منه</span></label><div class="dt-quick-saved" hidden><bdi dir="ltr"></bdi><span>رقم محفوظ</span><button type="button" class="dt-quick-change">تغيير</button></div><input id="dtSender" type="tel" inputmode="tel" autocomplete="off" dir="ltr" placeholder="092xxxxxxx" aria-describedby="dtSenderHint"><p id="dtSenderHint">اكتب رقم خط ليبيانا اللي بتحوّل منه، يبدأ بـ 092 أو 094.</p><div class="dt-saved-phones" hidden><div class="dt-phones-header"><strong>أرقامك المحفوظة</strong><span class="dt-phone-count"></span></div><div class="dt-phone-list" role="group" aria-label="اختر رقم التحويل"></div><div class="dt-inline-phone-add"><input class="dt-new-saved-phone" type="tel" inputmode="tel" autocomplete="off" dir="ltr" placeholder="092 أو 094" maxlength="16" aria-label="إضافة رقم ليبيانا"><button type="button" class="dt-save-phone">✓ حفظ</button></div><div class="dt-phone-actions"><button type="button" class="dt-add-phone">رقم آخر للتحويل</button><button type="button" class="dt-manage-phones">إدارة الأرقام</button></div><p class="dt-phone-save-status" role="status" aria-live="polite"></p></div></div>'+
       '<div class="dt-purple-field"><label for="dtAmount"><span class="dt-purple-field-icon">'+svg('coins')+'</span><span>المبلغ المحوّل</span></label><div class="dt-purple-amount"><input id="dtAmount" type="text" inputmode="numeric" autocomplete="off" dir="ltr" placeholder="مثال: 10" maxlength="5" aria-label="قيمة المبلغ بالدينار الليبي"><span>د.ل</span></div></div>'+
       '<div class="dt-quick-amounts" role="group" aria-label="مبالغ شحن سريعة">'+
         [5,10,20,50].map(value=>'<button type="button" data-quick-amount="'+value+'" aria-pressed="false">'+value+' د.ل</button>').join('')+
@@ -109,23 +109,26 @@
   const phonesList=phonesBox.querySelector('.dt-phone-list');
   const phoneCount=phonesBox.querySelector('.dt-phone-count');
   const savePhone=phonesBox.querySelector('.dt-save-phone');
+  const newPhone=phonesBox.querySelector('.dt-new-saved-phone');
   const managePhones=phonesBox.querySelector('.dt-manage-phones');
   const addPhone=phonesBox.querySelector('.dt-add-phone');
   const phoneSaveStatus=phonesBox.querySelector('.dt-phone-save-status');
   let savedPhones=[],savedOwner=null,savingPhone=false,savedAccountCount=0,savedHasPrimary=false;
   function clearPhoneList(){
-    savedPhones=[];savedOwner=null;savedAccountCount=0;savedHasPrimary=false;phonesList.replaceChildren();phonesBox.hidden=true;phoneSaveStatus.textContent='';
+    savedPhones=[];savedOwner=null;savedAccountCount=0;savedHasPrimary=false;phonesList.replaceChildren();phonesBox.hidden=true;newPhone.value='';phoneSaveStatus.textContent='';
   }
   function syncPhoneControls(){
     const phone=normalize(sender.value);
-    const selected=phone&&savedPhones.some(row=>row.phone===phone);
+    const candidate=normalize(newPhone.value);
+    const selected=candidate&&savedPhones.some(row=>row.phone===candidate);
     if(!phonesBox.hidden){
       for(const button of phonesList.querySelectorAll('button')){
         button.disabled=busy||savingPhone;
-        button.setAttribute('aria-pressed',String(button.dataset.phone===phone));
+        if(button.className==='dt-phone-option')button.setAttribute('aria-pressed',String(button.dataset.phone===phone));
       }
     }
-    savePhone.disabled=busy||savingPhone||!savedOwner||savedPhones.length>=3||!phone||selected||phone===shopNumber();
+    savePhone.disabled=busy||savingPhone||!savedOwner||savedPhones.length>=3||!candidate||selected||candidate===shopNumber();
+    newPhone.disabled=busy||savingPhone||savedPhones.length>=3||!savedOwner;
     managePhones.disabled=busy||savingPhone;
     addPhone.disabled=busy||savingPhone;
   }
@@ -148,7 +151,12 @@
         editingSender=false;showSavedSender(row.phone);
         syncPhoneControls();
       });
-      phonesList.appendChild(button);
+      const line=document.createElement('div');line.className='dt-phone-row';
+      const remove=document.createElement('button');remove.type='button';remove.className='dt-remove-phone';
+      remove.setAttribute('aria-label','إزالة الرقم '+row.phone);remove.title='إزالة الرقم';
+      remove.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16m-10 4v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
+      remove.addEventListener('click',()=>void removeSavedPhone(row.phone));
+      line.append(button,remove);phonesList.appendChild(line);
     }
     phoneCount.textContent=savedPhones.length+' / 3 ليبيانا';
     phonesBox.hidden=!savedOwner;
@@ -206,10 +214,32 @@
     if(busy||savingPhone)return;
     if(typeof window.openAccountPhonesPage==='function')window.openAccountPhonesPage('libyana');
   });
+  newPhone.addEventListener('input',syncPhoneControls);
+  async function removeSavedPhone(phone){
+    if(busy||savingPhone||!savedOwner||method!=='ussd'||!savedPhones.some(row=>row.phone===phone))return;
+    if(prepared){phoneSaveStatus.textContent='راجع التحويل الحالي أولًا قبل إزالة الرقم.';return;}
+    if(!window.confirm('هل تريد إزالة الرقم '+phone+' من أرقامك المحفوظة؟'))return;
+    const uid=savedOwner,db=getDb();if(!db)return;
+    const current=()=>savedOwner===uid&&method==='ussd'&&(authUser===undefined||authUser===uid);
+    const previouslyDisabled=confirm.disabled;
+    savingPhone=true;confirm.disabled=true;syncPhoneControls();
+    phoneSaveStatus.textContent='جاري إزالة الرقم…';
+    try{
+      const {data:auth,error:authError}=await db.auth.getUser();
+      if(!current()||authError||auth?.user?.id!==uid)return;
+      const {data,error}=await db.rpc('delete_my_saved_contact_phone',{p_phone:phone.slice(1)});
+      if(!current())return;
+      if(error?.message?.includes('contact_phone_pending_topup'))throw Error('فيه طلب شحن قيد المتابعة من هذا الرقم. حاول بعد انتهائه.');
+      if(error||data!==true)throw Error('تعذر إزالة الرقم. حاول مرة ثانية.');
+      await loadSavedSender();
+      if(current())phoneSaveStatus.textContent='تمت إزالة الرقم بنجاح.';
+    }catch(error){if(current())phoneSaveStatus.textContent=error.message||'تعذر إزالة الرقم.';}
+    finally{savingPhone=false;if(!busy&&!previouslyDisabled&&document.getElementById('dtInlineTopupStatus')?.dataset.state!=='approved')confirm.disabled=false;syncPhoneControls();}
+  }
   savePhone.addEventListener('click',async()=>{
     if(savePhone.disabled||busy||savingPhone||!savedOwner||method!=='ussd')return;
-    const phone=normalize(sender.value);
-    if(!phone||phone===shopNumber()||savedPhones.length>=3)return;
+    const phone=normalize(newPhone.value);
+    if(!phone||phone===shopNumber()||savedPhones.length>=3||savedPhones.some(row=>row.phone===phone))return;
     const uid=savedOwner, db=getDb();
     if(!db)return;
     const current=()=>savedOwner===uid&&method==='ussd'&&(authUser===undefined||authUser===uid);
@@ -227,7 +257,7 @@
       if(error||String(data)!==phone.slice(1))throw Error('تعذّر حفظ الرقم. حاول مرة ثانية.');
       phoneSaveStatus.textContent='تم حفظ الرقم بنجاح.';
       await loadSavedSender(phone);
-      if(current()&&normalize(sender.value)===phone){editingSender=false;showSavedSender(phone);}
+      if(current()){newPhone.value='';if(!prepared&&!busy&&!normalize(sender.value)&&savedPhones.some(row=>row.phone===phone)){sender.value=phone;sender.dispatchEvent(new Event('input',{bubbles:true}));editingSender=false;showSavedSender(phone);}}
     }catch(error){if(current())phoneSaveStatus.textContent=error.message||'تعذر حفظ الرقم.';}
     finally{savingPhone=false;if(!busy&&!previouslyDisabled&&document.getElementById('dtInlineTopupStatus')?.dataset.state!=='approved')confirm.disabled=false;syncPhoneControls();}
   });

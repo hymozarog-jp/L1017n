@@ -88,28 +88,22 @@
     return normalize([section.title,section.subtitle,section.tag,aliases[section.key],
       ...items.map(p=>[p.name,p.game,p.product_key].join(" "))].join(" ")).includes(query);
   }
-  function packageAvailability(count){
-    return count == null ? '' : '<small class="ll-stock-count">'+count+' باقة متوفرة</small>';
+  function availableRobuxPackageCount(){
+    try {
+      if(typeof robuxPackagesForWallet!=="function" || !robuxStockLoaded ||
+         robuxStockUnavailable || catalogState!=="ready")return null;
+      const wallet=document.body.dataset.checkoutWallet==="almadar"?"almadar":"libyana";
+      return robuxPackagesForWallet(wallet).filter(p=>Number(p.price)>0&&Number(p.amount)>0&&canBuyRobuxPackage(p)).length;
+    }catch(_){return null;}
   }
-  function robloxPackageCount(madar,supplierCount){
-    const robux=typeof robuxPackagesForWallet==="function"?robuxPackagesForWallet(madar?"almadar":"libyana"):[];
-    const robuxCount=robux.filter(p=>Number(p.price)>0&&Number(p.amount)>0&&
-      (robuxUnlimited||robuxAvailable>=Number(p.amount))).length;
-    if(madar)return robuxCount;
-    const gameItems=catalog().filter(p=>{
-      const game=gameKey(p);
-      return p.active===true&&Number(p.price)>0&&(
-        game==="mm2"||(game==="steal-a-brainrot"&&(p.stock_quantity==null||Number(p.stock_quantity)>0))
-      );
-    }).length;
-    return robuxCount+gameItems+supplierCount;
+  window.l1017AvailableRobuxPackageCount=availableRobuxPackageCount;
+  function packageAvailability(count){
+    return '<small class="ll-robux-package-count" role="status">'+(count===null?'جاري التحقق من الباقات…':count+' باقة روبوكس متوفرة')+'</small>';
   }
   function robloxParentCard(count){
-    // The original Robux game-tile layout, with only its visible name changed
-    // to Roblox. Checkout options remain inside the Roblox section.
     return '<article class="ll-game-section ll-game-roblox ll-reveal ll-shown" data-ll-accent="roblox" dir="rtl">'
       +'<button type="button" class="ll-game-section-link" data-ll-game="roblox" aria-label="فتح روبلوكس">'
-      +'<span class="ll-game-section-art"><img src="game-covers/roblox-mark.svg?v=logo-square1" alt="" loading="eager" decoding="async"></span>'
+      +'<span class="ll-game-section-art"><img src="game-covers/l1017n-neon-loot-chest.svg?v=robux-chest-20261222" alt="" loading="eager" decoding="async"></span>'
       +'<span class="ll-game-section-details"><strong>روبلوكس</strong>' + packageAvailability(count) + '</span>'
       +'</button></article>';
   }
@@ -234,11 +228,7 @@
     subscriptionsSection.hidden=!showSubscriptions;
 
     const showRoblox=SHOP_SECTIONS.some(matchesSection);
-    const madar=document.body.dataset.checkoutWallet==="almadar";
-    const extra=window.L1017nCompleteCatalog;
-    const hasStockData=typeof robuxAvailable!=="undefined"&&typeof robuxUnlimited!=="undefined";
-    const supplierCount=madar?0:(extra?.categories?.()||[]).reduce((total,p)=>p.game==="roblox"?total+(Number(p.count)||0):total,0);
-    const games=showRoblox?robloxParentCard(hasStockData?robloxPackageCount(madar,supplierCount):null):"";
+    const games=showRoblox?robloxParentCard(availableRobuxPackageCount()):"";
     gamesSection.hidden=!showRoblox;
     q("#llCatalogEmpty").hidden=showRoblox||showSubscriptions;
     if(games===lastCatalog)return;

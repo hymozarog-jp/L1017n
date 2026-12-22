@@ -62,7 +62,7 @@
     '<div id="dtTransferDetails" hidden>'+
     '<section class="dt-card dt-purple-form" aria-labelledby="dtPurpleTitle">'+
       '<div class="dt-purple-form-top"><span class="dt-purple-form-icon" aria-hidden="true">'+illustration('ussd')+'</span><div class="dt-transfer-heading-copy"><h2 id="dtPurpleTitle" tabindex="-1">بيانات التحويل</h2><p>اكتب رقمك وحدّد مبلغ التحويل</p></div></div>'+
-      '<div class="dt-purple-field dt-sender-field"><label for="dtSender"><span class="dt-purple-field-icon">'+svg('user')+'</span><span>الرقم المحوّل منه</span></label><div class="dt-quick-saved" hidden><bdi dir="ltr"></bdi><span>رقم محفوظ</span><button type="button" class="dt-quick-change">تغيير</button></div><input id="dtSender" type="tel" inputmode="tel" autocomplete="off" dir="ltr" placeholder="092xxxxxxx" aria-describedby="dtSenderHint"><p id="dtSenderHint">اكتب رقم خط ليبيانا اللي بتحوّل منه، يبدأ بـ 092 أو 094.</p><div class="dt-saved-phones" hidden><div class="dt-phones-header"><strong>أرقامك المحفوظة</strong><span class="dt-phone-count"></span></div><div class="dt-phone-list" role="group" aria-label="اختر رقم التحويل"></div><div class="dt-inline-phone-add"><input class="dt-new-saved-phone" type="tel" inputmode="tel" autocomplete="off" dir="ltr" placeholder="092 أو 094" maxlength="16" aria-label="إضافة رقم ليبيانا"><button type="button" class="dt-save-phone">✓ حفظ</button></div><div class="dt-phone-actions"><button type="button" class="dt-add-phone">رقم آخر للتحويل</button><button type="button" class="dt-manage-phones">إدارة الأرقام</button></div><p class="dt-phone-save-status" role="status" aria-live="polite"></p></div></div>'+
+      '<div class="dt-purple-field dt-sender-field"><label for="dtSender"><span class="dt-purple-field-icon">'+svg('user')+'</span><span>الرقم المحوّل منه</span></label><div class="dt-quick-saved" hidden><bdi dir="ltr"></bdi><span>رقم محفوظ</span><button type="button" class="dt-quick-change">تغيير</button></div><input id="dtSender" type="tel" inputmode="tel" autocomplete="off" dir="ltr" placeholder="092xxxxxxx" aria-describedby="dtSenderHint"><p id="dtSenderHint">اكتب رقم خط ليبيانا اللي بتحوّل منه، يبدأ بـ 092 أو 094.</p><div class="dt-saved-phones" hidden><div class="dt-phones-header"><strong>أرقامك المحفوظة</strong><span class="dt-phone-count"></span></div><div class="dt-phone-list" role="group" aria-label="اختر رقم التحويل"></div><div class="dt-inline-phone-add"><input class="dt-new-saved-phone" type="tel" inputmode="tel" autocomplete="off" dir="ltr" placeholder="092 أو 094" maxlength="16" aria-label="إضافة رقم ليبيانا"><button type="button" class="dt-save-phone">✓ حفظ</button></div><div class="dt-phone-actions"><button type="button" class="dt-manage-phones">إدارة الأرقام</button></div><p class="dt-phone-save-status" role="status" aria-live="polite"></p></div></div>'+
       '<div class="dt-purple-field"><label for="dtAmount"><span class="dt-purple-field-icon">'+svg('coins')+'</span><span>المبلغ المحوّل</span></label><div class="dt-purple-amount"><input id="dtAmount" type="text" inputmode="numeric" autocomplete="off" dir="ltr" placeholder="مثال: 10" maxlength="5" aria-label="قيمة المبلغ بالدينار الليبي"><span>د.ل</span></div></div>'+
       '<div class="dt-quick-amounts" role="group" aria-label="مبالغ شحن سريعة">'+
         [5,10,20,50].map(value=>'<button type="button" data-quick-amount="'+value+'" aria-pressed="false">'+value+' د.ل</button>').join('')+
@@ -116,7 +116,6 @@
   const savePhone=phonesBox.querySelector('.dt-save-phone');
   const newPhone=phonesBox.querySelector('.dt-new-saved-phone');
   const managePhones=phonesBox.querySelector('.dt-manage-phones');
-  const addPhone=phonesBox.querySelector('.dt-add-phone');
   const phoneSaveStatus=phonesBox.querySelector('.dt-phone-save-status');
   let savedPhones=[],savedOwner=null,savingPhone=false,savedAccountCount=0,savedHasPrimary=false;
   function clearPhoneList(){
@@ -136,7 +135,6 @@
     savePhone.disabled=busy||savingPhone||!savedOwner||savedPhones.length>=3||!candidate||selected||candidate===shopNumber();
     newPhone.disabled=busy||savingPhone||savedPhones.length>=3||!savedOwner;
     managePhones.disabled=busy||savingPhone;
-    addPhone.disabled=busy||savingPhone;
   }
   function renderPhoneList(newlySaved=""){
     phonesList.replaceChildren();
@@ -212,9 +210,6 @@
     sender.focus();
     sender.select();
     syncPhoneControls();
-  });
-  addPhone.addEventListener('click',()=>{
-    if(busy||savingPhone)return;editingSender=true;showSavedSender('');sender.focus();sender.select();syncPhoneControls();
   });
   managePhones.addEventListener('click',()=>{
     if(busy||savingPhone)return;

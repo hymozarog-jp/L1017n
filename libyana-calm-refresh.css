@@ -301,7 +301,7 @@ html body #topupDedicatedPage.libyana-ussd-active #topupForm .dt-saved-phones[hi
 html body #topupDedicatedPage.libyana-ussd-active #topupForm .dt-new-saved-phone {box-sizing:border-box;width:100%;min-width:0;min-height:46px;padding:7px 9px;background:#242d2a;color:#fff;border:1px solid #52635b;border-radius:10px;font:700 16px system-ui,sans-serif;}
 #topupDedicatedPage .dt-inline-phone-add .dt-save-phone {min-height:46px;min-width:70px;padding:5px 10px;border:1px solid #6dbd7b;border-radius:10px;background:#65bd73;color:#102d18;font-family:inherit;font-size:14px;font-weight:750;cursor:pointer;}
 #topupDedicatedPage .dt-inline-phone-add .dt-save-phone:disabled {opacity:.55;cursor:not-allowed;}
-#topupDedicatedPage .dt-phone-actions {grid-template-columns:repeat(2,minmax(0,1fr));}
+#topupDedicatedPage .dt-phone-actions {grid-template-columns:minmax(0,1fr);}
 @media(max-width:360px){#topupDedicatedPage .dt-phone-row .dt-phone-option{gap:3px;padding:4px 1px;}#topupDedicatedPage .dt-phone-option .dt-saved-badge{padding:3px 4px;gap:3px;}#topupDedicatedPage .dt-phone-option .dt-saved-badge span{font-size:10px;}#topupDedicatedPage .dt-remove-phone{flex-basis:36px;}}
 
 /* In-site phone removal confirmation: no system alert. */

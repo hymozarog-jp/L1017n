@@ -129,14 +129,18 @@
     managePhones.disabled=busy||savingPhone;
     addPhone.disabled=busy||savingPhone;
   }
-  function renderPhoneList(){
+  function renderPhoneList(newlySaved=""){
     phonesList.replaceChildren();
     for(const row of savedPhones.filter(row=>row.phone&&row.phone!==shopNumber())){
       const button=document.createElement('button');
       button.type='button';button.className='dt-phone-option';button.dataset.phone=row.phone;
       const number=document.createElement('bdi');number.dir='ltr';number.textContent=row.phone;
-      const label=document.createElement('span');label.textContent=row.primary?'أساسي':'محفوظ';
-      button.append(number,label);
+      const badge=document.createElement('span');badge.className='dt-saved-badge'+(row.phone===newlySaved?' dt-just-saved':'');
+      badge.setAttribute('title','رقم محفوظ');
+      const tick=document.createElement('span');tick.className='dt-saved-tick';tick.textContent='✓';tick.setAttribute('aria-hidden','true');
+      const label=document.createElement('span');label.textContent=row.primary?'أساسي · محفوظ':'محفوظ';
+      badge.append(tick,label);
+      button.append(number,badge);
       button.addEventListener('click',()=>{
         if(busy||savingPhone||!savedOwner)return;
         sender.value=row.phone;
@@ -158,7 +162,7 @@
     sender.hidden=Boolean(phone);
     senderHint.hidden=Boolean(phone);
   }
-  async function loadSavedSender(){
+  async function loadSavedSender(newlySaved=""){
     const version=++senderRead;
     const db=getDb();
     bindAuth();
@@ -184,7 +188,7 @@
       if(wasSaved&&!savedPhones.some(row=>row.phone===normalize(sender.value))&&!busy&&!prepared){sender.value='';showSavedSender('');editingSender=false;}
       if(phone&&canPrefill()){sender.value=phone;showSavedSender(phone);}
       else if(!editingSender&&savedPhones.some(row=>row.phone===normalize(sender.value)))showSavedSender(normalize(sender.value));
-      renderPhoneList();
+      renderPhoneList(newlySaved);
     }catch(_){/* Manual entry remains usable. */}
   }
   saved.querySelector('button').addEventListener('click',()=>{
@@ -222,7 +226,7 @@
       if(error?.message?.includes('contact_phone_limit'))throw Error('تقدر تحفظ ثلاثة أرقام ليبيانا فقط.');
       if(error||String(data)!==phone.slice(1))throw Error('تعذّر حفظ الرقم. حاول مرة ثانية.');
       phoneSaveStatus.textContent='تم حفظ الرقم بنجاح.';
-      await loadSavedSender();
+      await loadSavedSender(phone);
       if(current()&&normalize(sender.value)===phone){editingSender=false;showSavedSender(phone);}
     }catch(error){if(current())phoneSaveStatus.textContent=error.message||'تعذر حفظ الرقم.';}
     finally{savingPhone=false;if(!busy&&!previouslyDisabled&&document.getElementById('dtInlineTopupStatus')?.dataset.state!=='approved')confirm.disabled=false;syncPhoneControls();}

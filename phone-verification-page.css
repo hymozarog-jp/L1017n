@@ -333,3 +333,11 @@ body.phone-wizard-open{overflow:hidden!important}
 #phoneVerifyWizard [data-pv-carrier="madar"][aria-pressed="true"] {background:#bc9de9;color:#281735;border-color:#d4baf5;}
 #phoneVerifyWizard .pv-limit-info {margin:8px 0 0;color:#c4d5cb;font-size:12px;line-height:1.6;}
 #phoneVerifyWizard .pv-carrier-choice button:disabled {opacity:.6;cursor:wait;}
+
+/* Saved is a storage confirmation, not carrier/OTP identity verification. */
+#phoneVerifyWizard .pv-number-line {display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;}
+#phoneVerifyWizard .pv-saved-badge {display:inline-flex;align-items:center;gap:5px;padding:3px 7px;border-radius:99px;background:#214b33;color:#c3f8d1;border:1px solid #4c9160;font-size:11px;font-weight:750;white-space:nowrap;line-height:1.35;}
+#phoneVerifyWizard .pv-saved-tick {display:grid;place-items:center;flex:none;width:18px;height:18px;border-radius:50%;background:#68d387;color:#123821;font-size:13px;font-weight:900;line-height:1;box-shadow:0 0 8px #63cc8150;}
+#phoneVerifyWizard .pv-just-saved {animation:pvSavedPop .35s ease-out both;}
+@keyframes pvSavedPop {0% {transform:scale(.8);opacity:.4;} 70% {transform:scale(1.06);} 100% {transform:scale(1);opacity:1;}}
+@media (prefers-reduced-motion:reduce) {#phoneVerifyWizard .pv-just-saved {animation:none;}}

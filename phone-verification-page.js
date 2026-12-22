@@ -28,7 +28,7 @@ function status(message,error=false,kind="info"){
  if(message&&(kind==="success"||kind==="cancel"))noticeTimer=setTimeout(()=>status(""),3500);
 }
 function client(){return typeof supabaseClient==="undefined"?null:supabaseClient}
-async function loadRegistration(seq){
+async function loadRegistration(seq,newlySaved=""){
  const form=$(".pv-registration");
  const input=form.querySelector("input");
  const submit=form.querySelector("button[type=submit]");
@@ -62,7 +62,14 @@ async function loadRegistration(seq){
    label.textContent=item.primary?"الرقم الأساسي":"رقم إضافي";
    if(item.primary)row.classList.add("pv-primary-number");
    remove.className="pv-remove";
-   details.append(label,number);
+   const numberLine=document.createElement("div");numberLine.className="pv-number-line";
+   const badge=document.createElement("span");
+   badge.className="pv-saved-badge"+(normalize(item.phone)===newlySaved?" pv-just-saved":"");
+   badge.setAttribute("title","رقم محفوظ");
+   const tick=document.createElement("span");tick.className="pv-saved-tick";tick.textContent="✓";tick.setAttribute("aria-hidden","true");
+   const savedText=document.createElement("span");savedText.textContent="محفوظ";
+   badge.append(tick,savedText);numberLine.append(number,badge);
+   details.append(label,numberLine);
    row.append(details,remove);
    list.appendChild(row);
   }
@@ -91,7 +98,7 @@ async function registerPhone(event){
   if(error?.code==="23505")throw Error("هذا الرقم مستخدم في الموقع. أدخل رقمًا ثانيًا.");
   if(error?.message?.includes("contact_phone_limit"))throw Error("وصلت إلى 3 أرقام لهذه الشركة.");
   if(error||data!==phone)throw Error("تعذر حفظ الرقم. حاول مرة ثانية.");
-  await loadRegistration(seq);
+  await loadRegistration(seq,phone);
   if(seq!==opened)return;
   if(!$(".pv-status").dataset.error || $(".pv-status").dataset.error==="false")status("تمت إضافة الرقم بنجاح.",false,"success");
   window.dispatchEvent(new Event("l1017n:account-phones-updated"));

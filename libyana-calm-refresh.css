@@ -283,3 +283,10 @@ html body #topupDedicatedPage.libyana-ussd-active #topupForm .dt-saved-phones[hi
 #topupDedicatedPage .dt-phone-option:disabled { opacity:.55;cursor:not-allowed; }
 #topupDedicatedPage .dt-phone-save-status {font-size:12px;color:#cde7d1;margin:0;overflow-wrap:anywhere}
 #topupDedicatedPage .dt-phone-save-status:empty {display:none;}
+
+#topupDedicatedPage .dt-phone-option .dt-saved-badge {display:inline-flex;align-items:center;gap:5px;padding:3px 7px;border-radius:99px;background:#214b33;border:1px solid #4c9160;color:#c3f8d1;white-space:nowrap;flex:none;}
+#topupDedicatedPage .dt-phone-option .dt-saved-badge span {color:inherit;font-size:11px;font-weight:750;}
+#topupDedicatedPage .dt-phone-option .dt-saved-badge .dt-saved-tick {display:grid;place-items:center;flex:none;width:20px;height:20px;border-radius:50%;background:#68d387;color:#123821;font-size:15px;font-weight:900;line-height:1;box-shadow:0 0 8px #63cc8150;}
+#topupDedicatedPage .dt-just-saved {animation:dtSavedPop .35s ease-out both;}
+@keyframes dtSavedPop {0% {transform:scale(.8);opacity:.4;} 70% {transform:scale(1.06);} 100% {transform:scale(1);opacity:1;}}
+@media (prefers-reduced-motion:reduce) {#topupDedicatedPage .dt-just-saved {animation:none;}}

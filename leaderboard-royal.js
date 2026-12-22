@@ -66,13 +66,13 @@
    }
   }
   const set=(id,text)=>{const n=stats.querySelector('[data-royal-stat="'+id+'"]');if(n&&n.textContent!==text)n.textContent=text};
-  // Compact "your rank" summary beneath the top three. Reuse the personal
+  // Compact "your rank" summary above the top three. Reuse the personal
   // rank already fetched from get_my_store_leaderboard_rank; never guess a place.
   const ownRank=document.getElementById('lbMyRank');
   function showCompactRank(topRows){
    let mini=host.querySelector('#royalMiniMyRank');
    const number=ownRank?.querySelector('.lb-self-position strong')?.textContent?.trim();
-   if(!ownRank||ownRank.classList.contains('hidden')||!number){
+   if(page.dataset.rankMode==='friends'||!ownRank||ownRank.classList.contains('hidden')||!number){
     mini?.remove();
     return;
    }
@@ -83,14 +83,14 @@
     mini.dir='rtl';
     mini.setAttribute('role','status');
     mini.setAttribute('aria-live','polite');
-    mini.innerHTML='<span class="royal-mini-rank-icon" aria-hidden="true">'+
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+
-      '<path d="M8 4h8v4a4 4 0 0 1-8 0Z"/><path d="M8 6H4v2a4 4 0 0 0 4 4M16 6h4v2a4 4 0 0 1-4 4M12 12v5m-4 3h8m-6-3h4"/></svg></span>'+
-      '<span class="royal-mini-rank-copy"><strong>ترتيبك الحالي</strong>'+
-      '<small>بين متسوقي المتجر</small></span>'+
-      '<strong class="royal-mini-rank-number"></strong>'+
+    mini.innerHTML='<div class="royal-personal-profile"><span class="royal-personal-avatar" aria-hidden="true"></span>'+
+      '<span class="royal-mini-rank-copy"><small>بطاقة ترتيبك</small><strong class="royal-personal-name">متسوق</strong></span>'+
       '<button type="button" class="royal-mini-rank-settings" title="خصوصية التصنيف" aria-label="إعدادات خصوصية التصنيف">'+
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.3 1-1.6 2.8-1.6-.6a8 8 0 0 1-1.7 1l-.3 1.7h-3.2l-.3-1.7a8 8 0 0 1-1.7-1l-1.6.6-1.6-2.8 1.3-1a8 8 0 0 1 0-2l-1.3-1 1.6-2.8 1.6.6a8 8 0 0 1 1.7-1L12.4 7h3.2l.3 1.7a8 8 0 0 1 1.7 1l1.6-.6 1.6 2.8-1.3 1a8 8 0 0 1 0 2Z" transform="translate(-2 -1)"/></svg></button>';
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.3 1-1.6 2.8-1.6-.6a8 8 0 0 1-1.7 1l-.3 1.7h-3.2l-.3-1.7a8 8 0 0 1-1.7-1l-1.6.6-1.6-2.8 1.3-1a8 8 0 0 1 0-2l-1.3-1 1.6-2.8 1.6.6a8 8 0 0 1 1.7-1L12.4 7h3.2l.3 1.7a8 8 0 0 1 1.7 1l1.6-.6 1.6 2.8-1.3 1a8 8 0 0 1 0 2Z" transform="translate(-2 -1)"/></svg></button></div>'+
+      '<div class="royal-personal-metrics">'+
+       '<div class="royal-personal-stat royal-personal-place"><span>ترتيبك الحالي</span><strong class="royal-mini-rank-number"></strong></div>'+
+       '<div class="royal-personal-stat"><span>إجمالي شحنك</span><strong class="royal-personal-total"></strong></div>'+
+      '</div>';
     mini.querySelector('.royal-mini-rank-settings').addEventListener('click',()=>{
       document.querySelector('[data-account-action="ranking-privacy"]')?.click();
     });
@@ -99,9 +99,23 @@
    // A dash is preserved if the real personal-rank endpoint has no rank.
    const value=mini.querySelector('.royal-mini-rank-number');
    if(value&&value.textContent!==number)value.textContent=number;
-   const info=mini.querySelector('.royal-mini-rank-copy small');
-   const caption=number==='—'?'لم يتحدد ترتيبك بعد':'بين متسوقي المتجر';
-   if(info&&info.textContent!==caption)info.textContent=caption;
+   const name=ownRank.querySelector('.lb-self-name strong')?.textContent?.trim()||'متسوق';
+   const nameView=mini.querySelector('.royal-personal-name');
+   if(nameView.textContent!==name)nameView.textContent=name;
+   // The verified rank RPC mounts its own privacy control only on success.
+   // If it did not return a row, leave the total unknown instead of displaying zero.
+   const total=ownRank.querySelector('#lbHideSwitch')?(ownRank.querySelector('.lb-self-spend strong')?.textContent?.trim()||'—'):'—';
+   const totalView=mini.querySelector('.royal-personal-total');
+   if(totalView.textContent!==total)totalView.textContent=total;
+   const originalAvatar=ownRank.querySelector('.lb-self-avatar');
+   const originalImage=originalAvatar?.querySelector('img');
+   const initials=originalAvatar?.textContent?.trim()||name.slice(0,1)||'؟';
+   const avatar=mini.querySelector('.royal-personal-avatar');
+   const imageUrl=originalImage?.getAttribute('src')||'';
+   if(avatar.dataset.source!==imageUrl||avatar.dataset.initials!==initials){
+    avatar.dataset.source=imageUrl;avatar.dataset.initials=initials;avatar.textContent=initials;
+    if(imageUrl){const image=originalImage.cloneNode(false);image.alt='';image.onerror=()=>image.remove();avatar.appendChild(image);}
+   }
   }
   function decorate(){
    const topRows=host.querySelector('.lb-top-rows');

@@ -611,3 +611,25 @@
 #leaderboardView #leaderboardList .lb-rank-1 .lb-other-position {color:#ffe59b!important;border-color:#eabf66;background:#e8b74728;}
 #leaderboardView #leaderboardList .lb-rank-2 .lb-other-position {color:#d3ecff!important;border-color:#84abd7;background:#77afe328;}
 #leaderboardView #leaderboardList .lb-rank-3 .lb-other-position {color:#ffccbb!important;border-color:#ca9079;background:#d99e7a28;}
+
+/* Personal card: private profile, actual position and confirmed top-ups. */
+#leaderboardView #royalMiniMyRank.royal-mini-my-rank{
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;align-items:stretch!important;
+ width:100%!important;max-width:880px!important;min-height:0!important;gap:9px!important;
+ padding:12px!important;border:1px solid #8467b6!important;border-top:3px solid #c4a4ff!important;
+ border-radius:17px!important;background:radial-gradient(ellipse at 90% 0,#533676 0,transparent 78%),linear-gradient(140deg,#26203a,#171724)!important;
+ box-shadow:0 8px 23px #0004,inset 0 1px #ffffff20!important;
+}
+#leaderboardView .royal-personal-profile{display:flex;align-items:center;gap:9px;min-width:0}
+#leaderboardView .royal-personal-avatar{position:relative;display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:14px;border:1px solid #d3b5ff;background:#543777;color:#fff;font-size:18px;font-weight:850;overflow:hidden}
+#leaderboardView .royal-personal-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+#leaderboardView .royal-personal-name{font-size:15px!important;line-height:1.3!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#leaderboardView .royal-personal-profile .royal-mini-rank-copy{gap:3px}
+#leaderboardView .royal-personal-metrics{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px}
+#leaderboardView .royal-personal-stat{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:53px;min-width:0;padding:6px 4px;border:1px solid #755a9a80;border-radius:12px;background:#1713249e;text-align:center}
+#leaderboardView .royal-personal-stat span{color:#c4b4dc;font-size:11px;line-height:1.4}
+#leaderboardView .royal-personal-stat strong{color:#f5eeff;font-size:clamp(15px,4vw,21px);font-weight:850;line-height:1.25;direction:ltr;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#leaderboardView .royal-personal-place{border-color:#af885b;background:linear-gradient(130deg,#573e364d,#221a26)}
+#leaderboardView .royal-personal-place .royal-mini-rank-number{min-width:0;padding:0;border:none;background:transparent;color:#ffdc93;font-size:clamp(19px,5vw,26px);font-weight:900;text-shadow:none}
+#leaderboardView .royal-personal-profile .royal-mini-rank-settings{width:36px;height:36px;flex:0 0 36px}
+@media(max-width:355px){#leaderboardView #royalMiniMyRank.royal-mini-my-rank{padding:9px!important;gap:7px!important}#leaderboardView .royal-personal-avatar{width:36px;height:36px;flex-basis:36px}#leaderboardView .royal-personal-stat strong{font-size:15px}}

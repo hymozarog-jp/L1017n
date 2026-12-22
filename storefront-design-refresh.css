@@ -189,3 +189,46 @@ html body :is(
     animation: none !important;
   }
 }
+
+/* iPhone: keep the independently focusable favorite control beside, never over,
+   the purchase action. The action lives inside an RTL flex column, so pin it
+   to inline-start (right) rather than the legacy align-self:end (left). */
+html body #robuxModal.robux-fixed-packs .package-grid .l1017-fav-shell:has(> .robux-package) .robux-pack-copy,
+html body #robloxGamePage.rgp-mm2-page .rgp-mm2-subcategory .l1017-fav-shell:has(> .rgp-package) .mm2-pack-info {
+  direction: rtl !important;
+}
+html body #robuxModal.robux-fixed-packs .package-grid .l1017-fav-shell > .robux-package .robux-pack-copy > .stock-label,
+html body #robloxGamePage.rgp-mm2-page .rgp-mm2-subcategory .l1017-fav-shell > .rgp-package .mm2-pack-info > .gb-card-open {
+  align-self: flex-start !important;
+  width: calc(100% - 52px) !important;
+  max-width: calc(100% - 52px) !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  margin-inline: 0 !important;
+  margin-block-end: 0 !important;
+  padding-inline: 3px !important;
+  box-sizing: border-box !important;
+  white-space: nowrap !important;
+  font-size: clamp(11px, 3.3vw, 13px) !important;
+}
+html body #robuxModal.robux-fixed-packs .package-grid .l1017-fav-shell:has(> .robux-package) > .l1017-fav-toggle,
+html body #robloxGamePage.rgp-mm2-page .rgp-mm2-subcategory .l1017-fav-shell:has(> .rgp-package) > .l1017-fav-toggle {
+  position: absolute !important;
+  left: 11px !important;
+  right: auto !important;
+  bottom: 11px !important;
+  width: 44px !important;
+  min-width: 44px !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+}
+/* The compact card variant has 8px inner padding instead of 10px. */
+@media (max-width: 380px) {
+  html body #robuxModal.robux-fixed-packs .package-grid .l1017-fav-shell:has(> .robux-package) > .l1017-fav-toggle,
+  html body #robloxGamePage.rgp-mm2-page .rgp-mm2-subcategory .l1017-fav-shell:has(> .rgp-package) > .l1017-fav-toggle {
+    left: 9px !important;
+    bottom: 9px !important;
+  }
+}

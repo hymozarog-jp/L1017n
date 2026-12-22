@@ -1,9 +1,21 @@
 /* Contact phone registration for account and wallet. */
 (function(){
 "use strict";
-let panel=null,opened=0,focusBefore=null,primaryPhone="",noticeTimer;
+let panel=null,opened=0,focusBefore=null,primaryPhone="",noticeTimer,selectedCarrier="libyana",accountPhones=[],phonesLoaded=false,phoneSaving=false;
 const $=q=>panel?.querySelector(q);
 function normalize(v){let s=String(v||"").replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/\D/g,"");if(s.startsWith("00218"))s=s.slice(5);else if(s.startsWith("218"))s=s.slice(3);if(s.startsWith("0"))s=s.slice(1);return /^9[1-4][0-9]{7}$/.test(s)?s:""}
+function carrierOf(value){const phone=normalize(value);return /^9[24]/.test(phone)?"libyana":/^9[13]/.test(phone)?"madar":""}
+function syncCarrier(){
+ const form=$(".pv-registration");if(!form)return;
+ const label=selectedCarrier==="libyana"?"ليبيانا":"المدار";
+ form.querySelector("label[for=pvRegisterNumber]").textContent="إضافة رقم "+label;
+ form.querySelector("input").placeholder=selectedCarrier==="libyana"?"092 أو 094":"091 أو 093";
+ const full=accountPhones.filter(item=>carrierOf(item.phone)===selectedCarrier).length>=3;
+ form.querySelector("input").disabled=form.querySelector("button[type=submit]").disabled=!phonesLoaded||phoneSaving||full;
+ for(const b of form.querySelectorAll("[data-pv-carrier]")){b.setAttribute("aria-pressed",String(b.dataset.pvCarrier===selectedCarrier));b.disabled=phoneSaving;}
+ const limit=form.querySelector(".pv-limit-info");if(limit)limit.textContent=full?"وصلت إلى 3 أرقام لهذه الشركة. اختر الشركة الثانية أو احذف رقمًا.":"يمكنك حفظ حتى 3 أرقام لكل شركة.";
+
+}
 function status(message,error=false,kind="info"){
  const notice=$(".pv-status");
  if(!notice)return;
@@ -19,9 +31,9 @@ function client(){return typeof supabaseClient==="undefined"?null:supabaseClient
 async function loadRegistration(seq){
  const form=$(".pv-registration");
  const input=form.querySelector("input");
- const submit=form.querySelector("button");
+ const submit=form.querySelector("button[type=submit]");
  input.value="";input.disabled=submit.disabled=true;
- primaryPhone="";$(".pv-saved-phones").replaceChildren();
+ primaryPhone="";accountPhones=[];phonesLoaded=false;for(const list of panel.querySelectorAll(".pv-saved-phones"))list.replaceChildren();
  status("جاري تحميل الرقم…");
  try {
   const c=client();if(!c)throw Error("الصفحة غير جاهزة. حاول تحديثها.");
@@ -32,14 +44,15 @@ async function loadRegistration(seq){
   if(seq!==opened)return;
   if(error)throw Error("تعذر تحميل الرقم. حاول مرة ثانية.");
   primaryPhone=normalize(data?.libyana_phone);
-  $(".pv-registration label").textContent=primaryPhone?"إضافة رقم آخر":"إضافة رقم الهاتف";
+  syncCarrier();
   const saved=await c.rpc("get_my_saved_sender_phones");
   if(seq!==opened)return;
   if(saved.error)throw Error("تعذر تحميل الأرقام المحفوظة.");
-  const list=$(".pv-saved-phones");
-  const phones=Array.isArray(saved.data)?saved.data:[];
+  const phones=Array.isArray(saved.data)?saved.data:[];accountPhones=phones;
   for(const item of phones){
-   const row=document.createElement("li");
+   const carrier=carrierOf(item.phone);if(!carrier)continue;
+   const list=panel.querySelector('[data-pv-phone-list="'+carrier+'"]');
+   const row=document.createElement("li");row.dataset.carrier=carrier;
    const number=document.createElement("bdi");number.dir="ltr";number.textContent=item.phone;
    const remove=document.createElement("button");remove.type="button";
    remove.textContent="حذف";remove.setAttribute("aria-label","حذف الرقم "+item.phone);
@@ -53,32 +66,38 @@ async function loadRegistration(seq){
    row.append(details,remove);
    list.appendChild(row);
   }
-  const full=!!primaryPhone&&phones.length>=3;
-  input.disabled=submit.disabled=full;
-  status(full?"حفظت الحد الأقصى من الأرقام لهذا الحساب.":"");
+  for(const carrier of ["libyana","madar"]){
+   const list=panel.querySelector('[data-pv-phone-list="'+carrier+'"]');
+   const count=phones.filter(item=>carrierOf(item.phone)===carrier).length;
+   panel.querySelector('[data-pv-phone-count="'+carrier+'"]').textContent=count+" / 3";
+   if(!count){const empty=document.createElement("li");empty.className="pv-empty-phone";empty.textContent="لا توجد أرقام محفوظة";list.appendChild(empty);}
+  }
+  phonesLoaded=true;syncCarrier();status("");
  }catch(e){if(seq===opened)status(e.message,true)}
 }
 async function registerPhone(event){
  event.preventDefault();
- const form=event.currentTarget,input=form.querySelector("input"),submit=form.querySelector("button");
+ const form=event.currentTarget,input=form.querySelector("input"),submit=form.querySelector("button[type=submit]");
  if(submit.disabled)return;
  const phone=normalize(input.value);
- if(!phone){status("اكتب رقمًا ليبيًا صحيحًا يبدأ بـ09 (10 أرقام).",true);input.focus();return}
+ if(!phone||carrierOf(phone)!==selectedCarrier){status(selectedCarrier==="libyana"?"أدخل رقم ليبيانا يبدأ بـ092 أو 094.":"أدخل رقم مدار يبدأ بـ091 أو 093.",true);input.focus();return}
  const seq=opened;
- input.disabled=submit.disabled=true;
+ phoneSaving=true;syncCarrier();
  status("جاري حفظ الرقم…");
  try {
   const rpc=primaryPhone?"save_my_additional_contact_phone":"save_my_libyana_phone";
   const {data,error}=await client().rpc(rpc,{p_phone:phone});
   if(seq!==opened)return;
   if(error?.code==="23505")throw Error("هذا الرقم مستخدم في الموقع. أدخل رقمًا ثانيًا.");
+  if(error?.message?.includes("contact_phone_limit"))throw Error("وصلت إلى 3 أرقام لهذه الشركة.");
   if(error||data!==phone)throw Error("تعذر حفظ الرقم. حاول مرة ثانية.");
   await loadRegistration(seq);
   if(seq!==opened)return;
   if(!$(".pv-status").dataset.error || $(".pv-status").dataset.error==="false")status("تمت إضافة الرقم بنجاح.",false,"success");
   window.dispatchEvent(new Event("l1017n:account-phones-updated"));
   if(typeof renderAccount==="function")void Promise.resolve(renderAccount()).catch(()=>{});
- }catch(e){if(seq===opened){input.disabled=submit.disabled=false;status(e.message,true)}}
+ }catch(e){if(seq===opened)status(e.message,true)}
+ finally{phoneSaving=false;if(seq===opened)syncCarrier();}
 }
 
 function confirmDelete(phone,button){
@@ -126,7 +145,7 @@ function create(){
  panel.setAttribute("role","dialog");
  panel.setAttribute("aria-modal","true");
  panel.setAttribute("aria-labelledby","phoneWizardHeading");
- panel.innerHTML='<div class="pv-shell"><header class="pv-header"><button type="button" class="pv-back" aria-label="رجوع"><span aria-hidden="true">→</span></button><span>حساب L1017n</span></header><div class="pv-body"><h1 class="pv-heading" id="phoneWizardHeading">أرقام الهاتف</h1><ul class="pv-saved-phones" aria-label="الأرقام المحفوظة"></ul><form class="pv-registration"><label for="pvRegisterNumber">إضافة رقم الهاتف</label><div class="pv-input-row"><span dir="ltr">+218</span><input id="pvRegisterNumber" type="tel" autocomplete="tel-national" inputmode="tel" dir="ltr" placeholder="09xxxxxxxx" maxlength="15" required></div><button type="submit" class="pv-action">حفظ الرقم</button></form><div class="pv-status" role="status" aria-live="polite" aria-atomic="true" hidden><span class="pv-notice-icon" aria-hidden="true"></span><span class="pv-notice-text"></span></div></div></div>';
+ panel.innerHTML='<div class="pv-shell"><header class="pv-header"><button type="button" class="pv-back" aria-label="رجوع"><span aria-hidden="true">→</span></button><span>حساب L1017n</span></header><div class="pv-body"><h1 class="pv-heading" id="phoneWizardHeading">أرقام الهاتف</h1><section class="pv-carrier-section pv-libyana"><h2>أرقام ليبيانا <span data-pv-phone-count="libyana"></span></h2><ul class="pv-saved-phones" data-pv-phone-list="libyana" aria-label="أرقام ليبيانا المحفوظة"></ul></section><section class="pv-carrier-section pv-madar"><h2>أرقام المدار <span data-pv-phone-count="madar"></span></h2><ul class="pv-saved-phones" data-pv-phone-list="madar" aria-label="أرقام المدار المحفوظة"></ul></section><form class="pv-registration"><div class="pv-carrier-choice" role="group" aria-label="اختر شركة الاتصال"><button type="button" data-pv-carrier="libyana" aria-pressed="true">ليبيانا</button><button type="button" data-pv-carrier="madar" aria-pressed="false">المدار</button></div><label for="pvRegisterNumber">إضافة رقم الهاتف</label><div class="pv-input-row"><span dir="ltr">+218</span><input id="pvRegisterNumber" type="tel" autocomplete="tel-national" inputmode="tel" dir="ltr" placeholder="09xxxxxxxx" maxlength="15" required></div><p class="pv-limit-info" role="status">يمكنك حفظ حتى 3 أرقام لكل شركة.</p><button type="submit" class="pv-action">حفظ الرقم</button></form><div class="pv-status" role="status" aria-live="polite" aria-atomic="true" hidden><span class="pv-notice-icon" aria-hidden="true"></span><span class="pv-notice-text"></span></div></div></div>';
  panel.insertAdjacentHTML("beforeend",`
   <dialog class="pv-delete-dialog" aria-labelledby="pvDeleteHeading" aria-describedby="pvDeleteNumber">
    <div class="pv-delete-icon" aria-hidden="true">
@@ -143,11 +162,12 @@ function create(){
   </dialog>`);
  document.body.appendChild(panel);
  $(".pv-registration").addEventListener("submit",registerPhone);
+ for(const b of panel.querySelectorAll("[data-pv-carrier]"))b.addEventListener("click",()=>{if(phoneSaving)return;selectedCarrier=b.dataset.pvCarrier;syncCarrier();});
  $(".pv-back").addEventListener("click",close);
  panel.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$(".pv-delete-dialog").open)close()});
 }
-function open(){
- focusBefore=document.activeElement;create();
+function open(carrier){
+ focusBefore=document.activeElement;create();phonesLoaded=false;if(carrier==="libyana"||carrier==="madar")selectedCarrier=carrier;syncCarrier();
  const seq=++opened;panel.hidden=false;panel.classList.add("visible");
  document.body.classList.add("phone-wizard-open");
  $(".pv-back").focus({preventScroll:true});void loadRegistration(seq);

@@ -125,7 +125,7 @@
         button.setAttribute('aria-pressed',String(button.dataset.phone===phone));
       }
     }
-    savePhone.disabled=busy||savingPhone||!savedOwner||savedAccountCount>=3||!phone||selected||phone===shopNumber();
+    savePhone.disabled=busy||savingPhone||!savedOwner||savedPhones.length>=3||!phone||selected||phone===shopNumber();
     managePhones.disabled=busy||savingPhone;
     addPhone.disabled=busy||savingPhone;
   }
@@ -146,7 +146,7 @@
       });
       phonesList.appendChild(button);
     }
-    phoneCount.textContent=savedAccountCount+' / 3';
+    phoneCount.textContent=savedPhones.length+' / 3 ليبيانا';
     phonesBox.hidden=!savedOwner;
     syncPhoneControls();
   }
@@ -200,12 +200,12 @@
   });
   managePhones.addEventListener('click',()=>{
     if(busy||savingPhone)return;
-    if(typeof window.openAccountPhonesPage==='function')window.openAccountPhonesPage();
+    if(typeof window.openAccountPhonesPage==='function')window.openAccountPhonesPage('libyana');
   });
   savePhone.addEventListener('click',async()=>{
     if(savePhone.disabled||busy||savingPhone||!savedOwner||method!=='ussd')return;
     const phone=normalize(sender.value);
-    if(!phone||phone===shopNumber()||savedAccountCount>=3)return;
+    if(!phone||phone===shopNumber()||savedPhones.length>=3)return;
     const uid=savedOwner, db=getDb();
     if(!db)return;
     const current=()=>savedOwner===uid&&method==='ussd'&&(authUser===undefined||authUser===uid);
@@ -219,7 +219,7 @@
       const {data,error}=await db.rpc(fn,{p_phone:phone.slice(1)});
       if(!current())return;
       if(error?.code==='23505')throw Error('هذا الرقم مستخدم في حساب آخر أو محفوظ مسبقًا.');
-      if(error?.message?.includes('contact_phone_limit'))throw Error('تقدر تحفظ ثلاثة أرقام فقط.');
+      if(error?.message?.includes('contact_phone_limit'))throw Error('تقدر تحفظ ثلاثة أرقام ليبيانا فقط.');
       if(error||String(data)!==phone.slice(1))throw Error('تعذّر حفظ الرقم. حاول مرة ثانية.');
       phoneSaveStatus.textContent='تم حفظ الرقم بنجاح.';
       await loadSavedSender();

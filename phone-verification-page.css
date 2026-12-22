@@ -313,3 +313,23 @@ body.phone-wizard-open{overflow:hidden!important}
   border: 1px solid currentColor;
   border-radius: 50%;
 }
+
+/* Distinct carrier lists: no changes to saved phone ownership or payment. */
+#phoneVerifyWizard .pv-carrier-section h2 {
+  display:flex;align-items:center;justify-content:space-between;
+  margin:7px 0 9px;font-size:16px;color:#e8f6eb;
+}
+#phoneVerifyWizard .pv-carrier-section.pv-madar h2 { color:#e6caff; }
+#phoneVerifyWizard [data-pv-phone-count] {
+  font-size:13px;font-weight:750;padding:4px 9px;border-radius:99px;background:#2a3a36;
+}
+#phoneVerifyWizard .pv-madar [data-pv-phone-count] {background:#39294f;}
+#phoneVerifyWizard .pv-saved-phones li[data-carrier="libyana"] { border-color:#537d58;background:#182d25; }
+#phoneVerifyWizard .pv-saved-phones li[data-carrier="madar"] { border-color:#745c9b;background:#262139; }
+#phoneVerifyWizard .pv-saved-phones li.pv-empty-phone {min-height:40px;padding:8px 12px;color:#b6b5c3;font-size:13px;}
+#phoneVerifyWizard .pv-carrier-choice {display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:13px;}
+#phoneVerifyWizard .pv-carrier-choice button {min-height:44px;border-radius:11px;background:#222c36;color:#f8f5ff;border:1px solid #53647a;font:inherit;font-weight:700;cursor:pointer;}
+#phoneVerifyWizard [data-pv-carrier="libyana"][aria-pressed="true"] {background:#66ba76;color:#102918;border-color:#92d5a0;}
+#phoneVerifyWizard [data-pv-carrier="madar"][aria-pressed="true"] {background:#bc9de9;color:#281735;border-color:#d4baf5;}
+#phoneVerifyWizard .pv-limit-info {margin:8px 0 0;color:#c4d5cb;font-size:12px;line-height:1.6;}
+#phoneVerifyWizard .pv-carrier-choice button:disabled {opacity:.6;cursor:wait;}

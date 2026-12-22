@@ -175,18 +175,6 @@ html body #topupDedicatedPage.libyana-ussd-active #topupForm #dtConfirm:not([hid
   border-radius: 12px !important;
   box-shadow: none !important;
 }
-html body #topupDedicatedPage.libyana-ussd-active #topupForm #dtFallback:not([hidden]) {
-  display: flex !important;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px !important;
-  border: 1px solid #574864;
-  border-radius: 11px;
-  margin-top: 7px !important;
-  background: #252432;
-  color: #e4cdfa !important;
-  text-decoration: none !important;
-}
 html body #topupDedicatedPage.libyana-ussd-active #topupForm .dt-ussd-handoff:not([hidden]) {
   margin: 9px 0 0 !important;
   padding: 10px !important;
@@ -347,3 +335,7 @@ html body #topupDedicatedPage.libyana-ussd-active #topupForm #dtConfirm .dt-dire
  html body #topupDedicatedPage.libyana-ussd-active #topupForm #dtConfirm .dt-transfer-illustration {width:38px!important;height:38px!important;flex-basis:38px!important;}
  html body #topupDedicatedPage.libyana-ussd-active #topupForm #dtConfirm .dt-direct-amount:not([hidden]) {font-size:13px!important;padding:6px 7px!important;}
 }
+
+/* Keep the copy control above the code; native dial remains on the main action. */
+html body #topupDedicatedPage.libyana-ussd-active #topupForm .dt-ussd-controls #dtCopyUssd {grid-row:1!important;background:#294335!important;}
+html body #topupDedicatedPage.libyana-ussd-active #topupForm .dt-ussd-controls #dtUssdCode {grid-row:2!important;}

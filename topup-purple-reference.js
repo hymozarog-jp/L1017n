@@ -69,11 +69,10 @@
         '<button type="button" data-quick-amount="custom" aria-pressed="false">مبلغ آخر</button></div>'+
       '<p class="dt-purple-message" id="dtPhoneStatus" role="status" aria-live="polite">اختار طريقة شحن ليبيانا أولًا.</p>'+
       '<div class="dt-transfer-actions"><button class="dt-purple-submit" id="dtConfirm" type="button"><svg class="dt-direct-icon dt-transfer-illustration" width="42" height="42" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="23" height="40" rx="6" fill="#123b2e" stroke="#a8f1bb" stroke-width="1.8"/><rect x="8" y="9" width="17" height="26" rx="2.5" fill="#55bc82" fill-opacity=".22"/><path d="M13 7h7m-6 33h5" stroke="#d4f8df" stroke-width="1.5"/><path d="M12 17h9m-9 4h6" stroke="#bff4ce" stroke-width="1.4" opacity=".8"/><circle cx="34" cy="27" r="10.5" fill="#c6f1a4" stroke="#efffd5" stroke-width="1.5"/><circle cx="34" cy="27" r="7.2" stroke="#589754" stroke-width="1.2"/><path d="M31 25h6m-6 4h6m-3-6v8" stroke="#2d663b" stroke-width="1.5"/><path d="M28 13h11m-4-4 4 4-4 4" stroke="#d9fdeb" stroke-width="2.1"/><path d="m39 4 1.2 2.6L43 8l-2.8 1.2L39 12l-1.2-2.8L35 8l2.8-1.4Z" fill="#b9f4ca" stroke="none"/></svg><span>متابعة الشحن</span><bdi class="dt-direct-amount" dir="rtl" hidden></bdi></button></div>'+
-      '<a class="dt-purple-fallback" id="dtFallback" hidden>فتح تطبيق الهاتف</a>'+
       '<div id="dtUssdHandoff" class="dt-ussd-handoff" hidden>'+
         '<label for="dtUssdCode">كود ليبيانا (USSD)</label>'+
-        '<div class="dt-ussd-controls"><input id="dtUssdCode" type="text" dir="ltr" readonly>'+
-          '<button class="dt-ussd-copy" id="dtCopyUssd" type="button">'+svg('copy')+'<span>نسخ الكود</span></button></div>'+
+        '<div class="dt-ussd-controls"><button class="dt-ussd-copy" id="dtCopyUssd" type="button">'+svg('copy')+'<span>نسخ الكود</span></button>'+
+          '<input id="dtUssdCode" type="text" dir="ltr" readonly></div>'+
         '<p>الصق الكود في لوحة الاتصال واستخدم نفس خط ليبيانا. لو حوّلت، ما تعاودش التحويل.</p>'+
         '<p id="dtCopyFeedback" class="dt-copy-feedback" role="status" aria-atomic="true"></p>'+
       '</div>'+
@@ -102,7 +101,6 @@
   const codeInput=panel.querySelector('#dtUssdCode');
   const copy=panel.querySelector('#dtCopyUssd');
   const copyFeedback=panel.querySelector('#dtCopyFeedback');
-  const fallback=panel.querySelector('#dtFallback');
   const methodMenu=panel.querySelector('.dt-topup-methods');
   const transferDetails=panel.querySelector('#dtTransferDetails');
   const transferTitle=panel.querySelector('#dtPurpleTitle');
@@ -327,7 +325,6 @@
     const ready=method==='ussd'&&Boolean(prepared?.link?.isConnected && prepared.code)&&
       !['matched','approved','rejected','expired','cancelled'].includes(state);
     handoff.hidden=!ready;
-    fallback.hidden=!ready;
     copy.disabled=busy||!ready;
     const value=ready?prepared.code:'';
     if(codeInput.value!==value){
@@ -556,9 +553,7 @@
       if(senderNumber()!==from||!link.isConnected)return;
       const code=link.textContent.trim();
       prepared={key,link,code:/^\*[0-9*]+#$/.test(code)?code:''};
-      fallback.href=link.href;
       refreshMethodActions();
-      fallback.onclick=(e)=>{e.preventDefault();link.click();};
       if(method===chosenMethod)link.click();
     }catch(err){
       hidePreparing();

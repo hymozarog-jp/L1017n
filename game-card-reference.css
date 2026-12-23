@@ -86,3 +86,14 @@ html body #robloxGamePage#robloxGamePage.rgp-category-hub:not(.rgp-inner-page) .
 @media(max-width:480px){
   html body #robloxGamePage#robloxGamePage.rgp-category-hub:not(.rgp-inner-page) .rgp-grid{gap:8px!important}
 }
+
+/* The outer tile counts sections, not Robux packages or inventory. */
+html body.l1017-live-ui #llLanding #llGamesSection .ll-game-section-details .ll-game-section-count {
+  display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;
+  gap:5px!important;width:100%!important;margin:0!important;color:#dce3ed!important;
+  font-size:clamp(11px,3vw,16px)!important;line-height:1.35!important;font-weight:750!important;
+}
+html body.l1017-live-ui #llLanding #llGamesSection .ll-game-section-count svg {
+  display:block!important;flex:none!important;width:1.1em!important;height:1.1em!important;
+  color:inherit!important;fill:currentColor!important;
+}

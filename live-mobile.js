@@ -97,14 +97,16 @@
     }catch(_){return null;}
   }
   window.l1017AvailableRobuxPackageCount=availableRobuxPackageCount;
-  function packageAvailability(count){
-    return '<small class="ll-robux-package-count" role="status">'+(count===null?'جاري التحقق من الباقات…':count+' باقة روبوكس متوفرة')+'</small>';
+  function robloxSectionCount(){
+    // Mirrors the four current entry cards in showRobloxPage (store-menu.js).
+    const count=4;
+    return '<small class="ll-game-section-count"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M12 2 23 8 12 14 1 8 12 2ZM1 13l3.1-1.7L12 15.6l7.9-4.3L23 13l-11 6L1 13Zm0 5 3.1-1.7L12 20.6l7.9-4.3L23 18l-11 6L1 18Z"/></svg><span>'+count+' أقسام</span></small>';
   }
-  function robloxParentCard(count){
+  function robloxParentCard(){
     return '<article class="ll-game-section ll-game-roblox ll-reveal ll-shown" data-ll-accent="roblox" dir="rtl">'
       +'<button type="button" class="ll-game-section-link" data-ll-game="roblox" aria-label="فتح روبلوكس">'
       +'<span class="ll-game-section-art"><img src="game-covers/roblox-mark.svg?v=logo-square1" alt="" loading="eager" decoding="async"></span>'
-      +'<span class="ll-game-section-details"><strong>روبلوكس</strong>' + packageAvailability(count) + '</span>'
+      +'<span class="ll-game-section-details"><strong>روبلوكس</strong>' + robloxSectionCount() + '</span>'
       +'</button></article>';
   }
   function notify(message, tone) {
@@ -228,7 +230,7 @@
     subscriptionsSection.hidden=!showSubscriptions;
 
     const showRoblox=SHOP_SECTIONS.some(matchesSection);
-    const games=showRoblox?robloxParentCard(availableRobuxPackageCount()):"";
+    const games=showRoblox?robloxParentCard():"";
     gamesSection.hidden=!showRoblox;
     q("#llCatalogEmpty").hidden=showRoblox||showSubscriptions;
     if(games===lastCatalog)return;

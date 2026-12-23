@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="816" viewBox="0 0 640 816" role="img" aria-label="TikTok">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#20202c"/><stop offset=".5" stop-color="#101016"/><stop offset="1" stop-color="#18151f"/></linearGradient><radialGradient id="light"><stop stop-color="#25f4ee" stop-opacity=".1"/><stop offset="1" stop-color="#25f4ee" stop-opacity="0"/></radialGradient><path id="note" d="M330 180h70c3 60 37 92 95 100v69q-53-2-95-31v126c0 76-53 125-124 125-70 0-123-52-123-119 0-69 56-119 124-119 12 0 23 2 35 5v72q-14-7-34-7-55 0-55 48 0 49 51 49 56 0 56-63z"/></defs>
+<rect width="640" height="816" fill="url(#bg)"/><circle cx="320" cy="343" r="306" fill="url(#light)"/>
+<g fill="#fff" opacity=".32"><circle cx="128" cy="151" r="4"/><circle cx="509" cy="455" r="4"/><circle cx="95" cy="592" r="3"/><circle cx="560" cy="676" r="3"/></g>
+<g transform="translate(44 17) scale(.86)"><use href="#note" transform="translate(-14 -10)" fill="#25f4ee"/><use href="#note" transform="translate(14 10)" fill="#fe2c55"/><use href="#note" fill="#fff"/></g>
+<text x="320" y="666" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="100" font-weight="850" letter-spacing="-4" fill="#fff">TikTok</text>
+</svg>

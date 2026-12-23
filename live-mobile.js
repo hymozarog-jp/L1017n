@@ -109,6 +109,13 @@
       +'<span class="ll-game-section-details"><strong>روبلوكس</strong>' + robloxSectionCount() + '</span>'
       +'</button></article>';
   }
+  function socialParentCard(key,title,cover,detail){
+    return '<article class="ll-game-section ll-game-'+esc(key)+' ll-reveal ll-shown" data-ll-accent="'+esc(key)+'" dir="rtl">'
+      +'<button type="button" class="ll-game-section-link" data-ll-game="'+esc(key)+'" aria-label="فتح '+esc(title)+'">'
+      +'<span class="ll-game-section-art"><img src="'+esc(cover)+'" alt="" loading="eager" decoding="async"></span>'
+      +'<span class="ll-game-section-details"><strong>'+esc(title)+'</strong><small class="ll-game-section-count">'+esc(detail)+'</small></span>'
+      +'</button></article>';
+  }
   function notify(message, tone) {
     if (window.L1017nToast) { window.L1017nToast.show(message, tone); return; }
     let n = q("#l1017LiveToast");
@@ -146,6 +153,15 @@
         else notify("قسم أكواد روبلوكس غير جاهز حاليًا.");
         return;
       }
+      if(key==="telegram"){
+        const root=q("#pc-store");
+        const stars=root?.querySelector('[data-cat="telegram-stars"]');
+        if(!root||root.hidden||!stars){notify("باقات تيليجرام قيد التجهيز حالياً.");return;}
+        stars.click();
+        root.scrollIntoView({behavior:reduceMotion()?"auto":"smooth",block:"start"});
+        return;
+      }
+      if(key==="tiktok"){notify("تيك توك قريباً - الشحن غير متاح حالياً.");return;}
       if(key==="subscriptions"){
         setCategory("subscriptions");
         q("#llSubscriptionsSection")?.scrollIntoView({behavior:reduceMotion()?"auto":"smooth",block:"start"});
@@ -230,9 +246,13 @@
     subscriptionsSection.hidden=!showSubscriptions;
 
     const showRoblox=SHOP_SECTIONS.some(matchesSection);
-    const games=showRoblox?robloxParentCard():"";
-    gamesSection.hidden=!showRoblox;
-    q("#llCatalogEmpty").hidden=showRoblox||showSubscriptions;
+    const showTelegram=includesFilter("games")&&(!query||normalize("تيليجرام تلغرام تلقرام تليجرام telegram premium stars نجوم اشتراك").includes(query));
+    const showTikTok=includesFilter("games")&&(!query||normalize("تيك توك تيكتوك tiktok coins عملات").includes(query));
+    const games=(showRoblox?robloxParentCard():"")
+      +(showTelegram?socialParentCard("telegram","تيليجرام","telegram-reference-cover.svg","قسمان"):"")
+      +(showTikTok?socialParentCard("tiktok","تيك توك","tiktok-reference-cover.svg","قريباً"):"");
+    gamesSection.hidden=!(showRoblox||showTelegram||showTikTok);
+    q("#llCatalogEmpty").hidden=showRoblox||showTelegram||showTikTok||showSubscriptions;
     if(games===lastCatalog)return;
     lastCatalog=games;
     root.innerHTML=games;
@@ -294,7 +314,7 @@
       + '<input id="llSearch" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="ابحث في روبلوكس والاشتراكات…"></div>'
       + '<div class="ll-categories" id="llCategories" role="group" aria-label="تصفية الباقات">'
       + FILTERS.map(([key,label,icon]) => '<button type="button" data-ll-category="' + key + '" data-ll-tone="' + icon + '" aria-pressed="' + (key==="all") + '" class="' + (key==="all"?"selected":"") + '"><span class="ll-category-icon">' + SVG(icon) + '</span><span class="ll-category-indicator" aria-hidden="true"></span><span>' + label + '</span></button>').join("") + '</div>'
-      + '<section id="llGamesSection" aria-labelledby="llGamesHeading">' + sectionHeading("llGamesHeading","games","ألعاب")
+      + '<section id="llGamesSection" aria-labelledby="llGamesHeading">' + sectionHeading("llGamesHeading","games","ألعاب وتطبيقات")
       + '<div class="ll-catalog" id="llCatalog" aria-live="polite"></div></section>'
       + '<section id="llSubscriptionsSection" aria-labelledby="llSubscriptionsHeading" hidden>' + sectionHeading("llSubscriptionsHeading","subscriptions","الاشتراكات")
       + '<div class="ll-catalog"></div></section>'

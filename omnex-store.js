@@ -208,8 +208,11 @@ function productCard(product, regionLabel) {
  const art = regionArtwork(regionLabel);
  if (!product.available) art.append(make('span', 'ox-sold-out', availability));
  const info = make('span', 'ox-product-info');
- const stock=make('small','ll-stock-state',product.available?'متوفر':'غير متوفر');
- stock.dataset.available=String(product.available);
+ // Preview-only Prime Card codes are visible but remain truly disabled for checkout.
+ const isPreview=!!product.primecard&&!product.available;
+ if(isPreview)card.classList.add('pc-global-code-preview');
+ const stock=make('small','ll-stock-state',product.available?'متوفر':isPreview?'معاينة':'غير متوفر');
+ stock.dataset.available=isPreview?'preview':String(product.available);
  const meta=make('span','ll-pack-meta');
  meta.append(make('b','ox-product-price',shownPrice),stock);
  info.append(make('strong','',product.name),meta,make('span','ox-buy',availability));
@@ -268,7 +271,7 @@ window.openRobloxCodesPage = async function(root) {
   );
   count.textContent = activeRegion.key==='primecard-global'&&!matches.some(product=>product.available) ? matches.length+' باقة • قريباً' : matches.filter(product=>product.available).length+' باقة متوفرة';
   grid.replaceChildren(...matches.slice(0, limit).map(product => productCard(product, activeRegion.label)));
-  status.textContent = matches.length ? '' : 'لا توجد باقات تطابق اختيارك.';
+  status.textContent = matches.length ? (activeRegion.key==='primecard-global'&&!matches.some(product=>product.available)?'الباقات للمعاينة حالياً؛ الشراء غير مفعّل.':'') : 'لا توجد باقات تطابق اختيارك.';
   more.hidden = matches.length <= limit;
  }
 

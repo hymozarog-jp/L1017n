@@ -108,7 +108,12 @@ function makeOtherRow(item,rank,topValue,metric){
   row.appendChild(avatar);
   const info=node('div','lb-other-info');
   const infoTop=node('div','lb-other-info-top');
-  infoTop.appendChild(node('span','lb-other-name',publicName(item,rank)));
+  if(item.profile_id){
+    const profile=node('button','lb-other-name social-rank-profile',publicName(item,rank));
+    profile.type='button'; profile.setAttribute('aria-label','فتح ملف '+publicName(item,rank));
+    profile.addEventListener('click',()=>window.openStoreSocialProfile?.(item.profile_id));
+    infoTop.appendChild(profile);
+  }else infoTop.appendChild(node('span','lb-other-name',publicName(item,rank)));
   infoTop.appendChild(iconLabel('strong','lb-other-amount',metric?.icon||'coins',' '+formatScore(item.points,metric)));
   info.appendChild(infoTop);
   if(!metric)info.appendChild(makeMoneyMeter(item.points,topValue,true));
@@ -181,7 +186,13 @@ window.loadLeaderboard=async function(){
     renderOwnRank().catch(err=>console.warn('Could not show personal rank',err));
   }
   try{
-    const result=await supabaseClient.rpc(friendsMode?'get_store_friends_leaderboard':'get_store_leaderboard_with_google');
+    let result;
+    if(friendsMode) result=await supabaseClient.rpc('get_store_friends_leaderboard');
+    else{
+      const user=await currentUser();
+      if(user)result=await supabaseClient.rpc('get_store_social_rank_rows');
+      if(!result||result.error)result=await supabaseClient.rpc('get_store_leaderboard_with_google');
+    }
     if(result.error)throw result.error;
     const data=Array.isArray(result.data)?result.data:[];
     // Ignore a delayed previous-tab result so it cannot replace the open tab.

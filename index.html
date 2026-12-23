@@ -439,6 +439,8 @@
       </section>
       <h3 class="account-group-title">الحساب</h3>
       <div class="account-settings-list account-core-settings">
+        <button type="button" data-store-social="profile" aria-haspopup="dialog"><span class="account-row-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg></span><span class="account-core-copy"><b>ملفي الشخصي</b><small>المتابعون والإنفاق وخصوصية الملف</small></span><span class="account-row-arrow" aria-hidden="true">‹</span></button>
+
         <button type="button" id="accountCardAdminButton" hidden aria-label="مراجعة كروت شحن المحفظة من حساب المسؤول"><span class="account-row-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18m-13 5h6"/></svg></span><span class="account-core-copy"><b>مراجعة كروت المحفظة</b><small>أرقام مشفّرة · للمسؤول المعتمد فقط</small></span><span class="account-row-arrow" aria-hidden="true">‹</span></button>
         <button id="openAdminDashboard" type="button" data-account-action="admin" class="hidden" aria-label="فتح لوحة إدارة المتجر الموحدة"><span class="account-row-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 16v-4m5 4V8m5 8V6"/></svg></span><span class="account-core-copy"><b>إدارة المتجر</b><small>الطلبات · المبيعات والأرباح · محافظ الزبائن</small></span><span class="account-row-arrow" aria-hidden="true">‹</span></button>
         
@@ -569,7 +571,8 @@
 </main>
 <section class="section leaderboard-section hidden" id="leaderboardView" aria-label="تصنيف المتسوقين">
   <h1 class="lb-glass-title"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m3 9 7 5 6-10 6 10 7-5-3 16H6L3 9Zm3 18h20v3H6z"/></svg>التصنيف</h1>
-  <div class="lb-filter-panel lb-money-only"><span class="lb-money-only-icon" aria-hidden="true"><svg class="l1017-icon"><use href="#l1017-icon-coins"></use></svg></span><strong>شحن الرصيد</strong></div>
+  <button type="button" class="social-btn social-community-entry" data-store-social="directory" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0 1 14 0v2m6 0v-2a5 5 0 0 0-4-5m-2-11a4 4 0 0 1 0 8"/></svg> مجتمع المتجر · الأشخاص</button>
+<div class="lb-filter-panel lb-money-only"><span class="lb-money-only-icon" aria-hidden="true"><svg class="l1017-icon"><use href="#l1017-icon-coins"></use></svg></span><strong>شحن الرصيد</strong></div>
   <div class="lb-prize"><svg class="l1017-icon" aria-hidden="true" focusable="false"><use href="#l1017-icon-trophy"></use></svg> جائزة المركز الأول: <strong>100 روبوكس</strong>
     <div class="lb-prize-countdown" role="timer" aria-label="الوقت المتبقي للجائزة" data-ends-at="2026-12-09T14:17:22Z" hidden></div>
   </div>
@@ -642,7 +645,7 @@
         };
         document.body.appendChild(script);
       }
-      loadApp('app.js?money-rank-top-20261222=1&compact-rank-20261222=1&no-topup-popup-20261220=1&robux-day-offer-20261212=1&robux-continue-20261215=1&orders-robux-delivery-20261215=1&account-name-reminder-20261215=1&manual-check-20261211=1&v=rank-one-control-20261211&catalog-maintenance-20261211&robux-libyana-1000-offer-1&remember-robux-one-tap-1&madar-packages-1&rank-privacy-toolbar-1&activity-ranks-1&order-product-photos-1&robux-bottom-sheet-1&robux-package-opening-r1&robux-art-910ce4e&typed-libyana-sender-20261207&checkout-account-required-20261206-2&ranking-name-visibility-20261206&copy-confirmation-20261204&notice-queue-20261204&smooth-dock-20261202&redeem-one-point-20261202&account-points-20261202&top-feedback-20261130&cf-cover-20261130&cloudflare-pro-20261130&general-review-20261130&review-form-state-20261130&review-actions-20261130&netflix-order-delivery-20261129',true);
+      loadApp('app.js?store-social-20261222=1&money-rank-top-20261222=1&compact-rank-20261222=1&no-topup-popup-20261220=1&robux-day-offer-20261212=1&robux-continue-20261215=1&orders-robux-delivery-20261215=1&account-name-reminder-20261215=1&manual-check-20261211=1&v=rank-one-control-20261211&catalog-maintenance-20261211&robux-libyana-1000-offer-1&remember-robux-one-tap-1&madar-packages-1&rank-privacy-toolbar-1&activity-ranks-1&order-product-photos-1&robux-bottom-sheet-1&robux-package-opening-r1&robux-art-910ce4e&typed-libyana-sender-20261207&checkout-account-required-20261206-2&ranking-name-visibility-20261206&copy-confirmation-20261204&notice-queue-20261204&smooth-dock-20261202&redeem-one-point-20261202&account-points-20261202&top-feedback-20261130&cf-cover-20261130&cloudflare-pro-20261130&general-review-20261130&review-form-state-20261130&review-actions-20261130&netflix-order-delivery-20261129',true);
     }catch(e){showError('خطأ أثناء تشغيل المتجر: '+(e.message||e))}
   }
   var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
@@ -2346,4 +2349,6 @@ html body #robuxModal .package-grid:has(.robux-package):not(:has(.robux-package:
 html body.l1017-live-ui #llLanding .ll-game-roblox .ll-game-section-details .ll-robux-package-count{display:block!important;visibility:visible!important;color:#b9eacd!important;font-size:clamp(9px,2.25vw,13px)!important;line-height:1.35!important;font-weight:700!important;white-space:normal!important;text-align:center!important}
 html body #robloxGamePage .rgp-card[data-rgp-choice="robux"] .rgp-robux-package-count{font-weight:800!important;color:#b9eacd!important;line-height:1.4!important}
 </style>
+<link rel="stylesheet" href="social-profiles.css?v=20261222-1">
+<script src="social-profiles.js?v=20261222-1" defer></script>
 </body></html>

@@ -8,3 +8,13 @@ grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;
 }
 html body.l1017-live-ui #llLanding #llGamesSection .ll-game-section-details strong{font-size:clamp(11px,3.5vw,15px)!important;}
 }
+
+/* Prevent the inner cover from shrinking on tap: that exposed a dark line in the gold trim on iPhone. */
+html body.l1017-live-ui #llLanding #llGamesSection .ll-game-section-link[data-ll-game="tiktok"] .ll-game-section-art,
+html body.l1017-live-ui #llLanding #llGamesSection .ll-game-section-link[data-ll-game="telegram"] .ll-game-section-art{
+transform:none!important;transition:none!important;
+}
+html body.l1017-live-ui #llLanding #llGamesSection .ll-game-section-link[data-ll-game="tiktok"] .ll-game-section-details,
+html body.l1017-live-ui #llLanding #llGamesSection .ll-game-section-link[data-ll-game="telegram"] .ll-game-section-details{margin:0!important;}
+html body.l1017-live-ui #llLanding .ll-game-section-link[data-ll-game="tiktok"].gb-async-busy::after,
+html body.l1017-live-ui #llLanding .ll-game-section-link[data-ll-game="telegram"].gb-async-busy::after{display:none!important;}

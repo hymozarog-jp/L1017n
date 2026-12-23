@@ -104,7 +104,7 @@
     if(!button||button.disabled||button.closest('#gbActivityLoader'))return;
     // Navigation and opening the Robux catalog can trigger background reads.
     // Reset the previous gesture so these reads never mark a button as busy.
-    if(button.closest('#llBottomNav, nav.mobile-nav')||button.matches('[data-rgp-choice="robux"]')){
+    if(button.closest('#llBottomNav, nav.mobile-nav')||button.matches('[data-rgp-choice="robux"],[data-ll-game="tiktok"],[data-ll-game="telegram"]')){
       gestureButton=null;gestureAt=0;
       return;
     }

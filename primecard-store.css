@@ -35,3 +35,6 @@ body.pc-telegram-open{overflow:hidden!important;}
 .pc-telegram-pack{display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:10px;border:1px solid #3a5777;border-radius:15px;padding:12px;background:#1b2b41}.pc-telegram-pack>span{display:grid;place-items:center;border-radius:12px;background:#234e80;color:#ffe190;font-size:32px;height:50px}.pc-telegram-pack p{margin:0}
 .pc-verify{background:linear-gradient(130deg,#315fa0,#3d78b4);color:#fff;border:1px solid #66a5e0;font-weight:800;border-radius:12px;padding:12px;min-height:45px;font-size:15px}.pc-verify:disabled{opacity:.65}
 .pc-verified-result[hidden]{display:none!important}.pc-verified-result{display:grid;gap:4px;border:1px solid #4ab77e;background:#1c4332;color:#b2f4ce;padding:12px;border-radius:12px}.pc-verified-result small{color:#c2e8d2;font-size:12px;direction:ltr;text-align:right}
+.pc-verified-result:not([hidden]){display:flex;align-items:center;gap:12px;}
+.pc-verified-avatar{width:58px;height:58px;flex:0 0 58px;object-fit:cover;border-radius:50%;border:2px solid #6cdda1;background:#228cd3;}
+.pc-verified-info{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere;}

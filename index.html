@@ -2352,4 +2352,14 @@ html body #robloxGamePage .rgp-card[data-rgp-choice="robux"] .rgp-robux-package-
 <link rel="stylesheet" href="social-profiles.css?v=20261223-2">
 <script src="social-profiles.js?v=20261223-2" defer></script>
 <link rel="stylesheet" href="game-card-reference.css?v=20261223-3">
+<style id="l1017-isolate-robux-catalog">
+/* Safari can briefly paint background content below a fixed scroll layer as
+   its address bar moves. Suppress the underlying store, without altering its
+   layout/scroll position or touching the purchase modal. */
+html:has(body > #robuxModal.robux-full-page:not(.hidden)) body #storeView,
+html:has(body > #robuxModal.robux-full-page:not(.hidden)) body #storeView * {
+  visibility:hidden!important;
+  pointer-events:none!important;
+}
+</style>
 </body></html>

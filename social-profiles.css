@@ -36,3 +36,7 @@
 .social-person>.social-avatar{width:46px;height:46px;font-size:20px}.social-person>span:nth-child(2){display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}.social-person small{color:#c5b2df;font-size:12px}.social-arrow{font-size:24px;color:#bca0e5}
 #leaderboardView .social-community-entry{width:100%;margin:0 0 10px;min-height:44px;order:1!important;display:flex;align-items:center;gap:8px;background:linear-gradient(120deg,#32214b,#261c38);border-color:#704da1}
 #leaderboardView .social-rank-profile{border:0;background:transparent;color:#d8bbff;font:inherit;font-weight:800;text-align:right;cursor:pointer;padding:0;max-width:100%;overflow-wrap:anywhere;text-decoration:underline;text-underline-offset:3px}
+
+#leaderboardView .social-rank-clickable{cursor:pointer}
+#leaderboardView .social-rank-clickable:active{outline:1px solid #ba95f6;outline-offset:-1px}
+.social-private-stats{grid-template-columns:1fr;max-width:180px}

@@ -108,12 +108,15 @@ function makeOtherRow(item,rank,topValue,metric){
   row.appendChild(avatar);
   const info=node('div','lb-other-info');
   const infoTop=node('div','lb-other-info-top');
-  if(item.profile_id){
-    const profile=node('button','lb-other-name social-rank-profile',publicName(item,rank));
-    profile.type='button'; profile.setAttribute('aria-label','فتح ملف '+publicName(item,rank));
-    profile.addEventListener('click',()=>window.openStoreSocialProfile?.(item.profile_id));
-    infoTop.appendChild(profile);
-  }else infoTop.appendChild(node('span','lb-other-name',publicName(item,rank)));
+  const display=publicName(item,rank);
+  const openProfile=()=>window.openRankSocialProfile?.(item.profile_id||null,display,rank);
+  const profile=node('button','lb-other-name social-rank-profile',display);
+  profile.type='button'; profile.setAttribute('aria-label','فتح ملف '+display);
+  profile.setAttribute('aria-haspopup','dialog');
+  profile.addEventListener('click',event=>{event.stopPropagation();openProfile()});
+  infoTop.appendChild(profile);
+  row.classList.add('social-rank-clickable');
+  row.addEventListener('click',event=>{if(!event.target.closest('button,a,input,select,textarea,.lb-money-widget'))openProfile()});
   infoTop.appendChild(iconLabel('strong','lb-other-amount',metric?.icon||'coins',' '+formatScore(item.points,metric)));
   info.appendChild(infoTop);
   if(!metric)info.appendChild(makeMoneyMeter(item.points,topValue,true));

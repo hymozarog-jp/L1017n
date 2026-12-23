@@ -15,14 +15,16 @@ function show(){setup();if(!page.open){if(typeof page.showModal==='function')pag
 function isCurrent(serial){return serial===request&&page?.open}
 function ownLabel(user){try{return String(storeAccountDisplayName(user,'متسوق')).slice(0,32)}catch(_){return 'متسوق'}}
 function nav(){const n=el('div','social-nav');n.append(button('الأشخاص',()=>open({type:'directory'},false)),button('ملفي الشخصي',()=>open({type:'profile',id:null},false)));return n}
-async function open(view,push=true){show();if(push&&active)history.push(active);if(!push&&view.type==='directory')history=[];active=view;const serial=++request;heading.textContent=view.type==='profile'?'الملف الشخصي':view.mode==='followers'?'المتابعون':view.mode==='following'?'يتابع':'مجتمع المتجر';body.replaceChildren(message('جاري التحميل…'));
+async function open(view,push=true){show();if(push&&active)history.push(active);if(!push&&view.type==='directory')history=[];active=view;const serial=++request;heading.textContent=(view.type==='profile'||view.type==='rank-private')?'الملف الشخصي':view.mode==='followers'?'المتابعون':view.mode==='following'?'يتابع':'مجتمع المتجر';body.replaceChildren(message('جاري التحميل…'));
  try{if(typeof currentUser!=='function')throw Error('not_ready');const user=await currentUser();if(!isCurrent(serial))return;
  viewerId=user?.id||null;if(!authBound){authBound=true;supabaseClient.auth.onAuthStateChange((event,session)=>{if(page?.open&&(event==='SIGNED_OUT'||(viewerId&&session?.user?.id!==viewerId)))close()})}
  if(!user){const p=message('سجّل دخولك حتى تتمكن من فتح الملفات الشخصية ومتابعة المتسوقين.');p.append(button('تسجيل الدخول',()=>{close();if(typeof switchView==='function')switchView('account')},'social-btn social-primary'));body.replaceChildren(p);return}
  if(view.type==='profile'){const profile=await rpc('get_store_social_profile',{p_profile:view.id||null});if(!isCurrent(serial))return;if(!profile){body.replaceChildren(message('هذا الملف غير متوفر أو صاحبه أخفى ظهوره.'),nav());return}renderProfile(profile,user,serial)}
+ else if(view.type==='rank-private')renderPrivateRank(view);
  else renderDirectory(view,serial);
  }catch(err){if(!isCurrent(serial))return;const m=message('');setError(err,m);m.append(button('إعادة المحاولة',()=>open(view,false)));body.replaceChildren(m,nav())}
 }
+function renderPrivateRank(view){const card=el('section','social-profile-card');const badge=el('span','social-badge','ملف خاص');badge.prepend(icon('lock'));card.append(badge,avatar({display_name:view.name}),el('h3','social-profile-name',view.name||'متسوق'));const stats=el('div','social-stats social-private-stats');stats.append(metric('الترتيب الظاهر',view.rank?'#'+view.rank:'—'));card.append(stats,el('p','social-muted','صاحب الحساب لم يشارك ملفه في التصنيف. تفاصيل المتابعة والإنفاق تبقى خاصة به.'));body.replaceChildren(card,nav())}
 function metric(label,value,fn){const m=fn?button('',fn,'social-stat social-stat-action'):el('div','social-stat');m.append(el('strong','',String(value)),el('small','',label));return m}
 function renderProfile(p,user,serial){const frag=document.createDocumentFragment();const card=el('section','social-profile-card');const badge=el('span','social-badge',p.enabled?'عضو المجتمع':'ملف خاص');badge.prepend(icon(p.enabled?'check':'lock'));card.append(badge,avatar(p),el('h3','social-profile-name',p.profile_id?p.display_name:ownLabel(user)));const stats=el('div','social-stats');stats.append(metric('متابعون',p.followers,()=>open({type:'directory',mode:'followers',id:p.profile_id})),metric('يتابع',p.following,()=>open({type:'directory',mode:'following',id:p.profile_id})),metric('الترتيب',p.rank?'#'+p.rank:'—'));card.append(stats);
  if(!p.is_me){const follow=button(p.is_following?'إلغاء المتابعة':'+ متابعة',async()=>{follow.disabled=true;const out=el('p','social-action-status');card.append(out);try{const updated=await rpc('set_store_social_follow',{p_profile:p.profile_id,p_follow:!p.is_following});if(isCurrent(serial))renderProfile(updated,user,serial)}catch(e){if(isCurrent(serial)){setError(e,out);follow.disabled=false;}}},'social-btn '+(p.is_following?'':'social-primary'));card.append(follow);}
@@ -44,5 +46,6 @@ function renderDirectory(view,serial){const panel=el('section','social-panel');c
  search.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(load,220)});void load();
 }
 window.openStoreSocialProfile=id=>open({type:'profile',id:id||null},false);
+window.openRankSocialProfile=(id,name,rank)=>open(id?{type:'profile',id}:{type:'rank-private',name:String(name||'متسوق'),rank:Number(rank)||0},false);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-store-social]');if(!b)return;e.preventDefault();e.stopPropagation();void open(b.dataset.storeSocial==='directory'?{type:'directory'}:{type:'profile',id:null},false)});
 })();

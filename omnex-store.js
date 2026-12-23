@@ -175,10 +175,11 @@ async function openProduct(product) {
   }
   if (seq === generation) await quoteProduct(product, seq);
 }
-// Only Roblox US codes are displayed in the storefront catalog.
-// Supplier catalog records are not deleted or modified.
+// Existing Omnex US codes remain separate. Prime Card global codes use their own region and checkout.
+// No supplier catalog records are deleted or modified.
 const regionLabels = new Map([
  ['أمريكي', 'روبلوكس أمريكا'],
+ ['primecard-global', 'روبلوكس عالمي'],
 ]);
 
 const ROBLOX_CODE_ART = 'game-covers/packages/roblox-code-card-20261118.webp';
@@ -198,21 +199,22 @@ function regionArtwork(label) {
 
 function productCard(product, regionLabel) {
  const card = make('button', 'ox-product');
- card.dataset.favId = String(product.id || product.name || "");
+ if(!product.primecard)card.dataset.favId = String(product.id || product.name || "");
  card.type = 'button';
  card.disabled = !product.available;
- const availability = product.available ? 'شراء الآن' : 'الكمية نفدت';
- card.setAttribute('aria-label', [product.name, regionLabel, cash(product.price), availability].join('، '));
+ const availability = product.available ? 'شراء الآن' : product.primecard ? 'قريباً' : 'الكمية نفدت';
+ const shownPrice=product.primecard ? Number(product.price).toFixed(3)+' د.ل' : cash(product.price);
+ card.setAttribute('aria-label', [product.name, regionLabel, shownPrice, availability].join('، '));
  const art = regionArtwork(regionLabel);
  if (!product.available) art.append(make('span', 'ox-sold-out', availability));
  const info = make('span', 'ox-product-info');
  const stock=make('small','ll-stock-state',product.available?'متوفر':'غير متوفر');
  stock.dataset.available=String(product.available);
  const meta=make('span','ll-pack-meta');
- meta.append(make('b','ox-product-price',cash(product.price)),stock);
+ meta.append(make('b','ox-product-price',shownPrice),stock);
  info.append(make('strong','',product.name),meta,make('span','ox-buy',availability));
  card.append(art, info);
- card.onclick = () => openProduct({...product,game:'roblox'});
+ card.onclick = () => { if(product.primecard){if(product.available&&typeof window.openPrimeCardCodeCheckout==='function')window.openPrimeCardCodeCheckout(product.primecard.sku);return;}openProduct({...product,game:'roblox'}); };
  return card;
 }
 
@@ -264,7 +266,7 @@ window.openRobloxCodesPage = async function(root) {
   const matches = activeRegion.items.filter(product =>
    (!inStock.checked || product.available) && product.name.toLowerCase().includes(query)
   );
-  count.textContent = matches.filter(product=>product.available).length+' باقة متوفرة';
+  count.textContent = activeRegion.key==='primecard-global'&&!matches.some(product=>product.available) ? matches.length+' باقة • قريباً' : matches.filter(product=>product.available).length+' باقة متوفرة';
   grid.replaceChildren(...matches.slice(0, limit).map(product => productCard(product, activeRegion.label)));
   status.textContent = matches.length ? '' : 'لا توجد باقات تطابق اختيارك.';
   more.hidden = matches.length <= limit;
@@ -306,16 +308,12 @@ window.openRobloxCodesPage = async function(root) {
 
  async function refreshCatalog(){
  try {
-  const {data, error} = await api().rpc('get_public_omnex_roblox_catalog');
+  const [legacy,prime] = await Promise.allSettled([api().rpc('get_public_omnex_roblox_catalog'),api().rpc('primecard_catalog')]);
   if (!page.isConnected) return;
-  if (error) throw error;
-  if (!data?.enabled) {
-   for (const button of page.querySelectorAll('.ox-product,.ox-region-card')) button.disabled = true;
-   status.textContent = 'الباقات قيد التحديث. جرّب مرة ثانية بعد قليل.';
-   return;
-  }
+  const old=legacy.status==='fulfilled'&&!legacy.value.error?legacy.value.data:null;
+  const newCatalog=prime.status==='fulfilled'&&!prime.value.error&&Array.isArray(prime.value.data)?prime.value.data:[];
   const groups = new Map();
-  for (const product of data.products || []) {
+  for (const product of old?.enabled ? (old.products||[]) : []) {
    const key = product.region?.trim() || '';
    if (key !== 'أمريكي') continue; // Hide global and other non-US Roblox codes.
    if (/\bUSD\b/i.test(product.name)) continue;
@@ -324,6 +322,8 @@ window.openRobloxCodesPage = async function(root) {
    if (!groups.has(key)) groups.set(key, {key, label, items: []});
    groups.get(key).items.push(product);
   }
+  const globalItems=newCatalog.filter(p=>p.category==='roblox-codes'&&p.delivery_type==='codes'&&typeof p.sku==='string'&&/^roblox-code-\d+$/.test(p.sku)&&Number(p.price_libyana)>0&&Number(p.amount)>0).map(p=>({name:Number(p.amount)+' Robux',price:Number(p.price_libyana),available:p.sales_enabled===true,primecard:p}));
+  if(globalItems.length)groups.set('primecard-global',{key:'primecard-global',label:regionLabels.get('primecard-global'),items:globalItems});
   menu.replaceChildren();
   for (const key of regionLabels.keys()) {
    const region = groups.get(key);
@@ -332,7 +332,7 @@ window.openRobloxCodesPage = async function(root) {
    const button = make('button', 'ox-region-card');
    button.type = 'button';
    const info = make('span', 'ox-region-info');
-   info.append(make('strong', '', region.label), make('small', 'll-stock-count', count + ' باقة متوفرة'));
+   info.append(make('strong', '', region.label), make('small', 'll-stock-count', region.key==='primecard-global'&&count===0?region.items.length+' باقة • قريباً':count+' باقة متوفرة'));
    const arrow = make('span', 'ox-region-arrow');
    arrow.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 6-6 6 6 6"/></svg>';
    arrow.setAttribute('aria-hidden', 'true');

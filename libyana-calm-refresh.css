@@ -345,3 +345,36 @@ html body #topupDedicatedPage.libyana-ussd-active #topupForm .dt-amount-limit {
 }
 #topupDedicatedPage .dt-amount-limit bdi {font-weight:800;color:#d8ffe0;white-space:nowrap;}
 html body #topupDedicatedPage.libyana-ussd-active #topupForm #dtAmount[aria-invalid="true"] {outline:1px solid #f19aa0!important;outline-offset:-2px;}
+
+/* Unify the currency field with the green transfer surface. */
+html body #topupDedicatedPage.libyana-ussd-active #topupForm .dt-purple-amount {
+ background:#242e29!important;border-color:#546b5c!important;overflow:hidden;
+}
+html body #topupDedicatedPage.libyana-ussd-active #topupForm .dt-purple-amount #dtAmount,
+html body #topupDedicatedPage.libyana-ussd-active #topupForm .dt-purple-amount #dtAmount:focus {
+ background:transparent!important;background-image:none!important;border:0!important;
+ box-shadow:none!important;border-radius:0!important;color:#f2fff5!important;outline:none!important;
+}
+html body #topupDedicatedPage.libyana-ussd-active #topupForm .dt-purple-amount:focus-within {
+ border-color:#94d4a3!important;box-shadow:0 0 0 2px #94d4a32a!important;
+}
+html body #topupDedicatedPage.libyana-ussd-active #topupForm .dt-purple-amount #dtAmount::placeholder {color:#aab8ae!important;}
+html body #topupDedicatedPage.libyana-ussd-active #topupForm .dt-purple-amount>span {color:#d2e8d6!important;}
+html body #topupDedicatedPage.libyana-ussd-active #topupForm .dt-purple-amount #dtAmount[aria-invalid="true"] {outline:1px solid #f19aa0!important;outline-offset:-2px;}
+
+/* Animated parcel illustration, with a static reduced-motion fallback. */
+#topupDedicatedPage #dtConfirm .dt-box-motion {
+ transform-box:fill-box;transform-origin:center;
+ animation:dtParcelHop 2.4s ease-in-out infinite;
+}
+#topupDedicatedPage #dtConfirm .dt-box-spark {animation:dtParcelSpark 2.4s ease-in-out infinite;}
+@keyframes dtParcelHop {
+ 0%,38%,100% {transform:translateY(0) rotate(0deg);}
+ 15% {transform:translateY(-3px) rotate(-5deg);}
+ 27% {transform:translateY(-1px) rotate(3deg);}
+}
+@keyframes dtParcelSpark {0%,38%,100% {opacity:.65;} 17% {opacity:1;}}
+@media(prefers-reduced-motion:reduce) {
+ #topupDedicatedPage #dtConfirm .dt-box-motion,
+ #topupDedicatedPage #dtConfirm .dt-box-spark {animation:none!important;}
+}

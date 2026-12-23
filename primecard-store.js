@@ -12,7 +12,7 @@ async function rpc(name,args){const c=client();if(!c)throw Error('not_ready');co
 const errorText=e=>({supplier_sales_paused:'الخدمة غير متاحة حالياً.',price_changed:'السعر تغيّر. حدّث الصفحة وأعد المحاولة.',quote_expired:'حدّث الباقات ثم أعد الاختيار.',wallet_not_supported:'هذه الباقة متاحة من محفظة ليبيانا فقط.',wallet_unavailable_or_insufficient:'تأكد من رصيد محفظة ليبيانا والرقم المحفوظ.',order_already_pending:'عندك طلب من نفس الباقة قيد التنفيذ.',idempotency_conflict:'يوجد طلب سابق يحتاج مراجعة.'})[e?.message]||'لم نتأكد من الطلب. راجع طلباتك قبل المحاولة من جديد.';
 function close(){if(pending)return;dialog?.remove();dialog=null;}
 async function checkout(p){
- if(pending)return;const c=client();if(!c)return;
+ if(pending||p.sales_enabled!==true)return;const c=client();if(!c)return;
  const sess=await c.auth.getSession();const uid=sess?.data?.session?.user?.id;
  if(!uid){const f=byId('authModal')||document.querySelector('[data-view="account"]');if(f?.click)f.click();showDialogMessage('سجّل دخولك ثم ارجع لاختيار الباقة.');return;}
  close();dialog=el('div','pc-overlay');dialog.setAttribute('dir','rtl');const card=el('div','pc-dialog');card.setAttribute('role','dialog');card.setAttribute('aria-modal','true');
@@ -40,9 +40,9 @@ function mount(){const store=byId('storeView'),orders=byId('ordersView');if(!sto
  if(!byId('pc-receipts')){const section=el('section','pc-section');section.id='pc-receipts';section.hidden=true;orders.append(section);}
  return true;
 }
-function draw(){const root=byId('pc-store');if(!root)return;root.replaceChildren();if(!current.length){root.hidden=true;return;}root.hidden=false;root.append(el('h2','pc-heading','منتجات رقمية فورية'),el('p','pc-note','باقات جديدة • دفع ليبيانا • تسليم من داخل الموقع'));
+function draw(){const root=byId('pc-store');if(!root)return;root.replaceChildren();if(!current.length){root.hidden=true;return;}root.hidden=false;root.append(el('h2','pc-heading','منتجات رقمية فورية'),el('p','pc-note',current.some(p=>p.sales_enabled===true)?'باقات جديدة • دفع ليبيانا • تسليم من داخل الموقع':'معاينة الباقات الجديدة • الشراء غير مفعّل بعد'));
  const tabs=el('div','pc-tabs'),grid=el('div','pc-grid');
- const show=cat=>{tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cat===cat)));grid.replaceChildren();for(const p of current.filter(v=>v.category===cat)){const card=el('article','pc-card');const icon=el('div','pc-cover',pic[p.category]);const h=el('strong','',amount(p));const price=el('span','pc-price',money(p.price_libyana));const b=el('button','pc-buy','شراء الآن');b.onclick=()=>checkout(p);card.append(icon,h,price,b);grid.append(card);}};
+ const show=cat=>{tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cat===cat)));grid.replaceChildren();for(const p of current.filter(v=>v.category===cat)){const card=el('article','pc-card');const icon=el('div','pc-cover',pic[p.category]);const h=el('strong','',amount(p));const price=el('span','pc-price',money(p.price_libyana));const b=el('button','pc-buy',p.sales_enabled===true?'شراء الآن':'قريباً');b.disabled=p.sales_enabled!==true;b.onclick=()=>checkout(p);card.append(icon,h,price,b);grid.append(card);}};
  for(const cat of Object.keys(labels).filter(k=>current.some(p=>p.category===k))){let b=el('button','',labels[cat]);b.type='button';b.dataset.cat=cat;b.onclick=()=>show(cat);tabs.append(b);}
  root.append(tabs,grid);show(tabs.firstChild.dataset.cat);
 }

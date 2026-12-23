@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="816" viewBox="0 0 640 816" role="img" aria-label="Roblox">
+ <defs><linearGradient id="blue" x2=".9" y2="1"><stop stop-color="#315ef9"/><stop offset="1" stop-color="#254ce2"/></linearGradient>
+ <radialGradient id="halo"><stop stop-color="#678aff" stop-opacity=".35"/><stop offset="1" stop-color="#315ef9" stop-opacity="0"/></radialGradient></defs>
+ <rect width="640" height="816" fill="url(#blue)"/>
+ <circle cx="335" cy="330" r="320" fill="url(#halo)"/>
+ <g fill="#fff" opacity=".48"><circle cx="128" cy="151" r="4"/><circle cx="509" cy="455" r="4"/><circle cx="95" cy="592" r="3"/><circle cx="560" cy="676" r="3"/><circle cx="434" cy="723" r="2"/></g>
+ <g transform="translate(320 345) rotate(15)" fill="#fff"><path d="M-141-141H141V141H-141Z M-44-44V44H44V-44Z" fill-rule="evenodd"/></g>
+ <g fill="#fff" transform="translate(48 580) scale(.90)">
+  <path d="M0 0h56c25 0 39 16 39 37 0 15-7 26-20 32l28 36H68L44 73H29v32H0Zm29 25v25h23c9 0 14-5 14-13s-5-12-14-12Z"/>
+  <g transform="translate(153 51) rotate(15)"><path d="M-46-46H46V46H-46Z M-15-15V15H15V-15Z" fill-rule="evenodd"/></g>
+  <path d="M211 0h52c23 0 35 12 35 29 0 11-5 18-13 22 11 5 17 13 17 26 0 18-14 28-39 28h-52Zm29 23v19h21c8 0 11-3 11-10 0-6-4-9-11-9Zm0 40v19h23c8 0 12-3 12-10s-4-9-12-9Z"/>
+  <path d="M313 0h29v79h46v26h-75Z"/>
+  <path d="M443 0c31 0 53 22 53 53s-22 53-53 53-53-22-53-53 22-53 53-53Zm0 26c-15 0-25 11-25 27s10 27 25 27 25-11 25-27-10-27-25-27Z"/>
+  <path d="M501 0h32l18 28 19-28h32l-36 51 38 54h-34l-20-30-20 30h-33l38-54Z" transform="translate(-2 0)"/>
+ </g>
+</svg>

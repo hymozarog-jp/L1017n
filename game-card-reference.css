@@ -1,0 +1,81 @@
+/* Portrait game covers: clean blue art, unbranded gold accent, charcoal details.
+   Category buttons, catalogue counts and product/checkout state remain unchanged. */
+html body.l1017-live-ui #llLanding #llGamesSection .ll-game-section-link {
+  padding:0!important;gap:0!important;aspect-ratio:1/1.98!important;
+  background:linear-gradient(180deg,#232b35,#171e26)!important;
+  border:1px solid #434750!important;border-radius:clamp(15px,4vw,23px)!important;
+  overflow:hidden!important;box-shadow:0 9px 22px #0006!important;
+}
+html body.l1017-live-ui #llLanding #llGamesSection .ll-game-section-art {
+  flex:0 0 73%!important;height:73%!important;max-height:73%!important;
+  width:100%!important;min-height:0!important;align-items:flex-start!important;
+  padding:0!important;margin:0!important;border:0!important;border-radius:0!important;
+  background:linear-gradient(180deg,#ffd34a 55%,#ffbc05 100%)!important;
+}
+html body.l1017-live-ui #llLanding #llGamesSection .ll-game-section-art img {
+  width:100%!important;height:88%!important;max-height:88%!important;
+  padding:0!important;margin:0!important;object-fit:cover!important;
+  border-radius:clamp(14px,3.7vw,22px)!important;
+  box-shadow:0 5px 10px #0003!important;filter:none!important;
+}
+html body.l1017-live-ui #llLanding #llGamesSection .ll-game-roblox .ll-game-section-art img {
+  content:url("roblox-reference-cover.svg");background:#315ef9!important;
+  object-fit:cover!important;
+}
+html body.l1017-live-ui #llLanding #llGamesSection .ll-game-section-details {
+  flex:1 1 27%!important;min-height:0!important;width:100%!important;
+  justify-content:center!important;gap:3px!important;padding:5px 3px!important;
+  border:0!important;border-top:1px solid #e2af3c!important;
+  background:linear-gradient(180deg,#242c36,#171e26)!important;
+}
+html body.l1017-live-ui #llLanding #llGamesSection .ll-game-section-details strong {
+  font-size:clamp(12px,3.4vw,19px)!important;font-weight:850!important;
+}
+html body.l1017-live-ui #llLanding #llGamesSection .ll-game-section-details .ll-robux-package-count {
+  color:#d8e0e9!important;
+}
+/* Match the cover treatment inside the existing Roblox category hub only. */
+html body #robloxGamePage.rgp-category-hub .rgp-grid {
+  gap:12px!important;align-items:stretch!important;
+}
+html body #robloxGamePage.rgp-category-hub .rgp-grid > .rgp-card {
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  justify-content:flex-start!important;gap:0!important;min-width:0!important;
+  min-height:0!important;height:auto!important;aspect-ratio:auto!important;
+  border:1px solid #454951!important;border-radius:clamp(16px,4.2vw,24px)!important;
+  padding:0!important;overflow:hidden!important;
+  background:linear-gradient(180deg,#ffcf38,#ffbc03)!important;
+  box-shadow:0 10px 24px #0006!important;
+}
+html body #robloxGamePage.rgp-category-hub .rgp-grid > .rgp-card > img {
+  display:block!important;flex:none!important;width:100%!important;height:auto!important;
+  aspect-ratio:4/5!important;min-height:0!important;max-height:none!important;
+  padding:0!important;margin:0 0 clamp(12px,3vw,22px)!important;
+  border:0!important;border-radius:clamp(15px,4vw,23px)!important;
+  object-position:center!important;object-fit:cover!important;filter:none!important;
+  box-shadow:0 4px 8px #0004!important;background:#182132!important;
+}
+html body #robloxGamePage.rgp-category-hub .rgp-grid > .rgp-card[data-rgp-choice="robux"] > img {
+  content:url("roblox-reference-cover.svg");background:#315ef9!important;
+}
+html body #robloxGamePage.rgp-category-hub .rgp-grid > .rgp-card[data-rgp-choice="codes"] > img {
+  object-fit:contain!important;background:#181323!important;
+}
+html body #robloxGamePage.rgp-category-hub .rgp-grid > .rgp-card > .rgp-card-body {
+  display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
+  justify-content:flex-start!important;align-items:center!important;text-align:center!important;
+  gap:4px!important;padding:10px 6px 9px!important;min-height:0!important;
+  border:0!important;border-top:1px solid #dbab38!important;border-radius:0!important;
+  background:linear-gradient(180deg,#242c36,#171e26)!important;
+}
+html body #robloxGamePage.rgp-category-hub .rgp-grid > .rgp-card h3 {
+  color:#f7f9ff!important;font-size:clamp(14px,4vw,21px)!important;
+  line-height:1.25!important;margin:0!important;font-weight:850!important;
+}
+html body #robloxGamePage.rgp-category-hub .rgp-grid > .rgp-card p {
+  color:#d3dbe6!important;font-size:clamp(10px,2.8vw,14px)!important;
+  line-height:1.4!important;margin:0!important;
+}
+html body #robloxGamePage.rgp-category-hub .rgp-grid > .rgp-card .rgp-action {
+  margin-top:auto!important;
+}

@@ -154,11 +154,8 @@
         return;
       }
       if(key==="telegram"){
-        const root=q("#pc-store");
-        const stars=root?.querySelector('[data-cat="telegram-stars"]');
-        if(!root||root.hidden||!stars){notify("باقات تيليجرام قيد التجهيز حالياً.");return;}
-        stars.click();
-        root.scrollIntoView({behavior:reduceMotion()?"auto":"smooth",block:"start"});
+        if(typeof window.openPrimeCardTelegramPage==="function")window.openPrimeCardTelegramPage();
+        else notify("باقات تيليجرام قيد التجهيز حالياً.");
         return;
       }
       if(key==="tiktok"){notify("تيك توك قريباً - الشحن غير متاح حالياً.");return;}

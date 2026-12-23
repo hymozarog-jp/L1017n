@@ -7,11 +7,84 @@ const labels={'roblox-codes':'أكواد روبلوكس','telegram-stars':'نج�
 const pic={'roblox-codes':'◇','telegram-stars':'★','telegram-premium':'✦','subscriptions':'▶'};
 const amount=p=>p.category==='roblox-codes'?p.amount+' Robux':p.category==='telegram-stars'?p.amount+' نجمة':p.amount+' شهر';
 const money=n=>Number(n).toFixed(3)+' د.ل';
-let current=[],mounted=false,dialog=null,pending=false,refreshing=false,receiptTimer=0;
+let current=[],mounted=false,dialog=null,pending=false,refreshing=false,receiptTimer=0,telegramPage=null,telegramCategory='telegram-stars';
 async function rpc(name,args){const c=client();if(!c)throw Error('not_ready');const r=await c.rpc(name,args||{});if(r.error)throw r.error;return r.data;}
 const errorText=e=>({supplier_sales_paused:'الخدمة غير متاحة حالياً.',price_changed:'السعر تغيّر. حدّث الصفحة وأعد المحاولة.',quote_expired:'حدّث الباقات ثم أعد الاختيار.',wallet_not_supported:'هذه الباقة متاحة من محفظة ليبيانا فقط.',wallet_unavailable_or_insufficient:'تأكد من رصيد محفظة ليبيانا والرقم المحفوظ.',order_already_pending:'عندك طلب من نفس الباقة قيد التنفيذ.',idempotency_conflict:'يوجد طلب سابق يحتاج مراجعة.'})[e?.message]||'لم نتأكد من الطلب. راجع طلباتك قبل المحاولة من جديد.';
 function close(){if(pending)return;dialog?.remove();dialog=null;}
+function closeTelegramPage(){if(pending)return;close();telegramPage?.remove();telegramPage=null;document.body.classList.remove('pc-telegram-open');}
+function telegramCheckout(p){
+ if(pending)return;close();
+ dialog=el('div','pc-overlay pc-telegram-overlay');dialog.setAttribute('dir','rtl');
+ const card=el('div','pc-dialog pc-telegram-sheet');card.setAttribute('role','dialog');card.setAttribute('aria-modal','true');card.setAttribute('aria-label','شراء باقة تيليجرام');
+ const grip=el('div','pc-sheet-grip');grip.setAttribute('aria-hidden','true');
+ const top=el('div','pc-sheet-head');const back=el('button','pc-close','إغلاق');back.type='button';back.onclick=close;top.append(el('h2','',labels[p.category]),back);
+ const pack=el('div','pc-telegram-pack');const ico=el('span','',p.category==='telegram-stars'?'★':'✦');const info=el('div','');info.append(el('strong','',amount(p)),el('p','pc-note','من محفظة ليبيانا'));pack.append(ico,info,el('strong','pc-price',money(p.price_libyana)));
+ const lab=el('label','','اسم مستخدم تيليجرام');const input=el('input','pc-input');input.placeholder='@username';input.autocapitalize='none';input.autocomplete='off';input.spellcheck=false;input.dir='ltr';input.inputMode='text';lab.append(input);
+ const consent=el('label','pc-consent');const check=el('input');check.type='checkbox';consent.append(check,el('span','','أوافق على إرسال اسم المستخدم للمورّد للتحقق والتسليم. لا نطلب كلمة المرور.'));
+ const verify=el('button','pc-verify','تحقق من الحساب');verify.type='button';
+ const msg=el('p','pc-status','');msg.setAttribute('aria-live','polite');
+ const result=el('div','pc-verified-result');result.hidden=true;
+ const buy=el('button','pc-buy',p.sales_enabled===true?'تأكيد الشراء':'الشراء غير مفعّل بعد');buy.type='button';buy.disabled=true;
+ let verified='',expires=0,checking=false,seq=0,timer=0;
+ const canonical=()=>input.value.trim().replace(/^@/,'').toLowerCase();
+ const reset=()=>{verified='';expires=0;result.hidden=true;result.replaceChildren();buy.disabled=true;clearTimeout(timer);};
+ input.addEventListener('input',()=>{seq++;reset();msg.textContent='';});
+ check.addEventListener('change',()=>{if(!check.checked){seq++;reset();}});
+ verify.onclick=async()=>{
+  const name=canonical();if(checking)return;
+  if(!/^[a-z0-9_]{5,32}$/.test(name)){msg.textContent='اكتب اسم مستخدم صحيح من 5 إلى 32 حرفاً أو رقماً.';return;}
+  if(!check.checked){msg.textContent='وافق على إرسال اسم المستخدم للتحقق.';return;}
+  const c=client();if(!c){msg.textContent='جاري تجهيز المتجر.';return;}
+  const sess=await c.auth.getSession();if(!sess?.data?.session?.user){msg.textContent='سجّل دخولك في المتجر أولاً، ثم تحقق من الحساب.';return;}
+  reset();checking=true;verify.disabled=true;verify.textContent='جاري التحقق…';msg.textContent='';const id=++seq;
+  try{
+   const response=await c.functions.invoke('l1017n-primecard-telegram-verify',{body:{category:p.category,username:name,consent:true}});
+   if(id!==seq||canonical()!==name||!check.checked||!card.isConnected)return;
+   if(response.error){let status=response.error?.context?.status;msg.textContent=status===429?'كثرة المحاولات. جرّب بعد دقيقة.':'تعذر التحقق الآن. حاول مرة أخرى.';return;}
+   if(response.data?.valid!==true){msg.textContent='لم يتم العثور على الحساب. تأكد من اليوزر.';return;}
+   if(response.data.username!==name){msg.textContent='تعذر مطابقة الحساب.';return;}
+   const validity=Math.min(300,Number(response.data.expires_in)||300);
+   verified=name;expires=Date.now()+validity*1000;
+   result.append(el('strong','','✓ تم التحقق من الحساب'),el('span','',response.data.display_name||('@'+name)),el('small','','@'+name));result.hidden=false;
+   buy.disabled=p.sales_enabled!==true;
+   timer=setTimeout(()=>{reset();msg.textContent='انتهت صلاحية التحقق، تحقق مرة ثانية.';},validity*1000);
+  }catch{if(id===seq)msg.textContent='تعذر التحقق الآن. حاول مرة أخرى.';}
+  finally{checking=false;verify.disabled=false;verify.textContent='تحقق من الحساب';}
+ };
+ buy.onclick=async()=>{
+  if(pending||p.sales_enabled!==true||!check.checked||verified!==canonical()||Date.now()>=expires)return;
+  const c=client(),sess=await c.auth.getSession(),uid=sess?.data?.session?.user?.id;if(!uid)return;
+  const keyName='primecard-pending:'+uid+':'+p.sku;let key;
+  try{key=localStorage.getItem(keyName);if(!key){key=crypto.randomUUID();localStorage.setItem(keyName,key);}}catch{msg.textContent='لا يمكن تأكيد الطلب بأمان على هذا الجهاز.';return;}
+  pending=true;buy.disabled=true;verify.disabled=true;input.disabled=true;check.disabled=true;msg.textContent='جاري تأكيد طلبك…';
+  try{const data=await rpc('primecard_checkout',{p_sku:p.sku,p_client:key,p_price:p.price_libyana,p_recipient:verified,p_consent:true});if(!data?.order_id)throw Error('unconfirmed');localStorage.removeItem(keyName);msg.textContent='تم استلام طلبك المدفوع. تابع التسليم في طلباتي.';buy.textContent='تم الاستلام';await receipts();}
+  catch(e){msg.textContent=e?.message==='telegram_verification_required'?'انتهت صلاحية التحقق. تحقق من الحساب مجدداً.':errorText(e);buy.textContent='راجع طلباتك';}
+  finally{pending=false;}
+ };
+ card.append(grip,top,pack,lab,consent,verify,msg,result,buy);
+ dialog.addEventListener('click',e=>{if(e.target===dialog&&!checking)close();});dialog.append(card);document.body.append(dialog);
+ // Keep the iPhone keyboard closed until the user chooses the input.
+ back.focus({preventScroll:true});
+}
+function drawTelegramPage(){
+ if(!telegramPage)return;telegramPage.replaceChildren();
+ const header=el('header','pc-telegram-header');const back=el('button','pc-close','رجوع');back.type='button';back.onclick=closeTelegramPage;header.append(el('span','','L1017N • TELEGRAM'),back);
+ const hero=el('div','pc-telegram-hero');const image=el('img');image.src='telegram-reference-cover.svg';image.alt='Telegram';const heroText=el('div');heroText.append(el('h1','','تيليجرام'),el('p','pc-note','نجوم واشتراكات Premium'));hero.append(image,heroText);
+ const tabs=el('div','pc-telegram-tabs'),grid=el('div','pc-telegram-grid');
+ for(const k of ['telegram-stars','telegram-premium']){const btn=el('button','',labels[k]);btn.type='button';btn.dataset.cat=k;btn.setAttribute('aria-pressed',String(k===telegramCategory));btn.onclick=()=>{telegramCategory=k;drawTelegramPage();};tabs.append(btn);}
+ const products=current.filter(p=>p.category===telegramCategory);
+ if(!products.length)grid.append(el('p','pc-note','جاري تجهيز الباقات…'));
+ else for(const p of products){const box=el('article','pc-telegram-product');const icon=el('div','pc-telegram-product-art',telegramCategory==='telegram-stars'?'★':'✦');const textBody=el('div');textBody.append(el('strong','',amount(p)),el('span','pc-price',money(p.price_libyana)));const btn=el('button','pc-buy',p.sales_enabled===true?'شراء الآن':'عرض الباقة');btn.type='button';btn.onclick=()=>telegramCheckout(p);box.append(icon,textBody,btn);grid.append(box);}
+ telegramPage.append(header,hero,tabs,el('h2','pc-heading',labels[telegramCategory]),grid);
+ if(products.length&&!products.some(p=>p.sales_enabled===true))telegramPage.append(el('p','pc-note pc-telegram-preview-note','معاينة الباقات؛ الشراء غير مفعّل بعد.'));
+}
+window.openPrimeCardTelegramPage=function(){
+ if(telegramPage){drawTelegramPage();return;}
+ telegramCategory='telegram-stars';telegramPage=el('section','pc-telegram-page');telegramPage.id='pcTelegramPage';telegramPage.dir='rtl';telegramPage.setAttribute('role','dialog');telegramPage.setAttribute('aria-modal','true');telegramPage.setAttribute('aria-label','باقات تيليجرام');document.body.append(telegramPage);document.body.classList.add('pc-telegram-open');drawTelegramPage();refresh().then(()=>{if(telegramPage)drawTelegramPage();});
+};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&telegramPage&&!pending){if(dialog)close();else closeTelegramPage();}});
 async function checkout(p){
+ if(p.delivery_type==='telegram'){telegramCheckout(p);return;}
  if(pending||p.sales_enabled!==true)return;const c=client();if(!c)return;
  const sess=await c.auth.getSession();const uid=sess?.data?.session?.user?.id;
  if(!uid){const f=byId('authModal')||document.querySelector('[data-view="account"]');if(f?.click)f.click();showDialogMessage('سجّل دخولك ثم ارجع لاختيار الباقة.');return;}
@@ -42,7 +115,7 @@ function mount(){const store=byId('storeView'),orders=byId('ordersView');if(!sto
 }
 function draw(){const root=byId('pc-store');if(!root)return;root.replaceChildren();if(!current.length){root.hidden=true;return;}root.hidden=false;root.append(el('h2','pc-heading','منتجات رقمية فورية'),el('p','pc-note',current.some(p=>p.sales_enabled===true)?'باقات جديدة • دفع ليبيانا • تسليم من داخل الموقع':'معاينة الباقات الجديدة • الشراء غير مفعّل بعد'));
  const tabs=el('div','pc-tabs'),grid=el('div','pc-grid');
- const show=cat=>{tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cat===cat)));grid.replaceChildren();for(const p of current.filter(v=>v.category===cat)){const card=el('article','pc-card');const icon=el('div','pc-cover',pic[p.category]);const h=el('strong','',amount(p));const price=el('span','pc-price',money(p.price_libyana));const b=el('button','pc-buy',p.sales_enabled===true?'شراء الآن':'قريباً');b.disabled=p.sales_enabled!==true;b.onclick=()=>checkout(p);card.append(icon,h,price,b);grid.append(card);}};
+ const show=cat=>{tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cat===cat)));grid.replaceChildren();for(const p of current.filter(v=>v.category===cat)){const card=el('article','pc-card');const icon=el('div','pc-cover',pic[p.category]);const h=el('strong','',amount(p));const price=el('span','pc-price',money(p.price_libyana));const b=el('button','pc-buy',p.sales_enabled===true?'شراء الآن':p.delivery_type==='telegram'?'عرض الباقة':'قريباً');b.disabled=p.sales_enabled!==true&&p.delivery_type!=='telegram';b.onclick=()=>checkout(p);card.append(icon,h,price,b);grid.append(card);}};
  for(const cat of Object.keys(labels).filter(k=>current.some(p=>p.category===k))){let b=el('button','',labels[cat]);b.type='button';b.dataset.cat=cat;b.onclick=()=>show(cat);tabs.append(b);}
  root.append(tabs,grid);show(tabs.firstChild.dataset.cat);
 }

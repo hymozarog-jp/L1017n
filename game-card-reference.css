@@ -35,10 +35,10 @@ html body.l1017-live-ui #llLanding #llGamesSection .ll-game-section-details .ll-
   color:#d8e0e9!important;
 }
 /* Match the cover treatment inside the existing Roblox category hub only. */
-html body #robloxGamePage.rgp-category-hub .rgp-grid {
-  gap:12px!important;align-items:stretch!important;
+html body #robloxGamePage#robloxGamePage.rgp-category-hub:not(.rgp-inner-page) .rgp-grid {
+  gap:12px!important;align-items:stretch!important;grid-auto-rows:1fr!important;
 }
-html body #robloxGamePage.rgp-category-hub .rgp-grid > .rgp-card {
+html body #robloxGamePage#robloxGamePage.rgp-category-hub:not(.rgp-inner-page) .rgp-grid > .rgp-card {
   display:flex!important;flex-direction:column!important;align-items:stretch!important;
   justify-content:flex-start!important;gap:0!important;min-width:0!important;
   min-height:0!important;height:auto!important;aspect-ratio:auto!important;
@@ -47,7 +47,7 @@ html body #robloxGamePage.rgp-category-hub .rgp-grid > .rgp-card {
   background:linear-gradient(180deg,#ffcf38,#ffbc03)!important;
   box-shadow:0 10px 24px #0006!important;
 }
-html body #robloxGamePage.rgp-category-hub .rgp-grid > .rgp-card > img {
+html body #robloxGamePage#robloxGamePage.rgp-category-hub:not(.rgp-inner-page) .rgp-grid > .rgp-card > img {
   display:block!important;flex:none!important;width:100%!important;height:auto!important;
   aspect-ratio:4/5!important;min-height:0!important;max-height:none!important;
   padding:0!important;margin:0 0 clamp(12px,3vw,22px)!important;
@@ -55,27 +55,34 @@ html body #robloxGamePage.rgp-category-hub .rgp-grid > .rgp-card > img {
   object-position:center!important;object-fit:cover!important;filter:none!important;
   box-shadow:0 4px 8px #0004!important;background:#182132!important;
 }
-html body #robloxGamePage.rgp-category-hub .rgp-grid > .rgp-card[data-rgp-choice="robux"] > img {
+html body #robloxGamePage#robloxGamePage.rgp-category-hub:not(.rgp-inner-page) .rgp-grid > .rgp-card[data-rgp-choice="robux"] > img {
   content:url("roblox-reference-cover.svg");background:#315ef9!important;
 }
-html body #robloxGamePage.rgp-category-hub .rgp-grid > .rgp-card[data-rgp-choice="codes"] > img {
+html body #robloxGamePage#robloxGamePage.rgp-category-hub:not(.rgp-inner-page) .rgp-grid > .rgp-card[data-rgp-choice="codes"] > img {
   object-fit:contain!important;background:#181323!important;
 }
-html body #robloxGamePage.rgp-category-hub .rgp-grid > .rgp-card > .rgp-card-body {
+html body #robloxGamePage#robloxGamePage.rgp-category-hub:not(.rgp-inner-page) .rgp-grid > .rgp-card > .rgp-card-body {
   display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
   justify-content:flex-start!important;align-items:center!important;text-align:center!important;
   gap:4px!important;padding:10px 6px 9px!important;min-height:0!important;
   border:0!important;border-top:1px solid #dbab38!important;border-radius:0!important;
   background:linear-gradient(180deg,#242c36,#171e26)!important;
 }
-html body #robloxGamePage.rgp-category-hub .rgp-grid > .rgp-card h3 {
+html body #robloxGamePage#robloxGamePage.rgp-category-hub:not(.rgp-inner-page) .rgp-grid > .rgp-card h3 {
   color:#f7f9ff!important;font-size:clamp(14px,4vw,21px)!important;
-  line-height:1.25!important;margin:0!important;font-weight:850!important;
+  line-height:1.25!important;margin:0!important;font-weight:850!important;width:100%!important;text-align:center!important;
 }
-html body #robloxGamePage.rgp-category-hub .rgp-grid > .rgp-card p {
+html body #robloxGamePage#robloxGamePage.rgp-category-hub:not(.rgp-inner-page) .rgp-grid > .rgp-card p {
   color:#d3dbe6!important;font-size:clamp(10px,2.8vw,14px)!important;
-  line-height:1.4!important;margin:0!important;
+  line-height:1.4!important;margin:0!important;width:100%!important;text-align:center!important;
 }
-html body #robloxGamePage.rgp-category-hub .rgp-grid > .rgp-card .rgp-action {
+html body #robloxGamePage#robloxGamePage.rgp-category-hub:not(.rgp-inner-page) .rgp-grid > .rgp-card .rgp-action {
   margin-top:auto!important;
+}
+
+html body #robloxGamePage#robloxGamePage.rgp-category-hub:not(.rgp-inner-page) .rgp-grid > .rgp-card[data-rgp-choice="brainrot"] > img {
+  object-position:center 67%!important;
+}
+@media(max-width:480px){
+  html body #robloxGamePage#robloxGamePage.rgp-category-hub:not(.rgp-inner-page) .rgp-grid{gap:8px!important}
 }

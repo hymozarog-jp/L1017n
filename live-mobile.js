@@ -158,6 +158,7 @@
         else notify("باقات تيليجرام قيد التجهيز حالياً.");
         return;
       }
+      if(key==="madar-transfer"){document.getElementById("madarTransferPreview")?.showModal();return;}
       if(key==="tiktok"){notify("تيك توك قريباً - الشحن غير متاح حالياً.");return;}
       if(key==="subscriptions"){
         setCategory("subscriptions");
@@ -245,11 +246,13 @@
     const showRoblox=SHOP_SECTIONS.some(matchesSection);
     const showTelegram=includesFilter("games")&&(!query||normalize("تيليجرام تلغرام تلقرام تليجرام telegram premium stars نجوم اشتراك").includes(query));
     const showTikTok=includesFilter("games")&&(!query||normalize("تيك توك تيكتوك tiktok coins عملات").includes(query));
+    const showMadar=includesFilter("games")&&(!query||normalize("المدار مدار madar almadar رصيد تحويل شحن ليبيانا").includes(query));
     const games=(showRoblox?robloxParentCard():"")
       +(showTelegram?socialParentCard("telegram","تيليجرام","telegram-reference-cover.svg","قسمان"):"")
-      +(showTikTok?socialParentCard("tiktok","تيك توك","tiktok-reference-cover.svg","قريباً"):"");
-    gamesSection.hidden=!(showRoblox||showTelegram||showTikTok);
-    q("#llCatalogEmpty").hidden=showRoblox||showTelegram||showTikTok||showSubscriptions;
+      +(showTikTok?socialParentCard("tiktok","تيك توك","tiktok-reference-cover.svg","قريباً"):"")
+      +(showMadar?socialParentCard("madar-transfer","رصيد المدار","madar-transfer-cover.svg","قريباً"):"");
+    gamesSection.hidden=!(showRoblox||showTelegram||showTikTok||showMadar);
+    q("#llCatalogEmpty").hidden=showRoblox||showTelegram||showTikTok||showMadar||showSubscriptions;
     if(games===lastCatalog)return;
     lastCatalog=games;
     root.innerHTML=games;

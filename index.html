@@ -1212,7 +1212,7 @@ window.openDedicatedTopup=openDedicatedTopup;
 #llLanding .ll-telegram-channel>svg{flex:0 0 13px;width:13px;height:13px;color:#a2e5ff}
 </style>
 <style>#llLanding #llCategories{grid-template-columns:repeat(3,minmax(0,1fr));}</style>
-<script id="l1017LiveEntryScript" src="live-mobile.js?telegram-page-20261223=1&social-covers-20261223=1&section-count-20261223=1&robux-logo-count-20261222=1&v=no-store-telegram-20261210&games-heading-clean-20261209&robux-instant-open-1&roblox-subscriptions-only-20261206&rocket-rank-prices-20261202&smooth-dock-20261202&default-all-20261202&dock-switch-haptic-20261202&uniform-dock-20261202&direct-nav-20261202&rocket-league-page-20261201&entry-recovery-20261130&cloudflare-pro-20261130&subscription-filter-20261129-1&remove-tiktok-quote-20261130&entry-shell-ready-20261128-1&store-toast-20261128-1&bottom-nav-haptics-20261127-1&category-tap-20261127-1&domain-load-20261124-1&catalog-loading-20261124-1&wide-billboard-4k-20261122-1&telegram-community-20261126-1&compact-carousel-20261124-2&package-count-box-20261124-1" defer></script>
+<script id="l1017LiveEntryScript" src="live-mobile.js?madar-transfer-preview-20261224=1&telegram-page-20261223=1&social-covers-20261223=1&section-count-20261223=1&robux-logo-count-20261222=1&v=no-store-telegram-20261210&games-heading-clean-20261209&robux-instant-open-1&roblox-subscriptions-only-20261206&rocket-rank-prices-20261202&smooth-dock-20261202&default-all-20261202&dock-switch-haptic-20261202&uniform-dock-20261202&direct-nav-20261202&rocket-league-page-20261201&entry-recovery-20261130&cloudflare-pro-20261130&subscription-filter-20261129-1&remove-tiktok-quote-20261130&entry-shell-ready-20261128-1&store-toast-20261128-1&bottom-nav-haptics-20261127-1&category-tap-20261127-1&domain-load-20261124-1&catalog-loading-20261124-1&wide-billboard-4k-20261122-1&telegram-community-20261126-1&compact-carousel-20261124-2&package-count-box-20261124-1" defer></script>
 <link rel="stylesheet" href="account-identity-gold.css?v=gold-avatar1">
 <link rel="stylesheet" href="account-balance-summary.css?v=account-wallet-summary1">
 <link rel="stylesheet" href="ranking-room.css?v=blue-dock-20261202&top-controls-20261127-1">
@@ -2456,4 +2456,31 @@ html body .topbar #headerNotificationBell[data-public-announcement="true"].hidde
 #notificationsPage .np-store-announcement p{font-size:13px;line-height:1.7;margin:4px 0 8px;color:#ede2ff}
 #notificationsPage .np-store-announcement small{font-size:10px;color:#b9a8d1}
 </style>
+<style id="madar-transfer-preview-style">
+#madarTransferPreview{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,480px);max-height:85dvh;overflow:auto;box-sizing:border-box;border:1px solid #4b6756;border-radius:26px 26px 0 0;background:#171d23;color:#f2faf5;padding:20px 18px max(20px,env(safe-area-inset-bottom));z-index:99999;direction:rtl;font-family:inherit}
+#madarTransferPreview::backdrop{background:#090b10bb;backdrop-filter:blur(3px)}
+#madarTransferPreview[open]{animation:madar-slide-in .3s ease both}
+@keyframes madar-slide-in{from{transform:translateY(100%)}to{transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){#madarTransferPreview[open]{animation:none}}
+#madarTransferPreview .mtp-header{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+#madarTransferPreview .mtp-mark{display:grid;place-items:center;width:60px;height:60px;flex:none;border-radius:17px;background:#23483e;color:#b2f5c9}
+#madarTransferPreview .mtp-header h2{font-size:22px;margin:0 0 4px;color:#fff}
+#madarTransferPreview .mtp-header p{font-size:12px;color:#b9c8c3;margin:0}
+#madarTransferPreview .mtp-close{margin-inline-start:auto;border:0;border-radius:12px;background:#30383e;color:#fff;font-size:20px;width:40px;height:40px;flex:none;cursor:pointer}
+#madarTransferPreview .mtp-status{padding:12px;border:1px solid #8b733d;border-radius:15px;background:#3a3021;color:#ffdda0;font-size:13px;line-height:1.6;margin-bottom:14px}
+#madarTransferPreview .mtp-details{border:1px solid #405a4b;background:#1e2928;border-radius:16px;padding:12px 14px;display:grid;gap:12px;margin:0 0 12px}
+#madarTransferPreview .mtp-details div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#madarTransferPreview .mtp-details dt{font-size:13px;color:#bdc7c6}
+#madarTransferPreview .mtp-details dd{margin:0;font-weight:800;font-size:14px;color:#e5fff1}
+#madarTransferPreview .mtp-amounts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0 14px}
+#madarTransferPreview .mtp-amounts span{border:1px solid #4c6256;background:#263831;border-radius:12px;padding:10px 0;text-align:center;font-weight:750;color:#dfefdf;font-size:13px}
+#madarTransferPreview .mtp-disabled{display:block;width:100%;min-height:48px;border:1px solid #4b6559;border-radius:15px;background:#29463b;color:#afc0b5;font-size:16px;font-weight:800;cursor:not-allowed;opacity:.9}
+</style>
+<dialog id="madarTransferPreview" aria-labelledby="mtpTitle">
+  <div class="mtp-header"><span class="mtp-mark"><svg viewBox="0 0 48 48" width="42" height="42" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="14" y="5" width="20" height="38" rx="5"/><path d="M20 11h8M22 37h4M5 21h13m-4-4 4 4-4 4m29 2H30m4-4-4 4 4 4"/></svg></span><div><h2 id="mtpTitle">تحويل رصيد المدار</h2><p>تحويل مباشر إلى رقم المدار، بدون كروت</p></div><form method="dialog"><button class="mtp-close" aria-label="إغلاق" type="submit">×</button></form></div>
+  <div class="mtp-status" role="status">قريباً • التحويل التلقائي قيد الاختبار. لا تُقبل طلبات أو مدفوعات حالياً.</div>
+  <dl class="mtp-details"><div><dt>الدفع</dt><dd>محفظة ليبيانا فقط</dd></div><div><dt>قيمة الرصيد</dt><dd>نفس المبلغ المدفوع</dd></div><div><dt>طريقة التسليم</dt><dd>تحويل إلى رقم المدار</dd></div></dl>
+  <small>أمثلة لقيم التحويل (معاينة فقط)</small><div class="mtp-amounts"><span>1 د.ل</span><span>5 د.ل</span><span>10 د.ل</span><span>20 د.ل</span></div>
+  <button type="button" class="mtp-disabled" disabled>قيد التجهيز</button>
+</dialog>
 </body></html>

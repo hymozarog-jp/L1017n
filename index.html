@@ -2377,19 +2377,19 @@ html body.l1017-live-ui .topbar #headerAccountCluster .account-wallet-group #cus
 html body.l1017-live-ui .topbar #headerAccountCluster .account-wallet-group #customerWalletChip.gb-libyana-wallet-chip[data-wallet-carrier="libyana"] .gb-wallet-balance-content{grid-column:1!important;gap:0!important;overflow:visible!important}
 html body.l1017-live-ui .topbar #headerAccountCluster .account-wallet-group #customerWalletChip.gb-libyana-wallet-chip[data-wallet-carrier="libyana"] .customer-wallet-label{color:#cbb7e7!important;font:700 9px/1.25 system-ui,sans-serif!important}
 html body.l1017-live-ui .topbar #headerAccountCluster .account-wallet-group #customerWalletChip.gb-libyana-wallet-chip[data-wallet-carrier="libyana"] #customerHeaderBalance{
- display:flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;
- color:#fcfaff!important;text-shadow:none!important;font-family:ui-rounded,-apple-system,BlinkMacSystemFont,system-ui,sans-serif!important;font-weight:850!important;
- font-size:clamp(14px,var(--l1017-header-balance-font-size,21px),21px)!important;letter-spacing:-.65px!important;line-height:1.15!important;
- width:100%!important;transform:scaleX(var(--l1017-header-balance-scale,1))!important;transform-origin:center!important
+ display:flex!important;align-items:center!important;justify-content:center!important;gap:3px!important;
+ color:#fcfaff!important;text-shadow:none!important;font-family:ui-rounded,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif!important;font-weight:800!important;
+ font-size:var(--wallet-presentation-font,17px)!important;letter-spacing:-.2px!important;line-height:1.18!important;min-width:0!important;font-variant-numeric:tabular-nums lining-nums!important;
+ width:100%!important;max-width:100%!important;transform:none!important;transform-origin:center!important;white-space:nowrap!important
 }
-html body.l1017-live-ui .topbar #headerAccountCluster .account-wallet-group #customerWalletChip.gb-libyana-wallet-chip[data-wallet-carrier="libyana"] #customerHeaderBalance::after{content:"د.ل"!important;display:inline!important;direction:rtl!important;font:800 11px/1.1 system-ui,sans-serif!important;color:#c1a0ff!important;letter-spacing:0!important}
+html body.l1017-live-ui .topbar #headerAccountCluster .account-wallet-group #customerWalletChip.gb-libyana-wallet-chip[data-wallet-carrier="libyana"] #customerHeaderBalance::after{content:"د.ل"!important;display:inline!important;direction:rtl!important;font:750 10px/1.1 system-ui,sans-serif!important;color:#c1a0ff!important;letter-spacing:0!important;flex:0 0 auto!important;white-space:nowrap!important}
 html body.l1017-live-ui .topbar #headerAccountCluster .account-wallet-group #customerWalletChip.gb-libyana-wallet-chip[data-wallet-carrier="libyana"] #customerTopupShortcut{grid-column:2!important;justify-self:end!important;width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;max-width:34px!important;border-radius:11px!important;background:linear-gradient(145deg,#b68af4,#9464d8)!important;border:0!important;box-shadow:none!important}
 #l1017FloatingBalance{position:fixed;top:max(6px,env(safe-area-inset-top));left:50%;transform:translate3d(-50%,-22px,0) scale(.91);opacity:0;visibility:hidden;transition:transform .42s cubic-bezier(.22,1.35,.42,1),opacity .25s ease,visibility 0s linear .42s;z-index:1000;pointer-events:none;display:grid;grid-template-columns:minmax(0,1fr) 34px;grid-template-rows:auto auto;align-items:center;justify-content:center;column-gap:7px;row-gap:0;padding:4px 5px 4px 10px;min-width:112px;border-radius:16px;background:#1c1e2a;color:#fcfaff;box-shadow:inset 0 1px #ffffff15,0 5px 15px #0007;border:1px solid #4b405f;direction:ltr;max-width:calc(100vw - 24px);box-sizing:border-box}
 #l1017FloatingBalance[hidden]{display:none!important}
 #l1017FloatingBalance[data-visible="true"]{opacity:1;visibility:visible;transform:translate3d(-50%,0,0) scale(1);transition:transform .42s cubic-bezier(.22,1.35,.42,1),opacity .22s ease,visibility 0s}
 @media(prefers-reduced-motion:reduce){#l1017FloatingBalance,#l1017FloatingBalance[data-visible="true"]{transition:none!important;transform:translate3d(-50%,0,0)!important}}
 #l1017FloatingBalance .floating-balance-label{grid-column:1;grid-row:1;text-align:center;font:700 9px/1.1 system-ui,sans-serif;color:#cbb7e7;direction:rtl}
-#l1017FloatingBalance .floating-balance-line{grid-column:1;grid-row:2;display:flex;justify-content:center;align-items:center;gap:4px;font:850 20px/1.05 ui-rounded,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.75px;white-space:nowrap}
+#l1017FloatingBalance .floating-balance-line{grid-column:1;grid-row:2;display:flex;justify-content:center;align-items:center;gap:4px;font:800 20px/1.1 ui-rounded,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.2px;white-space:nowrap}
 #l1017FloatingBalance .floating-balance-unit{font:800 11px/1 system-ui,sans-serif;letter-spacing:0;color:#c1a0ff;direction:rtl}
 #l1017FloatingBalance[data-carrier="madar"]{background:linear-gradient(145deg,#173c2c,#10271e);border-color:#598e73} #l1017FloatingBalance[data-carrier="madar"] .floating-balance-unit{color:#9ce5b6}
 body:has(.pc-overlay, #pcTelegramPage) #l1017FloatingBalance{visibility:hidden!important;opacity:0!important}
@@ -2414,10 +2414,22 @@ html body.l1017-live-ui .topbar #headerAccountCluster .account-wallet-group #cus
   document.body.append(floating);
   const fLabel=floating.querySelector('.floating-balance-label'),fValue=floating.querySelector('.floating-balance-value');
   let frame=0;
+  const numberContext=document.createElement('canvas').getContext('2d');
+  function fitNumber(value){
+   if(!numberContext||chip.dataset.walletCarrier!=='libyana')return;
+   const w=amount.parentElement?.clientWidth||0;if(w<1)return;
+   const css=getComputedStyle(amount),unit=getComputedStyle(amount,'::after');
+   numberContext.font=unit.fontWeight+' '+unit.fontSize+' '+unit.fontFamily;
+   const reserve=Math.ceil(numberContext.measureText('د.ل').width)+7;
+   const max=21;numberContext.font=css.fontWeight+' '+max+'px '+css.fontFamily;
+   const measure=numberContext.measureText(value||'0').width||1;
+   const fit=Math.max(7,Math.min(max,Math.floor(max*(w-reserve)/measure*10)/10));
+   amount.style.setProperty('--wallet-presentation-font',fit+'px');
+  }
   function update(){
    frame=0;const rect=bar.getBoundingClientRect(),carrier=chip.dataset.walletCarrier||'libyana',value=amount.textContent.trim();
    const visible=rect.width>0&&rect.height>0&&rect.bottom<=0&&!chip.classList.contains('hidden');
-   floating.dataset.visible=String(visible);floating.dataset.carrier=carrier;
+   fitNumber(value);floating.dataset.visible=String(visible);floating.dataset.carrier=carrier;
    fLabel.textContent=label?.textContent||'رصيد ليبيانا';
    fValue.textContent=value==='0'?'0.0':value;
   }
@@ -2425,7 +2437,8 @@ html body.l1017-live-ui .topbar #headerAccountCluster .account-wallet-group #cus
   new MutationObserver(schedule).observe(chip,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['data-wallet-carrier','class']});
   window.addEventListener('scroll',schedule,{passive:true,capture:true});window.addEventListener('resize',schedule,{passive:true});
   if('IntersectionObserver' in window)new IntersectionObserver(schedule).observe(bar);
-  if('ResizeObserver' in window)new ResizeObserver(schedule).observe(bar);
+  if('ResizeObserver' in window){const ro=new ResizeObserver(schedule);ro.observe(bar);ro.observe(amount.parentElement);}
+  if(document.fonts?.ready)document.fonts.ready.then(schedule).catch(()=>{});
   update();
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();

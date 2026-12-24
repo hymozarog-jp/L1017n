@@ -2478,25 +2478,25 @@ html body .topbar #headerNotificationBell[data-public-announcement="true"].hidde
 </style>
 <dialog id="madarTransferPreview" aria-labelledby="mtpTitle">
   <div class="mtp-header"><span class="mtp-mark" style="background:white;width:76px;padding:0 5px;box-sizing:border-box"><img src="madar-transfer-official-logo.svg?v=20261224" alt="شعار المدار الجديد" style="display:block;width:100%;height:auto;max-height:60px;object-fit:contain"></span><div><h2 id="mtpTitle">تحويل رصيد المدار</h2><p>تحويل مباشر إلى رقم المدار، بدون كروت</p></div><form method="dialog"><button class="mtp-close" aria-label="إغلاق" type="submit">×</button></form></div>
-  <form id="madarTransferForm" autocomplete="off">
+  <div id="madarDirectTransferForm" role="group" aria-label="بيانات طلب تحويل المدار">
     <label class="mtp-input-label" for="mtpPhone">رقم هاتف المدار</label>
-    <div class="mtp-phone-row"><input id="mtpPhone" name="phone" class="mtp-input" type="tel" inputmode="numeric" maxlength="14" placeholder="091 أو 093 XXXXXXX" dir="ltr" required autocomplete="off" aria-describedby="mtpPhoneHint mtpPhoneCheckResult"><button id="mtpPhoneCheck" class="mtp-phone-check" type="button">تحقق</button></div>
+    <div class="mtp-phone-row"><input id="mtpPhone" class="mtp-input" type="tel" inputmode="numeric" maxlength="14" placeholder="091 أو 093 XXXXXXX" dir="ltr" required autocomplete="off" aria-describedby="mtpPhoneHint mtpPhoneCheckResult"><button id="mtpPhoneCheck" class="mtp-phone-check" type="button">تحقق</button></div>
     <small id="mtpPhoneHint">رقم المستلم، من 10 أرقام يبدأ بـ 091 أو 093.</small>
     <div id="mtpPhoneCheckResult" role="status" aria-live="polite" hidden></div>
     <label class="mtp-input-label" for="mtpAmount">قيمة الرصيد المطلوب</label>
-    <div class="mtp-amount-input"><input id="mtpAmount" name="amount" class="mtp-input" type="number" inputmode="numeric" min="1" max="100" step="1" placeholder="مثال: 10" required><span>د.ل</span></div>
+    <div class="mtp-amount-input"><input id="mtpAmount" class="mtp-input" type="number" inputmode="numeric" min="1" max="100" step="1" placeholder="مثال: 10" required><span>د.ل</span></div>
     <small>الحد الأدنى 1 د.ل والحد الأقصى 100 د.ل.</small>
     <dl class="mtp-details"><div><dt>الدفع من</dt><dd>محفظة ليبيانا فقط</dd></div><div><dt>المبلغ المخصوم</dt><dd id="mtpTotal">0 د.ل</dd></div></dl>
     <p class="mtp-consent">بإرسال الطلب توافق على خصم القيمة الموضحة وإرسال رقم المستلم لإدارة المتجر لتنفيذ التحويل.</p>
-    <button type="submit" class="mtp-submit" id="mtpSubmit">إرسال طلب التحويل</button>
+    <button type="button" class="mtp-submit" id="mtpSubmit">إرسال طلب التحويل</button>
     <p id="mtpResult" role="status" aria-live="polite" hidden></p>
-  </form>
+  </div>
 </dialog>
 <style id="madar-transfer-paid-form-style">
 #madarTransferPreview .mtp-input-label{display:block;margin:16px 0 7px;font-size:14px;font-weight:800;color:#eefaf2}
 #madarTransferPreview .mtp-input{box-sizing:border-box;width:100%;min-height:51px;padding:10px 13px;background:#232e2d;color:#fff;border:1px solid #5e806c;border-radius:14px;font:700 17px/1.4 inherit;outline:none}
 #madarTransferPreview .mtp-input:focus{border-color:#9aedb5;box-shadow:0 0 0 3px #79dca926}
-#madarTransferPreview form>small{display:block;margin:5px 2px;color:#b9c8c3;font-size:11px}
+#madarDirectTransferForm>small{display:block;margin:5px 2px;color:#b9c8c3;font-size:11px}
 #madarTransferPreview .mtp-amount-input{position:relative}
 #madarTransferPreview .mtp-amount-input input{padding-left:43px;direction:ltr}
 #madarTransferPreview .mtp-amount-input>span{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-weight:800;color:#b8eac9;pointer-events:none}
@@ -2516,5 +2516,6 @@ html body .topbar #headerNotificationBell[data-public-announcement="true"].hidde
 #madarTransferPreview #mtpPhone[data-valid="true"]{border-color:#83d9a0}
 #madarTransferPreview #mtpPhone[data-valid="false"]{border-color:#db8276}
 </style>
-<script src="madar-transfer-request.js?v=20261224-number-check" defer></script>
+<script>(()=>{try{const u=new URL(location.href);if(u.searchParams.has('phone')&&u.searchParams.has('amount')){u.searchParams.delete('phone');u.searchParams.delete('amount');history.replaceState(history.state,'',u.pathname+u.search+u.hash)}}catch{}})();</script>
+<script src="madar-transfer-request.js?v=20261224-no-reload" defer></script>
 </body></html>

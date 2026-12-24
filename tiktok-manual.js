@@ -1,12 +1,14 @@
 (function(){
 "use strict";
 const uidPattern=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
-const allowed=[100,500,1000];
+const presets=[100,500,1000];
+const validQuantity=q=>Number.isInteger(Number(q))&&Number(q)>=100&&Number(q)<=100000;
+const quote=q=>Math.floor((Number(q)*1953+50)/100)/100;
 const client=()=>typeof supabaseClient==="undefined"?null:supabaseClient;
 const money=n=>Number(n).toFixed(2)+" د.ل";
 const notify=(msg,tone="warning")=>window.L1017nToast?.show(msg,tone);
 function whatsappUrl(id,quantity){
- if(!uidPattern.test(String(id))||!allowed.includes(Number(quantity))) return null;
+ if(!uidPattern.test(String(id))||!validQuantity(quantity)) return null;
  const support=document.querySelector('a.support-whatsapp[href^="https://wa.me/"]');
  if(!support)return null;
  const url=new URL(support.href);
@@ -31,25 +33,30 @@ function openPage(){
  dialog.id="tiktokManualDialog";
  dialog.dir="rtl";
  dialog.setAttribute("aria-labelledby","tiktokManualTitle");
- dialog.innerHTML='<div class="tm-shell"><header class="tm-head"><img src="tiktok-reference-cover.svg" alt="" width="66" height="66"><div><h2 id="tiktokManualTitle">عملات تيك توك</h2><p>تسليم يدوي عبر واتساب</p></div><button type="button" class="tm-close" aria-label="إغلاق">×</button></header><div class="tm-notice">الدفع من محفظة ليبيانا فقط. بعد الدفع، تواصل مع المتجر لإتمام الاستلام. لا ترسل كلمة مرور أو رمز تحقق.</div><p class="tm-status" role="status">جاري تحميل الباقات…</p><form class="tm-form" hidden><div class="tm-packs"></div><p class="tm-total"></p><label class="tm-consent"><input type="checkbox" required> عمري 18 سنة أو أكثر، وأوافق على الخصم من رصيد ليبيانا والتسليم اليدوي دون مشاركة بيانات الدخول.</label><button class="tm-pay" type="submit" disabled>شراء الآن</button></form><div class="tm-result" hidden></div></div>';
- const close=dialog.querySelector(".tm-close"), form=dialog.querySelector("form"), status=dialog.querySelector(".tm-status"), result=dialog.querySelector(".tm-result"), list=dialog.querySelector(".tm-packs"), total=dialog.querySelector(".tm-total"), consent=dialog.querySelector(".tm-consent input"), pay=dialog.querySelector(".tm-pay");
+ dialog.innerHTML='<div class="tm-shell"><header class="tm-head"><img src="tiktok-reference-cover.svg" alt="" width="66" height="66"><div><h2 id="tiktokManualTitle">عملات تيك توك</h2><p>تسليم يدوي عبر واتساب</p></div><button type="button" class="tm-close" aria-label="إغلاق">×</button></header><div class="tm-notice">الدفع من محفظة ليبيانا فقط. بعد الدفع، تواصل مع المتجر لإتمام الاستلام. لا ترسل كلمة مرور أو رمز تحقق.</div><p class="tm-status" role="status">جاري تحميل الباقات…</p><form class="tm-form" hidden><label class="tm-quantity-label">عدد العملات <input class="tm-quantity" type="number" min="100" max="100000" step="1" inputmode="numeric" value="100" required></label><p class="tm-limits">الحد الأدنى 100 • الحد الأقصى 100,000 عملة</p><div class="tm-packs"></div><p class="tm-total"></p><label class="tm-consent"><input type="checkbox" required> عمري 18 سنة أو أكثر، وأوافق على الخصم من رصيد ليبيانا والتسليم اليدوي دون مشاركة بيانات الدخول.</label><button class="tm-pay" type="submit" disabled>شراء الآن</button></form><div class="tm-result" hidden></div></div>';
+ const close=dialog.querySelector(".tm-close"), form=dialog.querySelector("form"), status=dialog.querySelector(".tm-status"), result=dialog.querySelector(".tm-result"), list=dialog.querySelector(".tm-packs"), quantity=dialog.querySelector(".tm-quantity"), total=dialog.querySelector(".tm-total"), consent=dialog.querySelector(".tm-consent input"), pay=dialog.querySelector(".tm-pay");
  let offers=[], selected=null;
  close.onclick=()=>{if(!busy)dialog.close()};
  dialog.addEventListener("cancel",e=>{if(busy)e.preventDefault()});
  dialog.addEventListener("close",()=>{dialog.remove();opening=false},{once:true});
  document.body.append(dialog);dialog.showModal();
- function choose(offer){
+ function choose(offer,fromInput=false){
   if(busy)return;selected=offer;
+  if(!fromInput)quantity.value=String(offer.amount);
+  consent.checked=false;
   list.querySelectorAll("button").forEach(b=>{b.setAttribute("aria-pressed",String(Number(b.dataset.amount)===offer.amount));});
   total.textContent="الإجمالي: "+money(offer.price)+" ليبيانا";
   pay.disabled=!consent.checked;pay.textContent="شراء بـ "+money(offer.price);
  }
- consent.onchange=()=>{pay.disabled=!selected||!consent.checked||busy};
+ quantity.oninput=()=>{if(busy)return;const q=Number(quantity.value);
+ if(!validQuantity(q)){selected=null;consent.checked=false;pay.disabled=true;total.textContent="أدخل عددًا صحيحًا من 100 إلى 100,000 عملة.";pay.textContent="شراء الآن";list.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed","false"));return;}
+ choose({amount:q,price:quote(q)},true);
+}; consent.onchange=()=>{pay.disabled=!selected||!consent.checked||busy};
  (async()=>{try{
    const api=client();if(!api)throw Error("store_unavailable");
    const {data,error}=await api.rpc("tiktok_manual_catalog");if(error)throw error;
-   offers=(Array.isArray(data?.offers)?data.offers:[]).map(o=>({amount:Number(o.amount),price:Number(o.price)})).filter(o=>allowed.includes(o.amount)&&Number.isFinite(o.price)&&o.price>0);
-   if(!data?.enabled||!offers.length){status.textContent="الشراء غير متاح حاليًا.";return;}
+   offers=(Array.isArray(data?.offers)?data.offers:[]).map(o=>({amount:Number(o.amount),price:Number(o.price)})).filter(o=>presets.includes(o.amount)&&Number.isFinite(o.price)&&o.price>0);
+   if(!data?.enabled||!offers.length||Number(data.min_amount)!==100||Number(data.max_amount)!==100000||Number(data.unit_price)!==0.1953){status.textContent="الشراء غير متاح حاليًا.";return;}
    status.textContent="";
    offers.forEach(offer=>{
      const b=document.createElement("button");b.type="button";b.dataset.amount=offer.amount;
@@ -60,9 +67,9 @@ function openPage(){
    form.hidden=false;choose(offers[0]);
  }catch{status.textContent="تعذّر تحميل الباقات. جرّب مرة أخرى.";}finally{opening=false;}})();
  form.addEventListener("submit", async e=>{
-  e.preventDefault();if(busy||!selected||!consent.checked)return;
+  e.preventDefault();if(busy||!selected||!consent.checked||!validQuantity(quantity.value)||Number(quantity.value)!==selected.amount)return;
   busy=true;pay.disabled=true;close.disabled=true;
-  list.querySelectorAll("button").forEach(b=>b.disabled=true);consent.disabled=true;
+  list.querySelectorAll("button").forEach(b=>b.disabled=true);consent.disabled=true;quantity.disabled=true;
   const offer={...selected};let user=null, request=null;
   status.textContent="جاري التحقق من حسابك…";
   try{
@@ -96,7 +103,7 @@ function openPage(){
    else if(/too_many_pending/.test(reason)){status.textContent="لديك طلبات معلّقة. راجع طلباتي.";}
    else status.textContent="تعذر تأكيد العملية. راجع طلباتي أو أعد المحاولة بنفس الباقة دون تكرار الدفع.";
  }finally{
-  busy=false;close.disabled=false;consent.disabled=false;
+  busy=false;close.disabled=false;consent.disabled=false;quantity.disabled=false;
   list.querySelectorAll("button").forEach(b=>b.disabled=false);
   pay.disabled=!selected||!consent.checked;
  }

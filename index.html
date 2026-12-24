@@ -2537,7 +2537,10 @@ html body .topbar #headerNotificationBell[data-public-announcement="true"].hidde
 #l1017HeaderWalletPicker .hwp-row[data-wallet="madar"] .hwp-icon{background:#376044;color:#b1efbc}
 #l1017HeaderWalletPicker .hwp-row[data-wallet="bank"] .hwp-icon{background:#3a405d;color:#c1cbff}
 #l1017HeaderWalletPicker .hwp-icon svg{width:23px;height:23px}
-#l1017HeaderWalletPicker .hwp-icon.hwp-brand{background:#fff;padding:3px;box-sizing:border-box}
+#l1017HeaderWalletPicker .hwp-row .hwp-icon.hwp-brand,#l1017HeaderWalletPicker .hwp-row[data-wallet="madar"] .hwp-icon.hwp-brand{background:#fff;padding:3px;box-sizing:border-box}
+#l1017HeaderWalletPicker .hwp-row[data-wallet="madar"] .hwp-icon.hwp-brand img{width:100%;height:100%;object-fit:contain}
+#l1017HeaderWalletPicker .hwp-row{grid-template-columns:52px minmax(0,1fr) auto}
+#l1017HeaderWalletPicker .hwp-icon{width:52px;height:40px}
 #l1017HeaderWalletPicker .hwp-brand img{display:block;width:100%;height:100%;object-fit:contain}
 #l1017HeaderWalletPicker .hwp-row[aria-pressed="true"]{box-shadow:inset 0 0 0 1px #be99ff;border-color:#a47de4}
 #l1017HeaderWalletPicker .hwp-row:focus:not(:focus-visible){outline:none}

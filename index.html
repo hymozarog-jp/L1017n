@@ -2480,8 +2480,9 @@ html body .topbar #headerNotificationBell[data-public-announcement="true"].hidde
   <div class="mtp-header"><span class="mtp-mark" style="background:white;width:76px;padding:0 5px;box-sizing:border-box"><img src="madar-transfer-official-logo.svg?v=20261224" alt="شعار المدار الجديد" style="display:block;width:100%;height:auto;max-height:60px;object-fit:contain"></span><div><h2 id="mtpTitle">تحويل رصيد المدار</h2><p>تحويل مباشر إلى رقم المدار، بدون كروت</p></div><form method="dialog"><button class="mtp-close" aria-label="إغلاق" type="submit">×</button></form></div>
   <form id="madarTransferForm" autocomplete="off">
     <label class="mtp-input-label" for="mtpPhone">رقم هاتف المدار</label>
-    <input id="mtpPhone" name="phone" class="mtp-input" type="tel" inputmode="numeric" maxlength="14" placeholder="091 أو 093 XXXXXXX" dir="ltr" required autocomplete="off" aria-describedby="mtpPhoneHint">
+    <div class="mtp-phone-row"><input id="mtpPhone" name="phone" class="mtp-input" type="tel" inputmode="numeric" maxlength="14" placeholder="091 أو 093 XXXXXXX" dir="ltr" required autocomplete="off" aria-describedby="mtpPhoneHint mtpPhoneCheckResult"><button id="mtpPhoneCheck" class="mtp-phone-check" type="button">تحقق</button></div>
     <small id="mtpPhoneHint">رقم المستلم، من 10 أرقام يبدأ بـ 091 أو 093.</small>
+    <div id="mtpPhoneCheckResult" role="status" aria-live="polite" hidden></div>
     <label class="mtp-input-label" for="mtpAmount">قيمة الرصيد المطلوب</label>
     <div class="mtp-amount-input"><input id="mtpAmount" name="amount" class="mtp-input" type="number" inputmode="numeric" min="1" max="100" step="1" placeholder="مثال: 10" required><span>د.ل</span></div>
     <small>الحد الأدنى 1 د.ل والحد الأقصى 100 د.ل.</small>
@@ -2506,5 +2507,14 @@ html body .topbar #headerNotificationBell[data-public-announcement="true"].hidde
 #mtpResult{padding:12px;border-radius:12px;font-size:13px;line-height:1.65;overflow-wrap:anywhere;background:#233c31;color:#d1f5da;margin:12px 0 0}
 #mtpResult[data-error="true"]{background:#482d25;color:#ffd5c4}
 </style>
-<script src="madar-transfer-request.js?v=20261224-limit100" defer></script>
+<style id="madar-phone-format-style">
+#madarTransferPreview .mtp-phone-row{display:grid;grid-template-columns:minmax(0,1fr) 83px;gap:8px;align-items:stretch}
+#madarTransferPreview .mtp-phone-check{border:1px solid #69947d;background:#2c5440;color:#e5fff0;font-size:15px;font-weight:800;border-radius:13px;cursor:pointer}
+#madarTransferPreview .mtp-phone-check[data-valid="true"]{background:#37764e;color:#fff;border-color:#8ed4a4}
+#madarTransferPreview #mtpPhoneCheckResult{font-size:12px;padding:8px 10px;margin-top:8px;border:1px solid #456b55;border-radius:9px;background:#253d30;color:#bcf3cb}
+#madarTransferPreview #mtpPhoneCheckResult[data-valid="false"]{background:#412c2c;color:#ffc9c1;border-color:#835048}
+#madarTransferPreview #mtpPhone[data-valid="true"]{border-color:#83d9a0}
+#madarTransferPreview #mtpPhone[data-valid="false"]{border-color:#db8276}
+</style>
+<script src="madar-transfer-request.js?v=20261224-number-check" defer></script>
 </body></html>

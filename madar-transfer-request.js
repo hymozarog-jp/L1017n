@@ -7,8 +7,13 @@ const cleaned=v=>numbers(v).replace(/[\s-]/g,"");
 function status(text,error=false){result.textContent=text;result.hidden=false;result.dataset.error=String(error)}
 function refresh(){const n=Number(amount.value),valid=Number.isInteger(n)&&n>=1&&n<=100;total.textContent=(valid?n:0)+" د.ل";if(!busy&&!done)button.textContent=valid?"خصم "+n+" د.ل وإرسال الطلب":"إرسال طلب التحويل"}
 amount.addEventListener("input",refresh);
-phone.addEventListener("input",()=>{phone.value=cleaned(phone.value).slice(0,10)});
-dialog.addEventListener("close",()=>{if(done){done=false;form.reset();result.hidden=true;button.disabled=false;refresh()}});
+const checkButton=document.getElementById("mtpPhoneCheck"),checkResult=document.getElementById("mtpPhoneCheckResult");
+const phoneValid=v=>/^09[13]\d{7}$/.test(v);
+function resetCheck(){if(checkButton){checkButton.textContent="تحقق";delete checkButton.dataset.valid}if(checkResult){checkResult.hidden=true;checkResult.textContent=""}delete phone.dataset.valid;phone.removeAttribute("aria-invalid")}
+function showCheck(){const valid=phoneValid(cleaned(phone.value));if(checkButton){checkButton.dataset.valid=String(valid);checkButton.textContent=valid?"صحيح ✓":"تحقق"}if(checkResult){checkResult.hidden=false;checkResult.dataset.valid=String(valid);checkResult.textContent=valid?"✓ صيغة رقم المدار صحيحة.":"رقم غير صحيح: أدخل 10 أرقام تبدأ بـ 091 أو 093."}phone.dataset.valid=String(valid);phone.setAttribute("aria-invalid",String(!valid));return valid}
+checkButton?.addEventListener("click",showCheck);
+phone.addEventListener("input",()=>{phone.value=cleaned(phone.value).slice(0,10);resetCheck()});
+dialog.addEventListener("close",()=>{if(done){done=false;form.reset();resetCheck();result.hidden=true;button.disabled=false;refresh()}});
 let memoryKey="";
 const getKey=uid=>{try{return sessionStorage.getItem("l1017.madar.pending."+uid)||memoryKey}catch{return memoryKey}};
 const setKey=(uid,id)=>{memoryKey=id;try{if(id)sessionStorage.setItem("l1017.madar.pending."+uid,id);else sessionStorage.removeItem("l1017.madar.pending."+uid)}catch{}};
@@ -16,7 +21,7 @@ const errors={not_authenticated:"سجّل دخولك أولاً في المتج�
 form.addEventListener("submit",async e=>{
  e.preventDefault();if(busy||done)return;
  const target=cleaned(phone.value),value=Number(amount.value);
- if(!/^09[13]\d{7}$/.test(target)||!Number.isInteger(value)||value<1||value>100){status(errors.invalid_request,true);return}
+ if(!showCheck()||!Number.isInteger(value)||value<1||value>100){status(errors.invalid_request,true);return}
  const c=typeof supabaseClient!=="undefined"?supabaseClient:null;if(!c){status("جاري تجهيز المتجر، حاول بعد قليل.",true);return}
  busy=true;button.disabled=true;button.textContent="جاري إرسال الطلب…";result.hidden=true;
  let uid="",key="";
@@ -27,7 +32,7 @@ form.addEventListener("submit",async e=>{
   const response=await c.functions.invoke("l1017n-madar-transfer-request",{body:{phone:target,amount:value,request_id:key,consent:true}});
   let data=response.data;if(response.error&&response.error.context&&typeof response.error.context.json==="function"){try{data=await response.error.context.json()}catch{}}
   if(data?.ok&&data?.order_id){
-   done=true;setKey(uid,"");phone.value="";
+   done=true;setKey(uid,"");phone.value="";resetCheck();
    status(data.notice==="sent"?"تم خصم "+value+" د.ل وإرسال طلبك للإدارة. تابعه من طلباتي.":"تم تسجيل طلبك المدفوع، وإشعار الإدارة بانتظار التأكيد. تابعه من طلباتي ولا ترسل طلبًا مكررًا.");
    button.textContent="تم تسجيل الطلب ✓";
    try{if(typeof loadWallet==="function")await loadWallet()}catch{}

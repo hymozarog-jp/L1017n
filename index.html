@@ -1169,7 +1169,7 @@ window.openDedicatedTopup=openDedicatedTopup;
 <link rel="stylesheet" href="orders-product-art.css?v=libyana-drawn-phone-20261103">
 <link rel="stylesheet" href="wallet-credit-drop.css?v=credit-polish-20261108">
 <script src="wallet-luxe.js?v=primary-topup-prompt-20261207&bank-wallet-swipe-20261207&arrival-verify-20261108&two-primary-wallets-1&balance-dialog=1" defer></script>
-<script src="wallet-primary-toggle.js?v=primary-topup-prompt-20261207&bank-wallet-swipe-20261207&checkout-wallet-notice-20261204" defer></script>
+<script src="wallet-primary-toggle.js?header-stay-home-20261224=1&v=primary-topup-prompt-20261207&bank-wallet-swipe-20261207&checkout-wallet-notice-20261204" defer></script>
 <script src="wallet-credit-drop.js?v=arrival-verify-20261108&credit-polish-20261108" defer></script>
 <script src="game-bestsellers.js?v=popular10-games-cards-20261120-2" defer></script>
 <style>
@@ -2537,6 +2537,11 @@ html body .topbar #headerNotificationBell[data-public-announcement="true"].hidde
 #l1017HeaderWalletPicker .hwp-row[data-wallet="madar"] .hwp-icon{background:#376044;color:#b1efbc}
 #l1017HeaderWalletPicker .hwp-row[data-wallet="bank"] .hwp-icon{background:#3a405d;color:#c1cbff}
 #l1017HeaderWalletPicker .hwp-icon svg{width:23px;height:23px}
+#l1017HeaderWalletPicker .hwp-icon.hwp-brand{background:#fff;padding:3px;box-sizing:border-box}
+#l1017HeaderWalletPicker .hwp-brand img{display:block;width:100%;height:100%;object-fit:contain}
+#l1017HeaderWalletPicker .hwp-row[aria-pressed="true"]{box-shadow:inset 0 0 0 1px #be99ff;border-color:#a47de4}
+#l1017HeaderWalletPicker .hwp-row:focus:not(:focus-visible){outline:none}
+#l1017HeaderWalletPicker .hwp-close:focus:not(:focus-visible){outline:none}
 #l1017HeaderWalletPicker .hwp-label{display:flex;flex-direction:column;gap:3px;min-width:0}
 #l1017HeaderWalletPicker .hwp-label strong{font-size:14px;font-weight:850}
 #l1017HeaderWalletPicker .hwp-label small{font-size:10px;color:#bcb1d0;white-space:nowrap}
@@ -2547,10 +2552,10 @@ html body .topbar #headerNotificationBell[data-public-announcement="true"].hidde
 </style>
 <dialog id="l1017HeaderWalletPicker" aria-labelledby="hwpTitle">
   <div class="hwp-head"><h2 id="hwpTitle">أرصدتك</h2><button type="button" class="hwp-close" aria-label="إغلاق قائمة المحافظ">×</button></div>
-  <button type="button" class="hwp-row" data-wallet="libyana"><span class="hwp-icon" aria-hidden="true">Li</span><span class="hwp-label"><strong>رصيد ليبيانا</strong><small>المحفظة</small></span><span class="hwp-value"><b id="hwpLibyana">—</b><small>د.ل</small></span></button>
-  <button type="button" class="hwp-row" data-wallet="madar"><span class="hwp-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 10 8 21m4-11 4 11M8 7a5 5 0 0 0 0 7m8-7a5 5 0 0 1 0 7M5 4a9 9 0 0 0 0 13M19 4a9 9 0 0 1 0 13"/><circle cx="12" cy="10" r="1.5"/></svg></span><span class="hwp-label"><strong>رصيد المدار</strong><small>المحفظة</small></span><span class="hwp-value"><b id="hwpMadar">—</b><small>د.ل</small></span></button>
-  <button type="button" class="hwp-row" data-wallet="bank"><span class="hwp-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 8 9-5 9 5v2H3zM6 13v5m6-5v5m6-5v5M3 21h18"/></svg></span><span class="hwp-label"><strong>المصرف</strong><small>تحويل مصرفي</small></span><span class="hwp-value">قيد التجهيز</span></button>
-  <p class="hwp-note" id="hwpNote" role="status" aria-live="polite">اختر محفظة لعرض تفاصيلها.</p>
+  <button type="button" class="hwp-row" data-wallet="libyana" aria-pressed="false"><span class="hwp-icon hwp-brand" aria-hidden="true"><img src="data:image/webp;base64,UklGRuAEAABXRUJQVlA4INQEAABwFgCdASpQAFAAPsFSn0qnpKKhrhXeQPAYCWwAv62u3R6Bdqvs73LtZXi/6N6gP9Vus/MB5xfpE/0fpwdSb+qvVUf9v9u/iIwBbsgx085MMDsazLFYE0TyM2RrcMLUUp72qjLrQ11BDkvm5tJR25g1fwcNNCnlDeuWXOGOVJ5SRQJbwG6WaxRqgIFJpnAt/l6+aq3BIkKl+eyHsL073/YI24qRQbsh6NV2H1mZqiwW0eqaEn83LzTT2KHKAAD+oILT+CBwY3rSv8zRxZwdzKMSZZ5Ycyx3dFvUsosw0d1LKUS9wlKpSSbGYddXPZWltJdXqsbZzpcEmwFGCKQYOKVCh1a/k+SwQeXGEO5YooCnb0ogrxFadiLgsU8RWnYeT/IxaGz5jXcB83gfkWrSwFHOdCmiQvq+pE2t7ABFUXLuFVypKrzQ3yQyIW4oh0E/9A/7mFV7zOBfWFxx3qlhCu7zrRPK0csGGJxzNooR8Pjup1WnFDJPvqH2M4txkPKlacKjhjcHgwVcp+RD5dMr3/MktKFj3nr/mUcSp4ObVY3TFR+UtsxlLfAL/1nUpcfnWdv8Y84uHrILJ9TwwyRnbmsnnFK9pFr7nduXcjheypzWCLbYHWmakSgLRIiv2PSPKjWX7APLYIrKsRJQtNKY94C47163Fqt2ZIjoWi0FMq6D3AEPd2s+VFYAarwTSdGH2MRP0GxYVFOe0itDqZwGmfX+j4WmxiSDnnNp/qxpWYQGGOLX31GlzL9QDxTAN+mrhWJimp8qjIxv6ADXEou6XfEbqh00oiDdLRi6pFKIQ0187uysN60UteyLygMjJHmN+i896Iu0T+4s95CUTHwA7B17/Gbinx8siKCMRdZlr9ASOWy8/8xEPJP0+eCBb3elrg+rioKR988X3IvqSXdxEFtM2J8z1DdbZ9X5YTmpJKJg8igVK4oJB3HriSe0WFPvai0YyYmTnE+BtMRTX0maLwVpe/F6g7nQGgR1cJqWdjR5Fp7269Od7H+e64OQIvvFt4nRUkLMDfXp3xfbLhQTCu9hDH5ZDjFV9nWdvyd7+nYubEyZTdQRhnYgXFFyJhxEP1v6EI07pWm3PzNboB1RyM56wS1olbHSpQsQxhDOf3W0887H0j9q8mRBA8kTuJS6kkWsXt9MrpK2qWjvZD4sLxQmeWuH60NXSj8ulqyMV0L5yrQwY1Crf1fsJ+c7SZG5Y8GmgBOAZu1fWT9gA7S/KrYktNOiABsqk4HMSC5IMgXtvhtAlsXH18TQ//bzFHbTjZA7pFfDHURoPG99ZdS7kijHDnLHjLqIC7cuyq5VZoNs78D5uQ0wvPzV8TpfxmwHAA5bSVcVWUkVe32fYz4j2zZT2mYLnWFoBa6BcXKkFrNKtcqbJ73sdDDsY4zRsCHxx2RkG8t/AzefEQotN7uMV3DAFpLenqTRP2zYxxbkUp3zL56c50G2lQlftCJzBITmTKbqKbfIHdPI/t6JbluJJiXLdY6UfLQOGeVSuaJ8NQKPgjxMpLbYbKHq4/Vy+hUzS8kRjM+WF9aWydRT8iwTkQHn/8pO6KTIaK3PTy/7n20KqDQ7lZZe8NIk8urv/hFiX8f0RcRGtUqvLKE3W0Sb+ZQ86U/dRO9UHlXYBSlFyvHmw7aAAAA=" alt=""></span><span class="hwp-label"><strong>رصيد ليبيانا</strong><small>المحفظة</small></span><span class="hwp-value"><b id="hwpLibyana">—</b><small>د.ل</small></span></button>
+  <button type="button" class="hwp-row" data-wallet="madar" aria-pressed="false"><span class="hwp-icon hwp-brand" aria-hidden="true"><img src="madar-transfer-official-logo.svg?v=20261224" alt=""></span><span class="hwp-label"><strong>رصيد المدار</strong><small>المحفظة</small></span><span class="hwp-value"><b id="hwpMadar">—</b><small>د.ل</small></span></button>
+  <button type="button" class="hwp-row" data-wallet="bank" aria-disabled="true"><span class="hwp-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 8 9-5 9 5v2H3zM6 13v5m6-5v5m6-5v5M3 21h18"/></svg></span><span class="hwp-label"><strong>المصرف</strong><small>تحويل مصرفي</small></span><span class="hwp-value">قيد التجهيز</span></button>
+  <p class="hwp-note" id="hwpNote" role="status" aria-live="polite">اختر المحفظة الأساسية للشراء.</p>
 </dialog>
-<script src="header-wallet-picker.js?v=20261224-1" defer></script>
+<script src="header-wallet-picker.js?v=20261224-stay-home" defer></script>
 </body></html>

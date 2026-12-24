@@ -1,14 +1,19 @@
 (()=>{"use strict";
 const box=document.getElementById("l1017HeaderWalletPicker"),libyana=document.getElementById("hwpLibyana"),madar=document.getElementById("hwpMadar"),note=document.getElementById("hwpNote");
 if(!box||!libyana||!madar||!note)return;
-let seq=0,lastAnchor=null;
+let seq=0,lastAnchor=null,pickerUser=null,picking=false;
 function position(anchor){
  const r=anchor.getBoundingClientRect(),w=Math.min(300,innerWidth-20);
  const left=Math.max(10,Math.min(innerWidth-w-10,r.left+r.width/2-w/2));
  box.style.setProperty("--picker-left",left+"px");box.style.setProperty("--picker-top",Math.max(10,Math.min(innerHeight-220,r.bottom+8))+"px")
 }
 function visibleText(el,n){el.textContent=Number.isFinite(Number(n))?Number(n).toFixed(3):"—"}
-function clean(){libyana.textContent="—";madar.textContent="—";note.textContent="اختر محفظة لعرض تفاصيلها."}
+function updateSelection(){
+ const selected=window.L1017nPrimaryWallets?.getSelected?.()||"libyana";
+ for(const row of box.querySelectorAll('.hwp-row[data-wallet="libyana"],.hwp-row[data-wallet="madar"]')){
+ const active=row.dataset.wallet===selected;row.setAttribute("aria-pressed",String(active));row.querySelector(".hwp-label small").textContent=active?"الأساسية الآن":"اختيار كأساسية"}
+}
+function clean(){pickerUser=null;libyana.textContent="—";madar.textContent="—";note.textContent="اختر المحفظة الأساسية للشراء.";updateSelection()}
 async function balances(){
  const epoch=++seq;clean();note.textContent="جاري التحقق من الأرصدة…";
  try{
@@ -21,8 +26,8 @@ async function balances(){
   const verified=await c.auth.getSession();
   if(epoch!==seq||!box.open||verified.data?.session?.user?.id!==user.id)return;
   if(response.error){note.textContent="تعذر عرض الرصيد. افتح المحفظة للمحاولة مرة أخرى.";return}
-  visibleText(libyana,response.data?.balance??0);visibleText(madar,response.data?.madar_balance??0);
-  note.textContent="اختر محفظة لعرض تفاصيلها.";
+  pickerUser=user.id;visibleText(libyana,response.data?.balance??0);visibleText(madar,response.data?.madar_balance??0);
+  updateSelection();note.textContent="اختر المحفظة الأساسية للشراء.";
  }catch{if(epoch===seq&&box.open)note.textContent="تعذر عرض الرصيد. حاول مرة أخرى."}
 }
 function openPicker(anchor){if(box.open)return;lastAnchor=anchor;position(anchor);box.showModal();anchor.setAttribute("aria-expanded","true");void balances()}
@@ -35,11 +40,22 @@ document.addEventListener("click",e=>{
  const anchor=anchorFor(e.target);if(!anchor)return;e.preventDefault();e.stopPropagation();openPicker(anchor);
 },true);
 document.addEventListener("keydown",e=>{const a=anchorFor(e.target);if(a&&["Enter"," "].includes(e.key)){e.preventDefault();openPicker(a)}});
-box.querySelectorAll(".hwp-row").forEach(btn=>btn.addEventListener("click",()=>{
- const carrier=btn.dataset.wallet;closePicker();
- if(typeof switchView!=="function")return;
- const nav=document.querySelector('[data-ll-nav="wallet"]');if(nav)nav.click();else switchView("wallet","auto");
- requestAnimationFrame(()=>document.querySelector('#walletView .wallet-card-picker [aria-controls="wallet-card-'+carrier+'"]')?.click());
+box.querySelectorAll(".hwp-row").forEach(btn=>btn.addEventListener("click",async()=>{
+ const carrier=btn.dataset.wallet;
+ if(picking)return;
+ if(carrier==="bank"){note.textContent="رصيد المصرف قيد التجهيز حالياً.";return}
+ if(!pickerUser){note.textContent="سجّل دخولك أولاً لاختيار المحفظة الأساسية.";return}
+ const manager=window.L1017nPrimaryWallets;
+ if(!manager||typeof manager.setPrimary!=="function"){note.textContent="جاري تهيئة المتجر، حاول بعد قليل.";return}
+ if(manager.getSelected?.()===carrier){closePicker();return}
+ picking=true;box.querySelectorAll(".hwp-row").forEach(row=>row.disabled=true);
+ note.textContent="جاري تبديل المحفظة الأساسية…";
+ try{
+  const ok=await manager.setPrimary(carrier,{silent:true,stayHome:true});
+  if(ok&&manager.getSelected?.()===carrier){updateSelection();closePicker()}
+  else if(box.open)note.textContent="تعذر تبديل المحفظة. حاول مرة أخرى.";
+ }catch{if(box.open)note.textContent="تعذر تبديل المحفظة. حاول مرة أخرى."}
+ finally{picking=false;box.querySelectorAll(".hwp-row").forEach(row=>row.disabled=false)}
 }));
 window.addEventListener("resize",()=>{if(box.open&&lastAnchor)position(lastAnchor)});
 window.addEventListener("storage",e=>{if(box.open&&e.key?.includes("auth-token"))void balances()});

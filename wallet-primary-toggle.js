@@ -156,8 +156,8 @@
    applySelection(wallet||"libyana",user);
   }catch(error){console.warn("[wallet/primary/load]",error)}
  }
- async function toggle(name){
-  if(!choices.includes(name)||saving)return;
+ async function toggle(name,options={}){
+  if(!choices.includes(name)||saving)return false;
   saving=true;
   ++updateCounter;
   update();
@@ -165,19 +165,21 @@
    if(typeof currentUser!=="function")throw new Error("not_ready");
    const user=await currentUser();
    if(!user){
-    flash("سجّل دخولك باش تختار المحفظة الأساسية.","warning");
-    if(typeof switchView==="function")switchView("account");
-    return;
+    if(!options.stayHome){flash("سجّل دخولك باش تختار المحفظة الأساسية.","warning");
+    if(typeof switchView==="function")switchView("account");}
+    return false;
    }
    const {data:wallet,error}=await supabaseClient.rpc("set_checkout_wallet",{p_wallet:name==="madar"?"almadar":"libyana"});
    if(error)throw error;
    applySelection(wallet,user);
    const walletName=names[getSelected()];
-   flash("محفظة "+walletName+" هي الأساسية توا","success",
+   if(!options.silent)flash("محفظة "+walletName+" هي الأساسية توا","success",
     "مشترياتك الجاية تتخصم من رصيد "+walletName+".");
+   return true;
   }catch(error){
-   flash("تعذّر تأكيد تبديل المحفظة","error","حدّث الصفحة وتأكد من المحفظة الأساسية.");
+   if(!options.silent)flash("تعذّر تأكيد تبديل المحفظة","error","حدّث الصفحة وتأكد من المحفظة الأساسية.");
    console.warn("[wallet/primary/toggle]",error);
+   return false;
   }finally{saving=false;update();}
  }
  function bind(){
@@ -220,5 +222,5 @@
  if(document.readyState==="loading"){
   document.addEventListener("DOMContentLoaded",bind,{once:true});
  }else bind();
- window.L1017nPrimaryWallets=Object.freeze({refresh:load,getSelected,getSelectedFor});
+ window.L1017nPrimaryWallets=Object.freeze({refresh:load,getSelected,getSelectedFor,setPrimary:toggle});
 })();

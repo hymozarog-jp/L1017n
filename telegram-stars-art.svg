@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="420" height="280" viewBox="0 0 420 280">
+<title>Telegram Stars — golden star</title>
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0d1d3e"/><stop offset=".52" stop-color="#185995"/><stop offset="1" stop-color="#0a254d"/></linearGradient>
+ <radialGradient id="light"><stop stop-color="#65cfff" stop-opacity=".65"/><stop offset="1" stop-color="#3e9ce8" stop-opacity="0"/></radialGradient>
+ <linearGradient id="gold" x1=".16" y1="0" x2=".85" y2="1"><stop stop-color="#fff9b8"/><stop offset=".18" stop-color="#ffe564"/><stop offset=".48" stop-color="#ffc33a"/><stop offset=".76" stop-color="#f59c13"/><stop offset="1" stop-color="#cd7306"/></linearGradient>
+ <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffffcf"/><stop offset=".5" stop-color="#ffc13d"/><stop offset="1" stop-color="#9c4d05"/></linearGradient>
+ <linearGradient id="facet" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="#fffde0" stop-opacity=".75"/><stop offset="1" stop-color="#ffdb49" stop-opacity=".05"/></linearGradient>
+ <filter id="shadow" x="-50%" y="-50%" width="200%" height="220%"><feDropShadow dx="0" dy="11" stdDeviation="9" flood-color="#020b1e" flood-opacity=".75"/></filter>
+ <filter id="soft"><feGaussianBlur stdDeviation="7"/></filter>
+ <path id="star" d="M210 35 Q216 35 220 44 L247 99 308 108 Q320 110 312 120 L267 166 278 228 Q280 239 270 234 L210 202 150 234 Q140 240 142 228 L153 166 108 120 Q100 110 112 108 L173 99 200 44 Q204 35 210 35Z"/>
+</defs>
+<rect width="420" height="280" rx="28" fill="url(#bg)"/>
+<ellipse cx="210" cy="117" rx="210" ry="165" fill="url(#light)"/>
+<g fill="none" stroke="#8edaff" opacity=".17"><ellipse cx="210" cy="145" rx="149" ry="51" transform="rotate(-16 210 145)" stroke-width="2"/><ellipse cx="210" cy="145" rx="171" ry="63" transform="rotate(-16 210 145)" stroke-width="1"/></g>
+<ellipse cx="211" cy="244" rx="88" ry="12" fill="#000d23" opacity=".5" filter="url(#soft)"/>
+<g fill="#bceaff" opacity=".72"><circle cx="60" cy="70" r="2"/><circle cx="347" cy="85" r="2.7"/><circle cx="83" cy="196" r="1.7"/><circle cx="331" cy="218" r="2.3"/><circle cx="170" cy="19" r="1.5"/><circle cx="281" cy="33" r="2"/></g>
+<g fill="#e9f7ff"><path d="M76 111 80 121 90 125 80 129 76 139 72 129 62 125 72 121Z"/><path d="M357 145 361 155 371 159 361 163 357 173 353 163 343 159 353 155Z"/><path d="M320 44 323 51 330 54 323 57 320 64 317 57 310 54 317 51Z" opacity=".9"/></g>
+<g>
+ <use xlink:href="#star" transform="translate(0 7)" fill="#c87106" stroke="#8d4506" stroke-width="2"/>
+ <use xlink:href="#star" fill="url(#gold)" stroke="url(#edge)" stroke-width="5" stroke-linejoin="round"/>
+ <path d="M210 42 210 148 173 99 112 113 210 148 154 166 145 228 210 148 210 202 270 234 210 148 267 166 308 115 210 148 247 99Z" fill="url(#facet)" opacity=".65"/>
+ <path d="M210 54 238 111 294 119 252 160 261 214 210 188 159 214 168 160 126 119 182 111Z" fill="none" stroke="#fff6ae" stroke-opacity=".57" stroke-width="2.4" stroke-linejoin="round"/>
+</g>
+<path d="M210 45 227 79" stroke="#fffde4" stroke-width="4.4" stroke-linecap="round" opacity=".9"/>
+<g fill="#fff9be"><path d="M132 46 136 57 147 61 136 65 132 76 128 65 117 61 128 57Z"/><path d="M302 214 306 225 317 229 306 233 302 244 298 233 287 229 298 225Z"/></g>
+</svg>

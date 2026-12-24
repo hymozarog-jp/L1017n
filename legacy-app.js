@@ -336,6 +336,7 @@ async function renderOrders(){
    if(x.kind==='topup')return x.method==='libyana'?{style:'orders-icon-libyana'}:null;
    const name=String(x.product_name||'');
    const key=String(product?.product_key||'').toLowerCase();
+   if(x.roblox_username==='TIKTOK_MANUAL'||key.startsWith('tiktok-manual-'))return {src:'tiktok-reference-cover.svg',style:'orders-icon-product'};
    if(key==='netflix-monthly'||x.roblox_username==='NETFLIX_MANUAL'||/netflix|نتفلكس|نتفليكس/i.test(name))
      return {src:'netflix-monthly.webp',style:'orders-icon-product'};
    if(key==='cloudflare-pro-monthly'||x.roblox_username==='CLOUDFLARE_MANUAL'||/cloudflare|كلاودفلير/i.test(name))
@@ -383,7 +384,7 @@ async function renderOrders(){
  const cards=orders.map(x=>{
    const g=group(x),title=escapeHtml(label(x)),
      amount=Number(x.kind==='topup'?x.amount:x.total_amount||0).toFixed(3),
-     details=escapeHtml(x.kind==='topup'?'شحن محفظة':(x.roblox_username==='DIGITAL_CODE'?'كود رقمي تم تسليمه':(x.roblox_username==='NETFLIX_MANUAL'?'اشتراك نتفلكس':x.roblox_username==='CLOUDFLARE_MANUAL'?'اشتراك Cloudflare Pro':x.roblox_username?'@'+x.roblox_username:'طلب شراء'))),
+     details=escapeHtml(x.kind==='topup'?'شحن محفظة':(x.roblox_username==='DIGITAL_CODE'?'كود رقمي تم تسليمه':(x.roblox_username==='TIKTOK_MANUAL'?'تسليم يدوي عبر واتساب':x.roblox_username==='NETFLIX_MANUAL'?'اشتراك نتفلكس':x.roblox_username==='CLOUDFLARE_MANUAL'?'اشتراك Cloudflare Pro':x.roblox_username?'@'+x.roblox_username:'طلب شراء'))),
      note=(x.kind==='topup'?visibleCustomerTopupNote(x.admin_note):String(x.admin_note||''))?'<p class="orders-card-note">'+escapeHtml(x.kind==='topup'?visibleCustomerTopupNote(x.admin_note):x.admin_note)+'</p>':'';
    const product=categories.get(String(x.product_id))||null;
    const deliveredTo=deliveredRobuxRecipient(x);
@@ -504,6 +505,8 @@ async function renderOrders(){
      ?{checkout:window.L1017nNetflixCheckout,name:'نتفلكس',image:'netflix-monthly.webp'}
      :order.roblox_username==='CLOUDFLARE_MANUAL'
        ?{checkout:window.L1017nCloudflareCheckout,name:'Cloudflare Pro',image:'cloudflare-pro-monthly.webp'}:null;
+   const tiktokHandover=!topup&&state==='pending'&&order.roblox_username==='TIKTOK_MANUAL'?window.L1017nTikTokManual?.whatsappUrl(order.id,order.amount):null;
+   const tiktokPanel=tiktokHandover?'<section class="orders-netflix-delivery" aria-label="استلام عملات تيك توك"><div class="orders-netflix-delivery-head"><img src="tiktok-reference-cover.svg" alt="" width="48" height="48"><div><strong>استلام عملات تيك توك</strong><p>تواصل عبر واتساب برقم الطلب والكمية فقط. لا ترسل كلمة المرور أو رمز التحقق.</p></div></div><a href="'+escapeHtml(tiktokHandover)+'" target="_blank" rel="noopener noreferrer">إكمال الطلب عبر واتساب</a></section>':'';
    const subscriptionHandover=!topup&&state==='pending'?handoverService?.checkout?.whatsappUrl(order.id):null;
    const subscriptionPanel=subscriptionHandover?'<section class="orders-netflix-delivery" aria-label="استلام الاشتراك">'
      +'<div class="orders-netflix-delivery-head">'
@@ -513,7 +516,7 @@ async function renderOrders(){
    const details=document.createElement('details');details.className='orders-extra-details';
    details.open=true;
    details.innerHTML='<summary>حالة الطلب والتفاصيل</summary><div class="orders-detail-body">'
-     +(subscriptionPanel||tracker)+metadata
+     +(tiktokPanel||subscriptionPanel||tracker)+metadata
      +(topup&&order.transfer_reference?'<div class="orders-detail-ref"><span>مرجع التحويل</span><b>'
        +escapeHtml(order.transfer_reference)+'</b></div>':'')
      +(subscriptionPanel?'':'<a class="orders-complaint" href="'+whatsapp+'" target="_blank" rel="noopener noreferrer">تقديم شكوى عبر واتساب</a>')

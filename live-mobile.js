@@ -159,7 +159,7 @@
         return;
       }
       if(key==="madar-transfer"){document.getElementById("madarTransferPreview")?.showModal();return;}
-      if(key==="tiktok"){notify("تيك توك قريباً - الشحن غير متاح حالياً.");return;}
+      if(key==="tiktok"){if(typeof window.L1017nTikTokManual?.openPage==="function")window.L1017nTikTokManual.openPage();else notify("قسم تيك توك غير جاهز حاليًا.");return;}
       if(key==="subscriptions"){
         setCategory("subscriptions");
         q("#llSubscriptionsSection")?.scrollIntoView({behavior:reduceMotion()?"auto":"smooth",block:"start"});
@@ -249,7 +249,7 @@
     const showMadar=includesFilter("games")&&(!query||normalize("المدار مدار madar almadar رصيد تحويل شحن ليبيانا").includes(query));
     const games=(showRoblox?robloxParentCard():"")
       +(showTelegram?socialParentCard("telegram","تيليجرام","telegram-reference-cover.svg","قسمان"):"")
-      +(showTikTok?socialParentCard("tiktok","تيك توك","tiktok-reference-cover.svg","قريباً"):"")
+      +(showTikTok?socialParentCard("tiktok","تيك توك","tiktok-reference-cover.svg","تسليم يدوي"):"")
       +(showMadar?socialParentCard("madar-transfer","رصيد المدار","madar-transfer-cover.svg?v=official-logo-20261224","تحويل مباشر"):"");
     gamesSection.hidden=!(showRoblox||showTelegram||showTikTok||showMadar);
     q("#llCatalogEmpty").hidden=showRoblox||showTelegram||showTikTok||showMadar||showSubscriptions;

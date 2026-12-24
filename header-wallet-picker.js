@@ -56,7 +56,14 @@ box.querySelectorAll(".hwp-row").forEach(btn=>btn.addEventListener("click",async
  note.textContent="جاري تبديل المحفظة الأساسية…";
  try{
   const ok=await manager.setPrimary(carrier,{silent:true,stayHome:true});
-  if(ok&&manager.getSelected?.()===carrier){updateSelection();closePicker()}
+  if(ok&&manager.getSelected?.()===carrier){
+   updateSelection();closePicker();
+   const name=carrier==="madar"?"المدار":"ليبيانا";
+   const message="تم تبديل المحفظة الأساسية إلى "+name;
+   const detail="مشترياتك القادمة تُخصم من رصيد "+name+".";
+   if(typeof window.L1017nToast?.show==="function")window.L1017nToast.show(message,"success",{detail});
+   else if(typeof toast==="function")toast(message,"success");
+  }
   else if(box.open)note.textContent="تعذر تبديل المحفظة. حاول مرة أخرى.";
  }catch{if(box.open)note.textContent="تعذر تبديل المحفظة. حاول مرة أخرى."}
  finally{picking=false;box.querySelectorAll(".hwp-row").forEach(row=>row.disabled=false)}

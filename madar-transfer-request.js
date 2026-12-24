@@ -5,18 +5,18 @@ let busy=false,done=false;
 const numbers=v=>String(v).replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-0x660)).replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-0x6f0));
 const cleaned=v=>numbers(v).replace(/[\s-]/g,"");
 function status(text,error=false){result.textContent=text;result.hidden=false;result.dataset.error=String(error)}
-function refresh(){const n=Number(amount.value),valid=Number.isInteger(n)&&n>=1&&n<=20;total.textContent=(valid?n:0)+" د.ل";if(!busy&&!done)button.textContent=valid?"خصم "+n+" د.ل وإرسال الطلب":"إرسال طلب التحويل"}
+function refresh(){const n=Number(amount.value),valid=Number.isInteger(n)&&n>=1&&n<=100;total.textContent=(valid?n:0)+" د.ل";if(!busy&&!done)button.textContent=valid?"خصم "+n+" د.ل وإرسال الطلب":"إرسال طلب التحويل"}
 amount.addEventListener("input",refresh);
 phone.addEventListener("input",()=>{phone.value=cleaned(phone.value).slice(0,10)});
 dialog.addEventListener("close",()=>{if(done){done=false;form.reset();result.hidden=true;button.disabled=false;refresh()}});
 let memoryKey="";
 const getKey=uid=>{try{return sessionStorage.getItem("l1017.madar.pending."+uid)||memoryKey}catch{return memoryKey}};
 const setKey=(uid,id)=>{memoryKey=id;try{if(id)sessionStorage.setItem("l1017.madar.pending."+uid,id);else sessionStorage.removeItem("l1017.madar.pending."+uid)}catch{}};
-const errors={not_authenticated:"سجّل دخولك أولاً في المتجر.",invalid_request:"تأكد من رقم المدار ومن القيمة (1 إلى 20 د.ل).",select_libyana_wallet:"اجعل محفظة ليبيانا أساسية من قسم المحفظة أولاً.",checkout_wallet_mismatch:"اختر محفظة ليبيانا من المحفظة أولاً.",phone_required_before_purchase:"احفظ رقم حسابك في الموقع أولاً.",insufficient_balance:"رصيد ليبيانا غير كافٍ. اشحن محفظتك ثم أعد المحاولة.",notification_unavailable:"إشعارات الإدارة غير متاحة حالياً. لم يتم خصم الرصيد.",service_unavailable:"الخدمة غير متاحة حالياً. لم يتم خصم الرصيد.",service_inactive:"الخدمة غير متاحة حالياً.",too_many_pending_requests:"لديك طلبات تحويل تنتظر التنفيذ. تابعها أولاً من طلباتي.",notification_failed_refunded:"تعذر إرسال إشعار الإدارة، وأُعيد المبلغ لمحفظة ليبيانا.",order_closed_refunded:"هذا الطلب أغلق واستُرجع المبلغ. يمكنك إنشاء طلب جديد.",request_conflict:"راجع طلباتي للتأكد من الطلب السابق قبل إرسال طلب جديد."};
+const errors={not_authenticated:"سجّل دخولك أولاً في المتجر.",invalid_request:"تأكد من رقم المدار ومن القيمة (1 إلى 100 د.ل).",select_libyana_wallet:"اجعل محفظة ليبيانا أساسية من قسم المحفظة أولاً.",checkout_wallet_mismatch:"اختر محفظة ليبيانا من المحفظة أولاً.",phone_required_before_purchase:"احفظ رقم حسابك في الموقع أولاً.",insufficient_balance:"رصيد ليبيانا غير كافٍ. اشحن محفظتك ثم أعد المحاولة.",notification_unavailable:"إشعارات الإدارة غير متاحة حالياً. لم يتم خصم الرصيد.",service_unavailable:"الخدمة غير متاحة حالياً. لم يتم خصم الرصيد.",service_inactive:"الخدمة غير متاحة حالياً.",too_many_pending_requests:"لديك طلبات تحويل تنتظر التنفيذ. تابعها أولاً من طلباتي.",notification_failed_refunded:"تعذر إرسال إشعار الإدارة، وأُعيد المبلغ لمحفظة ليبيانا.",order_closed_refunded:"هذا الطلب أغلق واستُرجع المبلغ. يمكنك إنشاء طلب جديد.",request_conflict:"راجع طلباتي للتأكد من الطلب السابق قبل إرسال طلب جديد."};
 form.addEventListener("submit",async e=>{
  e.preventDefault();if(busy||done)return;
  const target=cleaned(phone.value),value=Number(amount.value);
- if(!/^09[13]\d{7}$/.test(target)||!Number.isInteger(value)||value<1||value>20){status(errors.invalid_request,true);return}
+ if(!/^09[13]\d{7}$/.test(target)||!Number.isInteger(value)||value<1||value>100){status(errors.invalid_request,true);return}
  const c=typeof supabaseClient!=="undefined"?supabaseClient:null;if(!c){status("جاري تجهيز المتجر، حاول بعد قليل.",true);return}
  busy=true;button.disabled=true;button.textContent="جاري إرسال الطلب…";result.hidden=true;
  let uid="",key="";

@@ -32,7 +32,7 @@ function createPage(){
  <p class="rap-feedback" data-api-message role="status" aria-live="polite"></p><div class="rap-actions"><button type="button" data-api-create hidden>إنشاء مفتاح API</button><button type="button" data-api-refresh class="rap-secondary">تحديث الحالة</button><button type="button" data-api-revoke class="rap-danger" hidden>إلغاء المفتاح</button></div>
  <div class="rap-confirm" data-api-confirm hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg><b>هل أنت متأكد من إلغاء المفتاح؟</b><p>سيتوقف الربط بهذا المفتاح فورًا. الطلبات الموجودة تبقى محفوظة في حسابك.</p><div class="rap-actions"><button type="button" class="rap-danger" data-api-confirm-revoke>تأكيد الإلغاء</button><button type="button" class="rap-secondary" data-api-cancel>تراجع</button></div></div></section>
  <section class="rap-card"><div class="rap-card-heading"><div><small>عنوان الربط</small><h2>نقطة الاتصال</h2></div><span class="rap-method">POST</span></div><code class="rap-endpoint" dir="ltr">${endpoint}</code><button type="button" class="rap-secondary" data-api-copy-endpoint>نسخ رابط API</button><p class="rap-muted">أرسل المفتاح في ترويسة Authorization بصيغة Bearer. لا تضعه في الرابط أو كود الصفحة العام.</p></section>
- <section class="rap-card"><h2>طريقة الربط</h2><div class="rap-steps"><div><b>اجلب المنتجات</b><p><code>products</code> يعرض أسعار البيع والتوفر. الرقم من الاستجابة هو معرّف المنتج.</p></div><div><b>تحقق من السعر</b><p>أرسل <code>quote</code> مع <code>product_id</code> لتحصل على السعر والحقول المطلوبة. للأكواد، احفظ <code>quote_id</code> ووقت صلاحيته.</p></div><div><b>أنشئ طلبًا</b><p>أرسل <code>purchase</code> مع الحقول والسعر المقبول و<code>request_id</code> بصيغة UUID. أعد استخدام نفس الرقم ونفس البيانات عند إعادة المحاولة، لتجنب تكرار الخصم.</p></div><div><b>تابع التسليم</b><p>أرسل <code>order</code> مع <code>order_id</code>. الأكواد تظهر في <code>codes</code> بعد اكتمال التسليم. المنتجات اليدوية تنفذها إدارة L1017n.</p></div></div><p class="rap-note">الشراء عبر API يخصم من محفظة الحساب. السعر هو سعر المتجر الحالي؛ لا توجد خصومات جملة مضافة تلقائيًا.</p></section>
+ <section class="rap-card"><h2>طريقة الربط</h2><div class="rap-steps"><div><b>اجلب المنتجات</b><p><code>products</code> يعرض أسعار البيع والتوفر. الرقم من الاستجابة هو معرّف المنتج.</p></div><div><b>تحقق من السعر</b><p>أرسل <code>quote</code> مع <code>product_id</code> لتحصل على السعر والحقول المطلوبة. للأكواد، احفظ <code>quote_id</code> ووقت صلاحيته.</p></div><div><b>أنشئ طلبًا</b><p>أرسل <code>purchase</code> مع الحقول والسعر المقبول و<code>request_id</code> بصيغة UUID. أعد استخدام نفس الرقم ونفس البيانات عند إعادة المحاولة، لتجنب تكرار الخصم.</p></div><div><b>تابع التسليم</b><p>أرسل <code>order</code> مع <code>order_id</code>. الأكواد تظهر في <code>codes</code> بعد اكتمال التسليم. المنتجات اليدوية تنفذها إدارة L1017n.</p></div></div><p class="rap-note">الشراء عبر API يخصم من محفظة الحساب. السعر هو سعر المتجر الحالي؛ يحصل التاجر المقبول في الربط الاجتماعي على خصم 5% على باقات شحن روبوكس المحددة فقط.</p></section>
  <section class="rap-card"><h2>أمثلة الطلبات</h2><p class="rap-muted">الأمثلة للتوضيح؛ استبدل القيم بما يرجع من حسابك، وأرسل JSON إلى عنوان الربط.</p><div class="rap-table-scroll"><table><thead><tr><th>العملية</th><th>JSON</th></tr></thead><tbody><tr><td>المنتجات</td><td><code>{"action":"products"}</code></td></tr><tr><td>الرصيد</td><td><code>{"action":"balance"}</code></td></tr><tr><td>تسعير المنتج</td><td><code>{"action":"quote","product_id":"PRODUCT_ID"}</code></td></tr><tr><td>حالة الطلب</td><td><code>{"action":"order","order_id":"ORDER_UUID"}</code></td></tr></tbody></table></div>
  <details><summary>مثال طلب شراء</summary><pre dir="ltr">{
   "action": "purchase",
@@ -106,7 +106,7 @@ function renderSocial(){
  form.hidden=!!row&&["pending","approved"].includes(row.status);
  if(!row)return;
  const title=document.createElement("b"),url=document.createElement("span");
- const labels={pending:"بانتظار موافقة الإدارة",approved:"تم قبول الربط",rejected:"تم رفض الطلب"};
+ const labels={pending:"بانتظار موافقة الإدارة",approved:"تم قبول الربط · خصم تاجر 5% على باقات شحن روبوكس",rejected:"تم رفض الطلب"};
  title.textContent=labels[row.status]||"حالة الطلب";url.textContent=row.profile_url;url.dir="ltr";
  box.classList.add("rap-social-"+row.status);box.append(title,url);
  if(row.status==="pending"&&row.notice_status!=="sent"){const note=document.createElement("small");note.textContent="الطلب محفوظ؛ لم يتأكد وصول الإشعار بعد.";box.append(note);}
@@ -117,7 +117,7 @@ async function refreshSocial(){
  try{
   const {data,error}=await client().rpc("my_reseller_social_requests");if(error)throw error;
   if(generation!==request||uid!==owner||!page.open)return;
-  socialRows=Array.isArray(data)?data:[];renderSocial();
+  socialRows=Array.isArray(data)?data:[];renderSocial();window.dispatchEvent(new Event("l1017n:social-prices-refresh"));
  }catch{if(generation===request&&uid===owner&&page.open)feedback.textContent="تعذر تحديث حالة الربط. حاول تحديثها لاحقًا.";}
 }
 async function submitSocial(){

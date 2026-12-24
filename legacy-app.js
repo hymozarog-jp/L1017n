@@ -42,6 +42,55 @@ async function currentUser(){
 let catalogState='loading';
 let robuxStockUnavailable=false;
 let catalogLoadVersion=0;
+// Per-account server-provided merchant quotes; never modify public product records.
+let socialRobuxPrices=new Map(),socialRobuxOwner=null,socialRobuxVersion=0,socialRobuxPending=null;
+function resetSocialRobuxPrices(owner=null){
+ if(socialRobuxOwner!==owner){socialRobuxOwner=owner;socialRobuxPrices=new Map();socialRobuxVersion++;socialRobuxPending=null;}
+}
+async function refreshSocialRobuxPrices(){
+ if(socialRobuxPending)return socialRobuxPending;
+ const version=++socialRobuxVersion;
+ const pending=(async()=>{
+   try{
+     const user=await currentUser();
+     if(version!==socialRobuxVersion)return false;
+     if(!user||user.is_anonymous){socialRobuxOwner=null;socialRobuxPrices=new Map();return true;}
+     socialRobuxOwner=user.id;
+     const {data,error}=await supabaseClient.rpc('my_social_robux_prices');
+     if(version!==socialRobuxVersion||socialRobuxOwner!==user.id)return false;
+     if(error)throw error;
+     const next=new Map();
+     if(data?.eligible===true&&Array.isArray(data.prices))for(const row of data.prices){
+       if(row?.id&&Number(row.libyana)>0&&Number(row.almadar)>0)next.set(String(row.id),{libyana:Number(row.libyana),almadar:Number(row.almadar)});
+     }
+     socialRobuxPrices=next;
+     return true;
+   }catch(_){if(version===socialRobuxVersion)socialRobuxPrices=new Map();return false;}
+ })();
+ socialRobuxPending=pending;
+ try{return await pending;}finally{if(socialRobuxPending===pending)socialRobuxPending=null;}
+}
+function socialRobuxQuotedPack(pack,wallet){
+ const quote=socialRobuxPrices.get(String(pack.id));
+ const normal=wallet==='almadar'?madarRobuxPackagePrice(pack):Number(pack.price);
+ const value=quote?.[wallet==='almadar'?'almadar':'libyana'];
+ // Do not use a merchant price for promos, custom quantities, or any non-Robux product.
+ const discounted=pack.game==='roblox'&&pack.product_key==='robux-'+Number(pack.amount)&&Number.isFinite(value)&&value>0&&value<normal;
+ return {...pack,price:discounted?value:normal,isMadar:wallet==='almadar',...(discounted?{socialMerchantPrice:true,socialRegularPrice:normal}:{})};
+}
+function syncSocialRobuxTiles(){
+ const modal=document.querySelector('#robuxModal:not(.hidden)');
+ if(!modal||document.getElementById('robuxPurchaseScreen'))return;
+ const wallet=modal.dataset.checkoutWallet;
+ const packs=robuxPackagesForWallet(wallet);
+ modal.querySelectorAll('.robux-package[data-robux]').forEach(tile=>{
+   const pack=packs.find(p=>String(p.id)===tile.dataset.robux);if(!pack)return;
+   const node=tile.querySelector('.robux-pack-price');if(node)node.innerHTML=Number(pack.price).toFixed(2)+' د.ل'+robuxCardDiscount(pack,wallet);
+   tile.setAttribute('aria-label',Number(pack.amount)+' روبوكس بسعر '+Number(pack.price).toFixed(2)+' دينار');
+ });
+}
+window.addEventListener('l1017n:social-prices-refresh',()=>{void refreshSocialRobuxPrices().then(syncSocialRobuxTiles)});
+
 function syncStoreMaintenance(){
  const home=document.querySelector('#storeView');
  const modal=document.querySelector('#robuxModal');
@@ -75,6 +124,7 @@ async function loadProducts(){
   if(version!==catalogLoadVersion)return;
   if(productResult.error||!Array.isArray(productResult.data))throw new Error('catalog_unavailable');
   products=productResult.data;
+  void refreshSocialRobuxPrices().then(syncSocialRobuxTiles);
   catalogState='ready';
   robuxStockUnavailable=!!inventoryResult.error||!inventoryResult.data;
   if(!robuxStockUnavailable){
@@ -756,9 +806,9 @@ function isLiveRobuxDayOffer(pack){
 }
 function robuxPackagesForWallet(wallet){
  const packs=products.filter(p=>p.active!==false&&String(p.game||'').toLowerCase()==='roblox'&&(!String(p.product_key||'').startsWith('robux-promo-')||(wallet!=='almadar'&&isLiveRobuxDayOffer(p)))).sort((a,b)=>Number(a.amount)-Number(b.amount)||Number(b.product_key===robuxDayOfferKey)-Number(a.product_key===robuxDayOfferKey));
- if(wallet!=='almadar')return packs;
+ if(wallet!=='almadar')return packs.map(pack=>socialRobuxQuotedPack(pack,'libyana'));
  return packs.filter(pack=>pack.product_key==='robux-'+Number(pack.amount)&&Number(pack.price)>0)
-  .map(pack=>({...pack,price:madarRobuxPackagePrice(pack),isMadar:true}));
+  .map(pack=>socialRobuxQuotedPack(pack,'almadar'));
 }
 function madarRobuxPackagePrice(pack){
  const amount=Number(pack.amount), price=Number(pack.price);
@@ -767,6 +817,8 @@ function madarRobuxPackagePrice(pack){
  return Math.round(Math.round(price*100)*4/3)/100;
 }
 function robuxCardDiscount(pack, wallet){
+ if(pack.socialMerchantPrice)return '<span class="robux-price-off"><del><bdi>'+Number(pack.socialRegularPrice).toFixed(2)+'</bdi> د.ل</del><span>سعر تاجر · خصم 5%</span></span>';
+
  if(wallet!=='almadar'&&isLiveRobuxDayOffer(pack)){
   return '<span class="robux-price-off"><del>15.00 د.ل</del><span>عرض اليوم · مرة لكل حساب</span></span>';
  }
@@ -787,7 +839,7 @@ function robuxInventoryLabel(packages){
  const stock=robuxUnlimited?'مخزون غير محدود':robuxAvailable.toLocaleString('en-US')+' روبوكس في المخزون';
  return countAvailableRobuxPackages(packages)+' باقة متوفرة · '+stock;
 }
-function openRobuxPackages(){document.getElementById('robuxPurchaseScreen')?.remove();const wallet=document.body.dataset.checkoutWallet;const robux=robuxPackagesForWallet(wallet);let modal=$('#robuxModal');if(!modal){modal=document.createElement('div');modal.id='robuxModal';modal.className='package-modal robux-full-page hidden';document.body.appendChild(modal)}modal.dataset.checkoutWallet=wallet==='almadar'?'almadar':'libyana';modal.classList.remove('robux-checkout-mode');modal.innerHTML='<div class="package-box robux-store-box"><button class="package-close" data-close-packages aria-label="رجوع">➜</button><div class="robux-reference-hero"><div class="robux-reference-logo"><img src="game-covers/roblox-mark.svg?v=logo-square1" alt="Roblox"></div><h1>Roblox</h1><span class="robux-reference-tag">◆ شحن روبوكس</span></div><div class="robux-reference-features">'
+function openRobuxPackages(){void refreshSocialRobuxPrices().then(syncSocialRobuxTiles);document.getElementById('robuxPurchaseScreen')?.remove();const wallet=document.body.dataset.checkoutWallet;const robux=robuxPackagesForWallet(wallet);let modal=$('#robuxModal');if(!modal){modal=document.createElement('div');modal.id='robuxModal';modal.className='package-modal robux-full-page hidden';document.body.appendChild(modal)}modal.dataset.checkoutWallet=wallet==='almadar'?'almadar':'libyana';modal.classList.remove('robux-checkout-mode');modal.innerHTML='<div class="package-box robux-store-box"><button class="package-close" data-close-packages aria-label="رجوع">➜</button><div class="robux-reference-hero"><div class="robux-reference-logo"><img src="game-covers/roblox-mark.svg?v=logo-square1" alt="Roblox"></div><h1>Roblox</h1><span class="robux-reference-tag">◆ شحن روبوكس</span></div><div class="robux-reference-features">'
 +'<span class="rqc-feature"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6.5v5.3c0 4.6 3.2 7.6 7.5 9.2 4.3-1.6 7.5-4.6 7.5-9.2V6.5L12 3Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><small>طلب موثّق</small></span>'
 +'<span class="rqc-feature"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/></svg><small>محفظة آمنة</small></span>'
 +'<span class="rqc-feature"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-3a8 8 0 0 1 16 0v3"/><rect x="2.5" y="12" width="4" height="7" rx="2"/><rect x="17.5" y="12" width="4" height="7" rx="2"/><path d="M19 19c0 1.4-2 2-5 2h-2"/></svg><small>دعم للطلبات</small></span></div><h2 class="robux-reference-section">باقات شحن الروبوكس</h2><small class="ll-stock-count ll-list-count" data-robux-count role="status">'+robuxInventoryLabel(robux)+'</small><p class="robux-packages-help">اختار باقتك وراجع حسابك والسعر قبل تأكيد الطلب.</p><div class="package-grid">'+robux.map(p=>(()=>{const available=canBuyRobuxPackage(p);const promo=String(p.product_key||'').startsWith('robux-promo-');const giftMatch=String(p.name||'').match(/\+\s*(\d{1,5})\s*هدية/);const gift=giftMatch?Number(giftMatch[1]):0;return '<button type="button" class="robux-package" data-robux="'+p.id+'" '+(available?'':'disabled aria-disabled="true"')+' aria-label="'+Number(p.amount)+' روبوكس بسعر '+Number(p.price).toFixed(2)+' دينار"><div class="robux-pack-visual"><svg viewBox="0 0 503 420" width="503" height="420" style="display:block;width:100%;height:auto;background:#0b0b0b" aria-hidden="true" focusable="false"><svg width="503" height="277" viewBox="0 0 503 277" overflow="hidden"><image href="'+(robuxPackageArt.get(100)||'game-covers/robux-100-tokens.svg?v=robux-art2')+'" width="503" height="420"/></svg><text class="robux-pack-art-amount" x="251.5" y="349" text-anchor="middle" direction="ltr" font-family="Arial,sans-serif" font-size="82" font-weight="800" fill="#005cc5" stroke="#e5f2fa" stroke-width="4" paint-order="stroke fill">'+Number(p.amount)+'</text></svg><b class="robux-pack-count">'+Number(p.amount)+'</b></div><span class="robux-plus" aria-hidden="true">＋</span><div class="robux-pack-copy"><strong>'+Number(p.amount)+' روبوكس</strong><small class="robux-pack-price">'+Number(p.price).toFixed(2)+' د.ل'+robuxCardDiscount(p,wallet)+'</small><small class="ll-stock-state" data-available="'+available+'">'+(available?'متوفر':'غير متوفر')+'</small><small class="stock-label">'+(available?'شراء الآن':'غير متوفر')+'</small></div></button>'})()).join('')+'</div><div id="purchaseBox"></div></div>';modal.classList.remove('robux-single-offer');modal.classList.remove('robux-custom-only');modal.classList.add('robux-fixed-packs');modal.classList.remove('hidden');const walletButton=modal.querySelector('[data-open-wallet]');if(walletButton)walletButton.onclick=()=>{closeRobuxPackages();switchView('wallet')};
@@ -980,7 +1032,8 @@ async function checkResumedRobuxQuote(){
  if(error)throw new Error('تعذّر التحقق من سعر الطلب توا. حاول مرة ثانية.');
  if(data?.active!==true||data.game!=='roblox'||Number(data.amount)!==Number(p.amount)||
     (String(data.product_key||'').startsWith('robux-promo-')&&!isLiveRobuxDayOffer(data)))return false;
- return (p.isMadar?madarRobuxPackagePrice(data):Number(data.price))===Number(p.price);
+ await refreshSocialRobuxPrices();
+ return Number(socialRobuxQuotedPack(data,p.isMadar?'almadar':'libyana').price)===Number(p.price);
 }
 async function getRobuxFundingStatus(ownerId){
  const user=await currentUser();
@@ -1003,7 +1056,7 @@ if(p.isMadar){
  if(madarRobuxRetry?.key!==key)madarRobuxRetry={key,id:crypto.randomUUID()};
  request=supabaseClient.rpc('purchase_madar_robux',{p_request_id:madarRobuxRetry.id,p_roblox_username:verifiedUsername,p_product_id:p.id,p_expected_price:p.price});
 }else{
- request=p.isCustomQuantity?supabaseClient.rpc('create_custom_robux_order',{p_amount:p.amount,p_roblox_username:verifiedUsername,p_expected_total:p.price}):supabaseClient.rpc('create_purchase_order',{p_product_id:p.id,p_roblox_username:verifiedUsername});
+ request=p.isCustomQuantity?supabaseClient.rpc('create_custom_robux_order',{p_amount:p.amount,p_roblox_username:verifiedUsername,p_expected_total:p.price}):supabaseClient.rpc('create_priced_robux_order',{p_product_id:p.id,p_roblox_username:verifiedUsername,p_expected_price:p.price});
 }
 const timeout=new Promise((_,reject)=>setTimeout(()=>reject(new Error('انتهت مهلة الاتصال بقاعدة البيانات. حدّث الصفحة وحاول مرة ثانية.')),15000));const {data:purchaseOrder,error}=await Promise.race([request,timeout]);if(error)throw error;const orderId=p.isMadar?purchaseOrder:purchaseOrder?.id;if(p.isMadar&&orderId)madarRobuxRetry=null;if(orderId)void supabaseClient.functions.invoke('l1017n-purchase-notify',{body:{order_id:orderId}}).then(({error:notifyError})=>{if(notifyError)console.warn('[purchase] Telegram notification pending')}).catch(()=>console.warn('[purchase] Telegram notification unavailable'));result.textContent='تم إنشاء الطلب بنجاح.';
 const checkout=box.closest('#robuxPurchaseScreen');
@@ -1762,6 +1815,8 @@ supabaseClient.auth.onAuthStateChange((event,session)=>{
    // waiting for several network requests to finish.
    if(event!=='INITIAL_SESSION')currentUserInFlight=null;
    const nextRobuxSessionId=session?.user?.id||null;
+   resetSocialRobuxPrices(nextRobuxSessionId);
+   setTimeout(()=>{void refreshSocialRobuxPrices().then(syncSocialRobuxTiles)},0);
    if(rememberedRobuxSessionId!==undefined&&rememberedRobuxSessionId!==nextRobuxSessionId){
      const openPlayerField=document.querySelector('#purchaseForm #robloxUsername');
      if(openPlayerField){

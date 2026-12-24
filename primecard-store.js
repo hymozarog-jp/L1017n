@@ -115,15 +115,9 @@ async function checkout(p){
 }
 function showDialogMessage(t){close();dialog=el('div','pc-overlay');const card=el('div','pc-dialog');card.setAttribute('role','dialog');const b=el('button','pc-close','رجوع');b.onclick=close;card.append(b,el('p','',t));dialog.append(card);document.body.append(dialog);}
 function mount(){const store=byId('storeView'),orders=byId('ordersView');if(!store||!orders)return false;
- if(!byId('pc-store')){const section=el('section','pc-section');section.id='pc-store';section.hidden=true;const recent=byId('storeRecentPurchases');if(recent&&recent.parentNode===store)store.insertBefore(section,recent);else store.append(section);}
+
  if(!byId('pc-receipts')){const section=el('section','pc-section');section.id='pc-receipts';section.hidden=true;orders.append(section);}
  return true;
-}
-function draw(){const root=byId('pc-store');if(!root)return;root.replaceChildren();const publicProducts=current.filter(p=>p.category==='subscriptions');if(!publicProducts.length){root.hidden=true;return;}root.hidden=false;root.append(el('h2','pc-heading','منتجات رقمية فورية'),el('p','pc-note',publicProducts.some(p=>p.sales_enabled===true)?'باقات جديدة • دفع ليبيانا • تسليم من داخل الموقع':'معاينة الباقات الجديدة • الشراء غير مفعّل بعد'));
- const tabs=el('div','pc-tabs'),grid=el('div','pc-grid');
- const show=cat=>{tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cat===cat)));grid.replaceChildren();for(const p of publicProducts.filter(v=>v.category===cat)){const card=el('article','pc-card');const icon=el('div','pc-cover',pic[p.category]);const h=el('strong','',amount(p));const price=el('span','pc-price',money(p.price_libyana));const b=el('button','pc-buy',p.sales_enabled===true?'شراء الآن':p.delivery_type==='telegram'?'عرض الباقة':'قريباً');b.disabled=p.sales_enabled!==true&&p.delivery_type!=='telegram';b.onclick=()=>checkout(p);card.append(icon,h,price,b);grid.append(card);}};
- for(const cat of Object.keys(labels).filter(k=>publicProducts.some(p=>p.category===k))){let b=el('button','',labels[cat]);b.type='button';b.dataset.cat=cat;b.onclick=()=>show(cat);tabs.append(b);}
- root.append(tabs,grid);show(tabs.firstChild.dataset.cat);
 }
 async function receipts(){
  const root=byId('pc-receipts'),c=client();if(!root||!c)return;
@@ -136,7 +130,7 @@ async function receipts(){
  root.append(box);}
  }catch{root.hidden=true;root.replaceChildren();}
 }
-async function refresh(){if(refreshing||!client()||!mount())return;refreshing=true;try{const data=await rpc('primecard_catalog');if(Array.isArray(data)){current=data.filter(p=>labels[p.category]&&Number(p.price_libyana)>0&&typeof p.sku==='string');draw();}}catch{}finally{refreshing=false;}}
+async function refresh(){if(refreshing||!client()||!mount())return;refreshing=true;try{const data=await rpc('primecard_catalog');if(Array.isArray(data)){current=data.filter(p=>labels[p.category]&&Number(p.price_libyana)>0&&typeof p.sku==='string');}}catch{}finally{refreshing=false;}}
 function init(){if(mounted)return;if(!client()||!mount()){setTimeout(init,1000);return;}mounted=true;refresh();receipts();client().auth.onAuthStateChange(()=>{let r=byId('pc-receipts');if(r){r.hidden=true;r.replaceChildren();}setTimeout(receipts,0);});document.addEventListener('click',e=>{if(e.target.closest('[data-view="orders"]'))setTimeout(receipts,300);});setInterval(()=>{if(!document.hidden){refresh();if(byId('ordersView')&&!byId('ordersView').classList.contains('hidden'))receipts();}},60000);}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();

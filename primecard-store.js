@@ -67,7 +67,7 @@ function telegramCheckout(p){
   catch(e){msg.textContent=e?.message==='telegram_verification_required'?'انتهت صلاحية التحقق. تحقق من الحساب مجدداً.':errorText(e);buy.textContent='راجع طلباتك';}
   finally{pending=false;}
  };
- card.append(grip,top,pack,lab,consent,verify,msg,result,waitInfo,waitConsent,buy);
+ card.append(grip,top,pack,lab,consent,verify,msg,result);if(waiting)card.append(waitInfo,waitConsent);card.append(buy);
  dialog.addEventListener('click',e=>{if(e.target===dialog&&!checking)close();});dialog.append(card);document.body.append(dialog);
  // Keep the iPhone keyboard closed until the user chooses the input.
  back.focus({preventScroll:true});

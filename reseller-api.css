@@ -60,3 +60,27 @@
 #resellerApiPage .rap-footer{text-align:center;font-size:12px;color:#756d84;padding:18px 0}
 @media(max-width:480px){#resellerApiPage .rap-shell{padding-inline:16px}#resellerApiPage .rap-card{padding:19px;border-radius:20px}#resellerApiPage .rap-hero{padding-top:32px}#resellerApiPage .rap-actions>button{flex:1 1 auto}}
 @media(prefers-reduced-motion:no-preference){#resellerApiPage[open] .rap-hero{animation:rap-enter .3s ease-out}@keyframes rap-enter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}}
+
+/* Social store requests: separate from API keys and payments. */
+#resellerApiPage .rap-social-card{border-color:#a978ed42;background:radial-gradient(ellipse at 95% 7%,#653a8720,transparent 70%),#14141f}
+#resellerApiPage .rap-social-badge{font-size:11px;white-space:nowrap;color:#e0ccff;padding:6px 9px;border-radius:99px;border:1px solid #b189ef38;background:#8e5ad41d}
+#resellerApiPage .rap-social-platforms{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:15px 0}
+#resellerApiPage [data-social-platform]{display:flex;align-items:center;justify-content:center;gap:7px;background:#201e2c;border:1px solid #ffffff16;color:#e6dcef;padding:9px 5px;min-height:51px;border-radius:13px}
+#resellerApiPage [data-social-platform][aria-pressed="true"]{background:#35264d;border-color:#bb93ff;box-shadow:inset 0 0 0 1px #ab81f441}
+#resellerApiPage .rap-social-icon{width:30px;height:30px;flex:0 0 30px;display:grid;place-items:center;border-radius:9px;color:white}
+#resellerApiPage .rap-social-icon svg{width:20px;height:20px}
+#resellerApiPage .rap-tiktok{background:#11131b;box-shadow:inset 0 0 0 1px #28e6e243}
+#resellerApiPage .rap-instagram{background:linear-gradient(140deg,#7237ba,#dd3a84,#ed9e45)}
+#resellerApiPage .rap-social-form{display:grid;gap:11px}
+#resellerApiPage .rap-social-form>label:first-child{font-size:14px;font-weight:750;color:#e3d7f7}
+#resellerApiPage .rap-social-form input[type="url"]{min-width:0;width:100%;padding:14px 12px;font:14px/1.5 system-ui,sans-serif;color:#f4eefc;background:#101019;border:1px solid #675480;border-radius:13px;outline-offset:2px}
+#resellerApiPage .rap-social-form input[type="url"]:focus-visible{outline:2px solid #c7a5ff}
+#resellerApiPage .rap-social-consent{display:flex;align-items:flex-start;gap:9px;font-size:12px;line-height:1.65;color:#c3b8d4;cursor:pointer}
+#resellerApiPage .rap-social-consent input{margin:3px 0 0;accent-color:#ad83f0;width:17px;height:17px;flex:0 0 17px}
+#resellerApiPage [data-social-send]{background:linear-gradient(125deg,#9c64ef,#6e42bb);min-height:48px;font-weight:750}
+#resellerApiPage .rap-social-summary:not(:empty){display:grid;gap:6px;padding:13px;margin-bottom:15px;border:1px solid #b49a653f;background:#9f79321b;border-radius:13px;color:#f0d193}
+#resellerApiPage .rap-social-summary span{font-size:12px;color:#d7cce5;overflow-wrap:anywhere;text-align:right}
+#resellerApiPage .rap-social-summary.rap-social-approved{border-color:#74bf874a;background:#24754922;color:#9fe3af}
+#resellerApiPage .rap-social-summary.rap-social-rejected{border-color:#d66d794a;background:#72293a22;color:#ffadb8}
+#resellerApiPage .rap-social-refresh{margin-top:13px;min-height:39px;padding:7px 13px}
+#resellerApiPage .rap-social-note{font-size:12px;margin-bottom:0}

@@ -3,7 +3,7 @@
 'use strict';
 const endpoint='https://cmtxsjlehjworqypbxjz.supabase.co/functions/v1/l1017n-api';
 const icon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 7-5 5 5 5m8-10 5 5-5 5M14 4l-4 16"/></svg>';
-let page=null,owner=null,liveKey=null,trigger=null,busy=false,request=0,authListener=false;
+let page=null,owner=null,liveKey=null,trigger=null,busy=false,request=0,authListener=false,socialBusy=false,socialRows=[];
 const client=()=>typeof supabaseClient!=='undefined'?supabaseClient:null;
 function notify(message){if(typeof toast==='function')toast(message);else if(page)page.querySelector('[data-api-message]').textContent=message;}
 function clearSecret(){liveKey=null;const box=page?.querySelector('[data-api-secret]');if(box){box.querySelector('textarea').value='';box.hidden=true;}}
@@ -22,6 +22,11 @@ function createPage(){
  page=document.createElement('dialog');page.id='resellerApiPage';page.dir='rtl';page.setAttribute('aria-labelledby','resellerApiTitle');
  page.innerHTML=`<div class="rap-shell"><header class="rap-header"><button type="button" class="rap-back" data-api-close aria-label="رجوع إلى حسابي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 5 7 7-7 7"/></svg></button><span>حسابك / المطورون</span><span class="rap-wordmark" dir="ltr">L1017n</span></header>
  <main><section class="rap-hero"><span class="rap-emblem">${icon}</span><span class="rap-kicker" dir="ltr">L1017N SUPPLIER API</span><h1 id="resellerApiTitle">اربط متجرك معنا.</h1><p>منتجات L1017n في متجرك، بطلبات مرتبطة بمحفظتك وحالة تسليم واضحة.</p><div class="rap-pills"><span>رصيد ليبيانا</span><span>الأسعار بالدينار الليبي</span><span>ربط من خادمك</span></div></section>
+ <section class="rap-card rap-social-card" aria-labelledby="rapSocialTitle"><div class="rap-card-heading"><div><small>تبيع عن طريق التواصل؟</small><h2 id="rapSocialTitle">ربط حساب اجتماعي</h2></div><span class="rap-social-badge">بدون موقع</span></div><p class="rap-muted">لو عندك صفحة تيك توك أو إنستغرام فقط، أرسل رابط حسابك للمراجعة.</p>
+ <div class="rap-social-platforms" role="group" aria-label="اختر منصة الربط"><button type="button" data-social-platform="tiktok" aria-pressed="true"><span class="rap-social-icon rap-tiktok"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 2h-3v13.3a3.2 3.2 0 1 1-3-3.2c.3 0 .6 0 .9.1V9a6.4 6.4 0 1 0 5.2 6.3V8.1a8.5 8.5 0 0 0 5 1.8V6.7A5.1 5.1 0 0 1 16 2Z"/></svg></span><b>تيك توك</b></button><button type="button" data-social-platform="instagram" aria-pressed="false"><span class="rap-social-icon rap-instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.4" cy="6.6" r=".8" fill="currentColor" stroke="none"/></svg></span><b>إنستغرام</b></button></div>
+ <div data-social-summary class="rap-social-summary" role="status" aria-live="polite"></div>
+ <form data-social-form class="rap-social-form"><label for="rapSocialUrl">رابط حساب تيك توك</label><input id="rapSocialUrl" name="profile_url" type="url" dir="ltr" placeholder="https://www.tiktok.com/@username" required maxlength="500" autocomplete="off" spellcheck="false"><label class="rap-social-consent"><input type="checkbox" data-social-consent required><span>أوافق على إرسال رابط حسابي إلى إدارة L1017n لمراجعة طلب الربط.</span></label><button type="submit" data-social-send>إرسال طلب الربط</button></form>
+ <p data-social-feedback class="rap-feedback" role="status" aria-live="polite"></p><button type="button" class="rap-secondary rap-social-refresh" data-social-refresh>تحديث حالة الطلب</button><p class="rap-muted rap-social-note">الربط يحتاج موافقة الإدارة. لا نطلب كلمة مرور أو رمز دخول؛ لا يتم تسجيل الدخول إلى حسابك الاجتماعي.</p></section>
  <section class="rap-card rap-key-card" aria-labelledby="rapKeyTitle"><div class="rap-card-heading"><div><small>وصول خاص بحسابك</small><h2 id="rapKeyTitle">مفتاح API</h2></div><span class="rap-key-status" data-api-status>جاري التحقق…</span></div><div data-api-keyinfo class="rap-keyinfo"></div>
  <div data-api-secret class="rap-secret" hidden><b>انسخ مفتاحك الآن</b><p>يظهر كاملًا هذه المرة فقط. يتيح الطلب والخصم من محفظتك؛ احفظه في خادم متجرك.</p><textarea readonly dir="ltr" aria-label="مفتاح API الجديد" spellcheck="false"></textarea><button type="button" data-api-copy-secret>نسخ المفتاح</button></div>
  <p class="rap-feedback" data-api-message role="status" aria-live="polite"></p><div class="rap-actions"><button type="button" data-api-create hidden>إنشاء مفتاح API</button><button type="button" data-api-refresh class="rap-secondary">تحديث الحالة</button><button type="button" data-api-revoke class="rap-danger" hidden>إلغاء المفتاح</button></div>
@@ -44,9 +49,14 @@ function createPage(){
   -d '{"action":"balance"}'</pre></details>
  <details><summary>حالات الطلب والأخطاء</summary><p>paid_pending_fulfillment: تم الدفع وبانتظار التنفيذ · approved: تم القبول · processing / fulfilling: قيد التنفيذ · completed: تم التسليم · rejected / refunded: تم الرفض أو الاسترجاع.</p><p>401: مفتاح غير صالح · 404: الطلب غير موجود في حسابك · 409: رصيد غير كافٍ أو سعر تغير أو بيانات إعادة المحاولة مختلفة · 429: انتظر قبل إعادة الطلب.</p><p>الحد: 60 طلب API في الدقيقة لكل حساب، و10 طلبات شراء جديدة في الدقيقة. تظل حدود الشراء لدى المتجر سارية.</p></details></section></main><footer class="rap-footer">L1017n · توريد المنتجات الرقمية</footer></div>`;
  document.body.append(page);
+ page.dataset.socialPlatform="tiktok";
+ page.addEventListener("submit",e=>{if(e.target.matches("[data-social-form]")){e.preventDefault();void submitSocial();}});
+
  page.addEventListener('cancel',e=>{e.preventDefault();close()});
  page.addEventListener('click',async e=>{
   const button=e.target.closest('button');if(!button)return;
+  if(button.dataset.socialPlatform){if(!socialBusy)selectSocial(button.dataset.socialPlatform);return;}
+  if(button.hasAttribute('data-social-refresh'))return refreshSocial();
   if(button.hasAttribute('data-api-close'))return close();
   if(button.hasAttribute('data-api-copy-endpoint'))return copy(endpoint,'رابط API');
   if(button.hasAttribute('data-api-copy-secret')){if(liveKey)return copy(liveKey,'مفتاح API');return;}
@@ -68,6 +78,67 @@ function createPage(){
  });
  window.addEventListener('popstate',()=>{if(page.open&&history.state?.l1017nAPI!==true)close(true)});
 }
+function socialLabel(p){return p==="instagram"?"إنستغرام":"تيك توك";}
+function canonicalSocial(p,value){
+ let u;try{u=new URL(String(value).trim());}catch{return null}
+ if(u.protocol!=="https:"||u.username||u.password||u.port)return null;
+ const path=u.pathname.replace(/\/$/,"");const host=u.hostname.toLowerCase();
+ if(p==="tiktok"&&["tiktok.com","www.tiktok.com"].includes(host)&&/^\/@[A-Za-z0-9_.]{1,24}$/.test(path))return "https://www.tiktok.com"+path;
+ if(p==="instagram"&&["instagram.com","www.instagram.com"].includes(host)&&/^\/[A-Za-z0-9_.]{1,30}$/.test(path)&&!/^\/(p|reel|reels|stories|explore|accounts|direct|about|developer|privacy|legal)$/i.test(path))return "https://www.instagram.com"+path;
+ return null;
+}
+function selectSocial(platform){
+ if(!page||!["tiktok","instagram"].includes(platform))return;
+ page.dataset.socialPlatform=platform;
+ page.querySelectorAll("[data-social-platform]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.socialPlatform===platform)));
+ const form=page.querySelector("[data-social-form]");
+ form.querySelector('label[for="rapSocialUrl"]').textContent="رابط حساب "+socialLabel(platform);
+ const field=form.querySelector("#rapSocialUrl");field.value="";field.placeholder=platform==="tiktok"?"https://www.tiktok.com/@username":"https://www.instagram.com/username";
+ form.querySelector("[data-social-consent]").checked=false;
+ page.querySelector("[data-social-feedback]").textContent="";
+ renderSocial();
+}
+function renderSocial(){
+ if(!page?.open)return;
+ const row=socialRows.find(r=>r.platform===page.dataset.socialPlatform);
+ const box=page.querySelector("[data-social-summary]"),form=page.querySelector("[data-social-form]");
+ box.replaceChildren();box.className="rap-social-summary";
+ form.hidden=!!row&&["pending","approved"].includes(row.status);
+ if(!row)return;
+ const title=document.createElement("b"),url=document.createElement("span");
+ const labels={pending:"بانتظار موافقة الإدارة",approved:"تم قبول الربط",rejected:"تم رفض الطلب"};
+ title.textContent=labels[row.status]||"حالة الطلب";url.textContent=row.profile_url;url.dir="ltr";
+ box.classList.add("rap-social-"+row.status);box.append(title,url);
+ if(row.status==="pending"&&row.notice_status!=="sent"){const note=document.createElement("small");note.textContent="الطلب محفوظ؛ لم يتأكد وصول الإشعار بعد.";box.append(note);}
+}
+async function refreshSocial(){
+ if(!page?.open||!owner)return;
+ const generation=request,uid=owner,feedback=page.querySelector("[data-social-feedback]");
+ try{
+  const {data,error}=await client().rpc("my_reseller_social_requests");if(error)throw error;
+  if(generation!==request||uid!==owner||!page.open)return;
+  socialRows=Array.isArray(data)?data:[];renderSocial();
+ }catch{if(generation===request&&uid===owner&&page.open)feedback.textContent="تعذر تحديث حالة الربط. حاول تحديثها لاحقًا.";}
+}
+async function submitSocial(){
+ if(socialBusy||!page?.open||!owner)return;
+ const generation=request,uid=owner,platform=page.dataset.socialPlatform,form=page.querySelector("[data-social-form]");
+ const button=page.querySelector("[data-social-send]"),feedback=page.querySelector("[data-social-feedback]");
+ const profile=canonicalSocial(platform,form.querySelector("#rapSocialUrl").value);
+ if(!profile){feedback.textContent="حط رابط حساب "+socialLabel(platform)+" مباشر، مش رابط فيديو أو منشور.";return;}
+ if(!form.querySelector("[data-social-consent]").checked){feedback.textContent="لازم توافق على إرسال الرابط للإدارة.";return;}
+ socialBusy=true;button.disabled=true;feedback.textContent="جاري إرسال الطلب…";
+ try{
+  const {data,error}=await client().functions.invoke("l1017n-reseller-social",{body:{platform,profile_url:profile,consent:true}});
+  if(error||!data?.ok)throw Error("request_failed");
+  if(generation!==request||uid!==owner||!page.open)return;
+  form.reset();await refreshSocial();
+  if(generation!==request||uid!==owner||!page.open)return;
+  feedback.textContent=data.status==="approved"?"هذا الحساب مقبول بالفعل.":data.notice==="sent"?"تم إرسال طلبك للإدارة بنجاح.":data.duplicate?"طلبك محفوظ مسبقًا.":"تم حفظ طلبك، ولم يتأكد وصول الإشعار بعد.";
+ }catch{
+  if(generation===request&&uid===owner&&page.open){await refreshSocial();feedback.textContent="تعذر تأكيد الإرسال. حدّث الحالة قبل المحاولة مرة ثانية.";}
+ }finally{socialBusy=false;button.disabled=false;}
+}
 async function refresh(){
  if(!page?.open||!owner)return;const generation=request;
  page.querySelector('[data-api-status]').textContent='جاري التحقق…';
@@ -85,9 +156,11 @@ async function open(button){
  const c=client();if(!c){notify('المتجر قيد التجهيز. حاول مجددًا.');return;}
  const {data,error}=await c.auth.getUser();if(error||!data?.user||data.user.is_anonymous){notify('سجّل دخولك لفتح قسم API');return;}
  createPage();clearSecret();owner=data.user.id;trigger=button;request++;page.dataset.keyId='';page.querySelector('[data-api-confirm]').hidden=true;page.querySelector('[data-api-keyinfo]').replaceChildren();page.querySelector('[data-api-create]').hidden=true;page.querySelector('[data-api-revoke]').hidden=true;
+ socialRows=[];
  if(!page.open){history.pushState({...history.state,l1017nAPI:true},'');page.showModal();}
  if(!authListener){c.auth.onAuthStateChange((event,session)=>{if(page?.open&&(!session?.user||session.user.id!==owner))close();});authListener=true;}
- await refresh();
+ selectSocial("tiktok");
+ await Promise.all([refresh(),refreshSocial()]);
 }
 document.addEventListener('click',e=>{const button=e.target.closest('#openResellerApi');if(button){e.preventDefault();void open(button);}});
 })();

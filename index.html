@@ -2364,4 +2364,62 @@ html:has(body > #robuxModal.robux-full-page:not(.hidden)) body #storeView * {
 </style>
 <link rel="stylesheet" href="primecard-store.css?v=20261223-telegram-dedicated">
 <script src="primecard-store.js?v=20261224-hide-digital-preview" defer></script>
+<style id="l1017-balance-pill-20261224">
+/* Reference-style balance; the primary wallet and its original topup action remain unchanged. */
+html body.l1017-live-ui .topbar{position:relative!important;top:auto!important}
+html body.l1017-live-ui .topbar #headerAccountCluster .account-wallet-group #customerWalletChip.gb-libyana-wallet-chip[data-wallet-carrier="libyana"]:not(.hidden){
+ display:grid!important;grid-template-columns:30px minmax(0,1fr)!important;grid-template-rows:1fr!important;direction:ltr!important;gap:5px!important;
+ width:clamp(130px,39vw,178px)!important;max-width:178px!important;height:50px!important;min-height:50px!important;
+ padding:4px 8px 4px 5px!important;border:1px solid #e9eaf1!important;border-radius:999px!important;
+ background:#fff!important;box-shadow:0 4px 14px #0003!important;color:#111827!important;overflow:visible!important
+}
+html body.l1017-live-ui .topbar #headerAccountCluster .account-wallet-group #customerWalletChip.gb-libyana-wallet-chip[data-wallet-carrier="libyana"] .gb-libyana-badge{display:none!important}
+html body.l1017-live-ui .topbar #headerAccountCluster .account-wallet-group #customerWalletChip.gb-libyana-wallet-chip[data-wallet-carrier="libyana"] .gb-wallet-balance-content{grid-column:2!important;gap:0!important;overflow:visible!important}
+html body.l1017-live-ui .topbar #headerAccountCluster .account-wallet-group #customerWalletChip.gb-libyana-wallet-chip[data-wallet-carrier="libyana"] .customer-wallet-label{color:#59647b!important;font:700 9px/1.25 system-ui,sans-serif!important}
+html body.l1017-live-ui .topbar #headerAccountCluster .account-wallet-group #customerWalletChip.gb-libyana-wallet-chip[data-wallet-carrier="libyana"] #customerHeaderBalance{
+ display:flex!important;align-items:center!important;justify-content:center!important;gap:4px!important;
+ color:#080a12!important;text-shadow:none!important;font-family:ui-rounded,-apple-system,BlinkMacSystemFont,system-ui,sans-serif!important;font-weight:850!important;
+ font-size:clamp(14px,var(--l1017-header-balance-font-size,21px),21px)!important;letter-spacing:-.65px!important;line-height:1.15!important;
+ width:100%!important;transform:scaleX(var(--l1017-header-balance-scale,1))!important;transform-origin:center!important
+}
+html body.l1017-live-ui .topbar #headerAccountCluster .account-wallet-group #customerWalletChip.gb-libyana-wallet-chip[data-wallet-carrier="libyana"] #customerHeaderBalance::after{content:"د.ل"!important;display:inline!important;direction:rtl!important;font:800 11px/1.1 system-ui,sans-serif!important;color:#3769ff!important;letter-spacing:0!important}
+html body.l1017-live-ui .topbar #headerAccountCluster .account-wallet-group #customerWalletChip.gb-libyana-wallet-chip[data-wallet-carrier="libyana"] #customerTopupShortcut{width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important;max-width:30px!important;background:#3769ff!important;border:0!important;box-shadow:none!important}
+#l1017FloatingBalance{position:fixed;top:max(9px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));z-index:1000;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 17px 7px;border-radius:999px;background:#fff;color:#080a12;box-shadow:0 5px 18px #0004;border:1px solid #e9eaf1;direction:ltr;max-width:calc(100vw - 24px);box-sizing:border-box}
+#l1017FloatingBalance[hidden]{display:none!important}
+#l1017FloatingBalance .floating-balance-label{font:700 10px/1.1 system-ui,sans-serif;color:#59647b;direction:rtl}
+#l1017FloatingBalance .floating-balance-line{display:flex;align-items:center;gap:6px;font:850 24px/1.05 ui-rounded,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.75px;white-space:nowrap}
+#l1017FloatingBalance .floating-balance-unit{font:800 14px/1 system-ui,sans-serif;letter-spacing:0;color:#3769ff;direction:rtl}
+#l1017FloatingBalance[data-carrier="madar"] .floating-balance-unit{color:#198b58}
+body:has(.pc-overlay, #pcTelegramPage) #l1017FloatingBalance{visibility:hidden}
+@media(max-width:350px){html body.l1017-live-ui .topbar #headerAccountCluster .account-wallet-group #customerWalletChip.gb-libyana-wallet-chip[data-wallet-carrier="libyana"]:not(.hidden){width:128px!important;padding-inline:4px!important;gap:3px!important}}
+</style>
+<script id="l1017-balance-pill-motion-20261224">
+(function(){
+ function init(){
+  const bar=document.querySelector('.topbar'),chip=document.getElementById('customerWalletChip'),amount=document.getElementById('customerHeaderBalance');
+  if(!bar||!chip||!amount||document.getElementById('l1017FloatingBalance'))return;
+  const label=chip.querySelector('.customer-wallet-label');
+  const floating=document.createElement('div');
+  floating.id='l1017FloatingBalance';floating.hidden=true;floating.setAttribute('aria-hidden','true');
+  floating.innerHTML='<span class="floating-balance-label"></span><span class="floating-balance-line"><span class="floating-balance-value"></span><span class="floating-balance-unit">د.ل</span></span>';
+  document.body.append(floating);
+  const fLabel=floating.querySelector('.floating-balance-label'),fValue=floating.querySelector('.floating-balance-value');
+  let frame=0;
+  function update(){
+   frame=0;const rect=bar.getBoundingClientRect(),carrier=chip.dataset.walletCarrier||'libyana',value=amount.textContent.trim();
+   const visible=rect.width>0&&rect.height>0&&rect.bottom<=0&&!chip.classList.contains('hidden');
+   floating.hidden=!visible;floating.dataset.carrier=carrier;
+   fLabel.textContent=label?.textContent||'رصيد ليبيانا';
+   fValue.textContent=value==='0'?'0.0':value;
+  }
+  function schedule(){if(!frame)frame=requestAnimationFrame(update)}
+  new MutationObserver(schedule).observe(chip,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['data-wallet-carrier','class']});
+  window.addEventListener('scroll',schedule,{passive:true,capture:true});window.addEventListener('resize',schedule,{passive:true});
+  if('IntersectionObserver' in window)new IntersectionObserver(schedule).observe(bar);
+  if('ResizeObserver' in window)new ResizeObserver(schedule).observe(bar);
+  update();
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
+</script>
 </body></html>

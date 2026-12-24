@@ -1,6 +1,10 @@
 (()=>{"use strict";
 const box=document.getElementById("l1017HeaderWalletPicker"),libyana=document.getElementById("hwpLibyana"),madar=document.getElementById("hwpMadar"),note=document.getElementById("hwpNote");
 if(!box||!libyana||!madar||!note)return;
+const touchMode=()=>document.documentElement.removeAttribute("data-hwp-keyboard");
+document.addEventListener("pointerdown",touchMode,true);
+document.addEventListener("touchstart",touchMode,{capture:true,passive:true});
+document.addEventListener("keydown",e=>{if(e.key==="Tab"||e.key==="Enter"||e.key===" ")document.documentElement.setAttribute("data-hwp-keyboard","true")},true);
 let seq=0,lastAnchor=null,pickerUser=null,picking=false;
 function position(anchor){
  const r=anchor.getBoundingClientRect(),w=Math.min(300,innerWidth-20);
@@ -32,7 +36,7 @@ async function balances(){
 }
 function openPicker(anchor){if(box.open)return;lastAnchor=anchor;position(anchor);box.showModal();anchor.setAttribute("aria-expanded","true");void balances()}
 function closePicker(){if(box.open)box.close()}
-box.addEventListener("close",()=>{++seq;clean();lastAnchor?.setAttribute("aria-expanded","false");lastAnchor=null});
+box.addEventListener("close",()=>{++seq;clean();lastAnchor?.setAttribute("aria-expanded","false");if(document.documentElement.getAttribute("data-hwp-keyboard")!=="true")lastAnchor?.blur?.();lastAnchor=null});
 box.querySelector(".hwp-close").addEventListener("click",closePicker);
 box.addEventListener("click",e=>{if(e.target!==box)return;const r=box.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closePicker()});
 function anchorFor(el){return el.closest?.("#customerWalletChip .gb-wallet-balance-content,#l1017FloatingBalance")}

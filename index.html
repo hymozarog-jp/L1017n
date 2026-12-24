@@ -1282,7 +1282,7 @@ window.openDedicatedTopup=openDedicatedTopup;
 <link rel="stylesheet" href="customer-journey.css?v=1">
 <link rel="stylesheet" href="home-compact.css?v=catalog-menu-20261120">
 <link rel="stylesheet" href="leaderboard-royal.css?v=personal-rank-card-20261222&compact-rank-20261222&rank-prize-countdown-20261129">
-<script src="notifications-page.js?v=notice-queue-20261204&top-feedback-20261130&confirmed-activity-20261127-1"></script>
+<script src="notifications-page.js?v=notice-queue-20261204&top-feedback-20261130&confirmed-activity-20261127-1&store-announcement-20261224=1"></script>
 <script src="customer-journey.js?v=checkout-sheet-20261118&compact-checkout-20261110-1&fix-wallet-guide-reference-20261104-1" defer></script>
 <script src="leaderboard-royal.js?v=personal-rank-card-20261222&compact-rank-20261222&rank-prize-countdown-20261129" defer></script>
 <link rel="stylesheet" href="homepage-game-covers.css?v=equal-code-cover-20261118&compact-original-roblox-20261112-2">
@@ -2368,9 +2368,9 @@ html:has(body > #robuxModal.robux-full-page:not(.hidden)) body #storeView * {
 /* Reference-style balance; the primary wallet and its original topup action remain unchanged. */
 html body.l1017-live-ui .topbar{position:relative!important;top:auto!important}
 html body.l1017-live-ui .topbar #headerAccountCluster .account-wallet-group #customerWalletChip.gb-libyana-wallet-chip[data-wallet-carrier="libyana"]:not(.hidden){
- display:grid!important;grid-template-columns:minmax(0,1fr) 34px!important;grid-template-rows:1fr!important;direction:ltr!important;gap:5px!important;
- width:clamp(118px,35vw,152px)!important;max-width:152px!important;height:46px!important;min-height:46px!important;
- padding:4px 5px 4px 7px!important;border:1px solid #4b405f!important;border-radius:16px!important;
+ display:grid!important;grid-template-columns:minmax(0,1fr) 28px!important;grid-template-rows:1fr!important;direction:ltr!important;gap:5px!important;
+ width:clamp(108px,32vw,132px)!important;max-width:132px!important;height:40px!important;min-height:40px!important;
+ padding:3px 4px 3px 5px!important;border:1px solid #4b405f!important;border-radius:13px!important;
  background:#1c1e2a!important;box-shadow:inset 0 1px #ffffff13,0 4px 14px #0005!important;color:#f5efff!important;overflow:visible!important
 }
 html body.l1017-live-ui .topbar #headerAccountCluster .account-wallet-group #customerWalletChip.gb-libyana-wallet-chip[data-wallet-carrier="libyana"] .gb-libyana-badge{display:none!important}
@@ -2383,23 +2383,23 @@ html body.l1017-live-ui .topbar #headerAccountCluster .account-wallet-group #cus
  width:100%!important;max-width:100%!important;transform:none!important;transform-origin:center!important;white-space:nowrap!important
 }
 html body.l1017-live-ui .topbar #headerAccountCluster .account-wallet-group #customerWalletChip.gb-libyana-wallet-chip[data-wallet-carrier="libyana"] #customerHeaderBalance::after{content:"د.ل"!important;display:inline!important;direction:rtl!important;font:750 10px/1.1 system-ui,sans-serif!important;color:#c1a0ff!important;letter-spacing:0!important;flex:0 0 auto!important;white-space:nowrap!important}
-html body.l1017-live-ui .topbar #headerAccountCluster .account-wallet-group #customerWalletChip.gb-libyana-wallet-chip[data-wallet-carrier="libyana"] #customerTopupShortcut{grid-column:2!important;justify-self:end!important;width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;max-width:34px!important;border-radius:11px!important;background:linear-gradient(145deg,#b68af4,#9464d8)!important;border:0!important;box-shadow:none!important}
-#l1017FloatingBalance{position:fixed;top:max(6px,env(safe-area-inset-top));left:50%;transform:translate3d(-50%,-22px,0) scale(.91);opacity:0;visibility:hidden;transition:transform .42s cubic-bezier(.22,1.35,.42,1),opacity .25s ease,visibility 0s linear .42s;z-index:1000;pointer-events:none;display:grid;grid-template-columns:minmax(0,1fr) 34px;grid-template-rows:auto auto;align-items:center;justify-content:center;column-gap:7px;row-gap:0;padding:4px 5px 4px 10px;min-width:112px;border-radius:16px;background:#1c1e2a;color:#fcfaff;box-shadow:inset 0 1px #ffffff15,0 5px 15px #0007;border:1px solid #4b405f;direction:ltr;max-width:calc(100vw - 24px);box-sizing:border-box}
+html body.l1017-live-ui .topbar #headerAccountCluster .account-wallet-group #customerWalletChip.gb-libyana-wallet-chip[data-wallet-carrier="libyana"] #customerTopupShortcut{grid-column:2!important;justify-self:end!important;width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;max-width:28px!important;border-radius:9px!important;background:linear-gradient(145deg,#b68af4,#9464d8)!important;border:0!important;box-shadow:none!important}
+#l1017FloatingBalance{position:fixed;top:max(6px,env(safe-area-inset-top));left:50%;transform:translate3d(-50%,-22px,0) scale(.91);opacity:0;visibility:hidden;transition:transform .42s cubic-bezier(.22,1.35,.42,1),opacity .25s ease,visibility 0s linear .42s;z-index:1000;pointer-events:none;display:grid;grid-template-columns:minmax(0,1fr) 28px;grid-template-rows:auto auto;align-items:center;justify-content:center;column-gap:5px;row-gap:0;padding:3px 4px 3px 8px;min-width:101px;border-radius:13px;background:#1c1e2a;color:#fcfaff;box-shadow:inset 0 1px #ffffff15,0 5px 15px #0007;border:1px solid #4b405f;direction:ltr;max-width:calc(100vw - 24px);box-sizing:border-box}
 #l1017FloatingBalance[hidden]{display:none!important}
 #l1017FloatingBalance[data-visible="true"]{opacity:1;visibility:visible;transform:translate3d(-50%,0,0) scale(1);transition:transform .42s cubic-bezier(.22,1.35,.42,1),opacity .22s ease,visibility 0s}
 @media(prefers-reduced-motion:reduce){#l1017FloatingBalance,#l1017FloatingBalance[data-visible="true"]{transition:none!important;transform:translate3d(-50%,0,0)!important}}
 #l1017FloatingBalance .floating-balance-label{grid-column:1;grid-row:1;text-align:center;font:700 9px/1.1 system-ui,sans-serif;color:#cbb7e7;direction:rtl}
-#l1017FloatingBalance .floating-balance-line{grid-column:1;grid-row:2;display:flex;justify-content:center;align-items:center;gap:4px;font:800 20px/1.1 ui-rounded,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.2px;white-space:nowrap}
+#l1017FloatingBalance .floating-balance-line{grid-column:1;grid-row:2;display:flex;justify-content:center;align-items:center;gap:4px;font:800 18px/1.1 ui-rounded,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.2px;white-space:nowrap}
 #l1017FloatingBalance .floating-balance-unit{font:800 11px/1 system-ui,sans-serif;letter-spacing:0;color:#c1a0ff;direction:rtl}
 #l1017FloatingBalance[data-carrier="madar"]{background:linear-gradient(145deg,#173c2c,#10271e);border-color:#598e73} #l1017FloatingBalance[data-carrier="madar"] .floating-balance-unit{color:#9ce5b6}
 body:has(.pc-overlay, #pcTelegramPage) #l1017FloatingBalance{visibility:hidden!important;opacity:0!important}
-@media(max-width:350px){html body.l1017-live-ui .topbar #headerAccountCluster .account-wallet-group #customerWalletChip.gb-libyana-wallet-chip[data-wallet-carrier="libyana"]:not(.hidden){width:118px!important;padding-inline:4px!important;gap:3px!important}}
+@media(max-width:350px){html body.l1017-live-ui .topbar #headerAccountCluster .account-wallet-group #customerWalletChip.gb-libyana-wallet-chip[data-wallet-carrier="libyana"]:not(.hidden){width:108px!important;padding-inline:4px!important;gap:3px!important}}
 
 html body.l1017-live-ui .topbar #headerAccountCluster .account-wallet-group #customerWalletChip.gb-libyana-wallet-chip[data-wallet-carrier="libyana"] #customerTopupShortcut svg{display:none!important}
-html body.l1017-live-ui .topbar #headerAccountCluster .account-wallet-group #customerWalletChip.gb-libyana-wallet-chip[data-wallet-carrier="libyana"] #customerTopupShortcut::before{content:""!important;display:block!important;width:23px!important;height:23px!important;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22%23211434%22%20d%3D%22M4%204h15a3%203%200%200%201%203%203v2H4a2%202%200%201%201%200-4h15v1H4a1%201%200%200%200%200%202h15a3%203%200%200%201%203%203v6a3%203%200%200%201-3%203H5a4%204%200%200%201-4-4V8a4%204%200%200%201%203-4Zm0%207%2014%203.9a1%201%200%200%200%201.2-.9V11Z%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat!important;}
+html body.l1017-live-ui .topbar #headerAccountCluster .account-wallet-group #customerWalletChip.gb-libyana-wallet-chip[data-wallet-carrier="libyana"] #customerTopupShortcut::before{content:""!important;display:block!important;width:20px!important;height:20px!important;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22%23211434%22%20d%3D%22M4%204h15a3%203%200%200%201%203%203v2H4a2%202%200%201%201%200-4h15v1H4a1%201%200%200%200%200%202h15a3%203%200%200%201%203%203v6a3%203%200%200%201-3%203H5a4%204%200%200%201-4-4V8a4%204%200%200%201%203-4Zm0%207%2014%203.9a1%201%200%200%200%201.2-.9V11Z%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat!important;}
 
-#l1017FloatingBalance .floating-balance-icon{grid-column:2;grid-row:1/3;display:grid;place-items:center;width:34px;height:34px;align-self:center;border-radius:11px;background:linear-gradient(145deg,#b68af4,#9464d8)}
-#l1017FloatingBalance .floating-balance-icon svg{width:23px;height:23px;display:block}
+#l1017FloatingBalance .floating-balance-icon{grid-column:2;grid-row:1/3;display:grid;place-items:center;width:28px;height:28px;align-self:center;border-radius:9px;background:linear-gradient(145deg,#b68af4,#9464d8)}
+#l1017FloatingBalance .floating-balance-icon svg{width:20px;height:20px;display:block}
 #l1017FloatingBalance[data-carrier="madar"] .floating-balance-icon{background:linear-gradient(145deg,#8ce5ab,#43b47d)}
 </style>
 <script id="l1017-balance-pill-motion-20261224">
@@ -2421,7 +2421,7 @@ html body.l1017-live-ui .topbar #headerAccountCluster .account-wallet-group #cus
    const css=getComputedStyle(amount),unit=getComputedStyle(amount,'::after');
    numberContext.font=unit.fontWeight+' '+unit.fontSize+' '+unit.fontFamily;
    const reserve=Math.ceil(numberContext.measureText('د.ل').width)+7;
-   const max=21;numberContext.font=css.fontWeight+' '+max+'px '+css.fontFamily;
+   const max=19;numberContext.font=css.fontWeight+' '+max+'px '+css.fontFamily;
    const measure=numberContext.measureText(value||'0').width||1;
    const fit=Math.max(7,Math.min(max,Math.floor(max*(w-reserve)/measure*10)/10));
    amount.style.setProperty('--wallet-presentation-font',fit+'px');
@@ -2444,4 +2444,16 @@ html body.l1017-live-ui .topbar #headerAccountCluster .account-wallet-group #cus
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
 </script>
+
+<style id="store-announcement-20261224">
+html body .topbar #headerNotificationBell[data-public-announcement="true"].hidden{display:grid!important;place-items:center!important;width:34px!important;height:34px!important;min-width:34px!important;flex:0 0 34px!important;border-radius:50%!important;background:#262936!important;color:#d6c9ed!important;border:1px solid #4a405b!important;padding:0!important;position:relative!important}
+html body .topbar #headerNotificationBell[data-public-announcement="true"].hidden svg{width:19px!important;height:19px!important}
+
+#notificationsPage .np-store-announcement{display:grid;grid-template-columns:48px minmax(0,1fr);gap:13px;align-items:start;direction:rtl;margin:14px 0 18px;padding:15px;border:1px solid #8e64d8;border-radius:20px;background:radial-gradient(ellipse at top right,#56338c70,transparent 80%),linear-gradient(140deg,#251837,#1a2030);color:#f7f1ff;box-shadow:0 10px 26px #14101f46;text-align:right}
+#notificationsPage .np-announce-art{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(145deg,#c5a1ff,#8954da);color:#261341;font:900 26px/1 system-ui;box-shadow:inset 0 1px #fff6}
+#notificationsPage .np-announce-tag{font-size:10px;font-weight:800;color:#d6bbff}
+#notificationsPage .np-store-announcement h2{font-size:17px;line-height:1.5;margin:4px 0;color:#fff}
+#notificationsPage .np-store-announcement p{font-size:13px;line-height:1.7;margin:4px 0 8px;color:#ede2ff}
+#notificationsPage .np-store-announcement small{font-size:10px;color:#b9a8d1}
+</style>
 </body></html>

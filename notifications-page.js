@@ -4,6 +4,24 @@
  'use strict';
  let page=null,opener=null,afterClose=null,previousOverflow='';
  const state={filter:'all',rows:[],errors:[],loading:false,serial:0};
+ // One public store announcement, independent of account/order loading.
+ const storeAnnouncement={id:'discount-preparation-20261224',title:'🎉 أسعار جديدة في الطريق!',body:'بإذن الله، نعمل حاليًا على تخفيض أسعار جميع منتجات متجر L1017n. ترقّبوا الأسعار الجديدة، وشكرًا لثقتكم ودعمكم 💜',created_at:'2026-12-24T00:46:53Z'};
+ const announcementReadPrefix='l1017-store-announcement-read-v1:';
+ const readAnnouncements=new Set();
+ function storeAnnouncementRead(userId){
+  if(!userId)return true;
+  const key=announcementReadPrefix+userId+':'+storeAnnouncement.id;
+  try{return readAnnouncements.has(key)||localStorage.getItem(key)==='1'}catch(_){return readAnnouncements.has(key)}
+ }
+ function markStoreAnnouncementRead(userId){
+  if(!userId)return;
+  const key=announcementReadPrefix+userId+':'+storeAnnouncement.id;
+  readAnnouncements.add(key);try{localStorage.setItem(key,'1')}catch(_){}
+ }
+ function storeAnnouncementHtml(){
+  return '<section class="np-store-announcement" aria-label="إعلان المتجر"><span class="np-announce-art" aria-hidden="true">%</span><div><span class="np-announce-tag">أخبار المتجر</span><h2>'+safe(storeAnnouncement.title)+'</h2><p>'+safe(storeAnnouncement.body)+'</p><small>'+safe(dateTime(storeAnnouncement.created_at))+'</small></div></section>';
+ }
+
  const safe=x=>String(x??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
  function dateTime(raw){
   const d=new Date(raw||'');
@@ -148,7 +166,7 @@
     page.querySelector('#npActivityList').replaceChildren();return;
    }
    const id=auth.user.id;
-   syncNoticeUser(id);
+   syncNoticeUser(id);markStoreAnnouncementRead(id);paintUnreadBadge();
    const [topups,purchases]=await Promise.all([
     visibleTopups(client,id,serial),
     client.from('purchase_orders').select('id,product_name,total_amount,status,created_at')
@@ -176,16 +194,17 @@
  // the next visit can still earn a badge. The first snapshot never fakes alerts.
  const NOTICE_STORE_PREFIX='l1017-notice-badge-v1:';
  let observedUser='',observed=new Map(),watchBusy=false,unreadEventKeys=[];
- function badgeCount(){return unreadEventKeys.length}
+ function badgeCount(){return (observedUser?unreadEventKeys.length:0)+(!storeAnnouncementRead(observedUser||'guest')?1:0)}
  function paintUnreadBadge(){
   const bell=document.getElementById('headerNotificationBell');
   const badge=document.getElementById('headerNotificationCount');
-  const count=observedUser?badgeCount():0;
+  const count=badgeCount();
   if(badge){
    badge.hidden=count===0;
    badge.textContent=count?String(Math.min(count,9))+(count>9?'+':''):'';
   }
   if(bell){
+   bell.dataset.publicAnnouncement='true';
    const name=count?'الإشعارات والتنبيهات، '+count+' جديدة':'الإشعارات والتنبيهات';
    if(bell.getAttribute('aria-label')!==name)bell.setAttribute('aria-label',name);
    bell.title=name;
@@ -202,7 +221,7 @@
  }
  function syncNoticeUser(userId){
   if(!userId)return;
-  if(observedUser===userId){paintUnreadBadge();return}
+  if(observedUser===userId){if(page)markStoreAnnouncementRead(userId);paintUnreadBadge();return}
   observedUser=userId;observed=new Map();unreadEventKeys=[];clearStatusToasts();
   try{
    const state=JSON.parse(localStorage.getItem(NOTICE_STORE_PREFIX+userId)||'null');
@@ -214,6 +233,7 @@
     unreadEventKeys=[...new Set(state.unread.filter(x=>typeof x==='string'&&x.length<180))].slice(-50);
    }
   }catch(_){/* Corrupt/blocked local storage should never stop the store. */}
+  if(page)markStoreAnnouncementRead(userId);
   paintUnreadBadge();
  }
  function addUnreadEvent(key){
@@ -354,7 +374,7 @@
  document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='visible')void watchOrderStatuses();
  });
- setTimeout(()=>{void watchOrderStatuses()},1500);
+ setTimeout(()=>{paintUnreadBadge();void watchOrderStatuses()},1500);
  // This is a presentation-only count, scoped to the currently logged-in user.
  // The verified order queries above remain the sole source of new events.
  window.L1017nNotifications={syncUser(user){
@@ -406,6 +426,7 @@
      '<div class="np-hero-body"><div class="np-hero-copy"><h2>كل جديد يخص<br><span>حسابك هنا.</span></h2><p>تابع حالة شحن المحفظة وطلبات الشراء.</p></div>',
      '<div class="np-bell-art" aria-hidden="true"><div class="np-bell-orbit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></div></div></div>',
     '</section>',
+    storeAnnouncementHtml(),
     '<section class="np-activity" aria-labelledby="npActivityTitle">',
      '<div class="np-section-heading"><h2 id="npActivityTitle">آخر نشاط حسابك</h2><small>حالة العمليات المسجلة</small></div>',
      '<div class="np-tabs" role="group" aria-label="تصفية نشاط الحساب">',
@@ -420,7 +441,7 @@
      '<button type="button" class="np-shortcut np-orders"><span class="np-shortcut-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span><span class="np-shortcut-copy"><b>طلباتي</b><small>متابعة الطلبات والتسليم</small></span><span class="np-shortcut-arrow" aria-hidden="true">‹</span></button>',
      '<button type="button" class="np-shortcut np-history"><span class="np-shortcut-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M7 13h5M7 16h3"/></svg></span><span class="np-shortcut-copy"><b>سجل الشحن والمدفوعات</b><small>مراجعة معاملاتك المالية</small></span><span class="np-shortcut-arrow" aria-hidden="true">‹</span></button>',
     '</section>',
-    '<p class="np-footnote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7h.01"/></svg> هذه حالات طلبات من حسابك وليست إشعارات فورية. إشعارات الهاتف غير متاحة حاليًا.</p>',
+    '<p class="np-footnote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7h.01"/></svg> هذه إشعارات داخل المتجر وحالات طلبات من حسابك. إشعارات الهاتف غير متاحة حاليًا.</p>',
    '</div>'
   ].join('');
   page.querySelector('.np-back').addEventListener('click',()=>close());
@@ -432,7 +453,7 @@
   document.body.appendChild(page);
   previousOverflow=document.body.style.overflow;document.body.style.overflow='hidden';
   history.pushState({...history.state,l1017nNotificationsPage:true},'');
-  page.showModal();page.querySelector('.np-back').focus({preventScroll:true});
+  page.showModal();markStoreAnnouncementRead(observedUser||'guest');paintUnreadBadge();page.querySelector('.np-back').focus({preventScroll:true});
   void refresh();
  }
  window.addEventListener('popstate',()=>{if(page&&!history.state?.l1017nNotificationsPage)remove()});

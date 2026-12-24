@@ -2384,13 +2384,15 @@ html body.l1017-live-ui .topbar #headerAccountCluster .account-wallet-group #cus
 }
 html body.l1017-live-ui .topbar #headerAccountCluster .account-wallet-group #customerWalletChip.gb-libyana-wallet-chip[data-wallet-carrier="libyana"] #customerHeaderBalance::after{content:"د.ل"!important;display:inline!important;direction:rtl!important;font:800 11px/1.1 system-ui,sans-serif!important;color:#3769ff!important;letter-spacing:0!important}
 html body.l1017-live-ui .topbar #headerAccountCluster .account-wallet-group #customerWalletChip.gb-libyana-wallet-chip[data-wallet-carrier="libyana"] #customerTopupShortcut{width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important;max-width:30px!important;background:#3769ff!important;border:0!important;box-shadow:none!important}
-#l1017FloatingBalance{position:fixed;top:max(9px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));z-index:1000;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 17px 7px;border-radius:999px;background:#fff;color:#080a12;box-shadow:0 5px 18px #0004;border:1px solid #e9eaf1;direction:ltr;max-width:calc(100vw - 24px);box-sizing:border-box}
+#l1017FloatingBalance{position:fixed;top:calc(max(8px,env(safe-area-inset-top)) + 48px);left:var(--floating-balance-x,50%);transform:translate3d(-50%,-22px,0) scale(.91);opacity:0;visibility:hidden;transition:transform .42s cubic-bezier(.22,1.35,.42,1),opacity .25s ease,visibility 0s linear .42s;z-index:1000;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 17px 7px;border-radius:999px;background:#fff;color:#080a12;box-shadow:0 5px 18px #0004;border:1px solid #e9eaf1;direction:ltr;max-width:calc(100vw - 24px);box-sizing:border-box}
 #l1017FloatingBalance[hidden]{display:none!important}
+#l1017FloatingBalance[data-visible="true"]{opacity:1;visibility:visible;transform:translate3d(-50%,0,0) scale(1);transition:transform .42s cubic-bezier(.22,1.35,.42,1),opacity .22s ease,visibility 0s}
+@media(prefers-reduced-motion:reduce){#l1017FloatingBalance,#l1017FloatingBalance[data-visible="true"]{transition:none!important;transform:translate3d(-50%,0,0)!important}}
 #l1017FloatingBalance .floating-balance-label{font:700 10px/1.1 system-ui,sans-serif;color:#59647b;direction:rtl}
 #l1017FloatingBalance .floating-balance-line{display:flex;align-items:center;gap:6px;font:850 24px/1.05 ui-rounded,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.75px;white-space:nowrap}
 #l1017FloatingBalance .floating-balance-unit{font:800 14px/1 system-ui,sans-serif;letter-spacing:0;color:#3769ff;direction:rtl}
 #l1017FloatingBalance[data-carrier="madar"] .floating-balance-unit{color:#198b58}
-body:has(.pc-overlay, #pcTelegramPage) #l1017FloatingBalance{visibility:hidden}
+body:has(.pc-overlay, #pcTelegramPage) #l1017FloatingBalance{visibility:hidden!important;opacity:0!important}
 @media(max-width:350px){html body.l1017-live-ui .topbar #headerAccountCluster .account-wallet-group #customerWalletChip.gb-libyana-wallet-chip[data-wallet-carrier="libyana"]:not(.hidden){width:128px!important;padding-inline:4px!important;gap:3px!important}}
 </style>
 <script id="l1017-balance-pill-motion-20261224">
@@ -2400,7 +2402,7 @@ body:has(.pc-overlay, #pcTelegramPage) #l1017FloatingBalance{visibility:hidden}
   if(!bar||!chip||!amount||document.getElementById('l1017FloatingBalance'))return;
   const label=chip.querySelector('.customer-wallet-label');
   const floating=document.createElement('div');
-  floating.id='l1017FloatingBalance';floating.hidden=true;floating.setAttribute('aria-hidden','true');
+  floating.id='l1017FloatingBalance';floating.dataset.visible='false';floating.setAttribute('aria-hidden','true');
   floating.innerHTML='<span class="floating-balance-label"></span><span class="floating-balance-line"><span class="floating-balance-value"></span><span class="floating-balance-unit">د.ل</span></span>';
   document.body.append(floating);
   const fLabel=floating.querySelector('.floating-balance-label'),fValue=floating.querySelector('.floating-balance-value');
@@ -2408,7 +2410,10 @@ body:has(.pc-overlay, #pcTelegramPage) #l1017FloatingBalance{visibility:hidden}
   function update(){
    frame=0;const rect=bar.getBoundingClientRect(),carrier=chip.dataset.walletCarrier||'libyana',value=amount.textContent.trim();
    const visible=rect.width>0&&rect.height>0&&rect.bottom<=0&&!chip.classList.contains('hidden');
-   floating.hidden=!visible;floating.dataset.carrier=carrier;
+   const cr=chip.getBoundingClientRect();
+   const x=Math.max(76,Math.min(document.documentElement.clientWidth-76,cr.left+cr.width/2));
+   if(cr.width>0)floating.style.setProperty('--floating-balance-x',x+'px');
+   floating.dataset.visible=String(visible);floating.dataset.carrier=carrier;
    fLabel.textContent=label?.textContent||'رصيد ليبيانا';
    fValue.textContent=value==='0'?'0.0':value;
   }

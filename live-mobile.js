@@ -250,7 +250,7 @@
     const games=(showRoblox?robloxParentCard():"")
       +(showTelegram?socialParentCard("telegram","تيليجرام","telegram-reference-cover.svg","قسمان"):"")
       +(showTikTok?socialParentCard("tiktok","تيك توك","tiktok-reference-cover.svg","قريباً"):"")
-      +(showMadar?socialParentCard("madar-transfer","رصيد المدار","madar-transfer-cover.svg","تحويل مباشر"):"");
+      +(showMadar?socialParentCard("madar-transfer","رصيد المدار","madar-transfer-cover.svg?v=official-logo-20261224","تحويل مباشر"):"");
     gamesSection.hidden=!(showRoblox||showTelegram||showTikTok||showMadar);
     q("#llCatalogEmpty").hidden=showRoblox||showTelegram||showTikTok||showMadar||showSubscriptions;
     if(games===lastCatalog)return;

@@ -100,7 +100,7 @@
       root.querySelector("[data-psn-count]").textContent = regionProducts.filter(p=>p.available).length+" باقة متوفرة";
       for (const product of regionProducts) {
         const b = el('button','psn-product');
-        b.type = 'button'; b.disabled = !product.sales_enabled; b.dataset.favId = String(product.id);
+        b.type = 'button'; b.disabled = !(product.sales_enabled||product.wait_for_funds); b.dataset.favId = String(product.id);
         const art = el('span','psn-product-art');
         const photo=el('img','psn-package-image'); photo.src=cardArt; photo.alt='بطاقة بلايستيشن'; photo.loading='lazy'; photo.decoding='async';
         art.append(photo,el('span','psn-product-country',countryFlag(selectedRegion)));
@@ -110,16 +110,16 @@
         const stock=el('small','ll-stock-state',product.available?'متوفر':'غير متوفر');
         stock.dataset.available=String(product.available);
         meta.append(el('span','psn-price',money(product.price)),stock);
-        detail.append(el('strong','',product.name),meta,el('span','psn-buy',product.sales_enabled?'شراء الآن':'قيد التجهيز'));
+        detail.append(el('strong','',product.name),meta,el('span','psn-buy',product.sales_enabled?'شراء الآن':product.wait_for_funds?'اطلب الآن':'قيد التجهيز'));
         b.append(art,detail);
-        if (product.sales_enabled) b.onclick = () => {if(typeof window.openPrimeCardPlayStationCheckout==='function')window.openPrimeCardPlayStationCheckout(product.id);};
+        if (product.sales_enabled||product.wait_for_funds) b.onclick = () => {if(typeof window.openPrimeCardPlayStationCheckout==='function')window.openPrimeCardPlayStationCheckout(product.id);};
         items.append(b);
       }
     }
     const status = root.querySelector('.psn-status');
     if (!entries.length) status.textContent = 'بطاقات PlayStation قيد التحديث لدى المورد. لا يمكن الشراء قبل تأكيد السعر والتوفر.';
     else if (!filtered.length || (selectedRegion && !filtered.some(p=>p.region===selectedRegion))) status.textContent = 'لا توجد باقات مطابقة للبحث حاليًا.';
-    else if(!filtered.some(p=>p.sales_enabled))status.textContent='البطاقات معروضة بأسعارها الحالية. الشراء يتاح عند توفر رصيد المورد.';
+    else if(!filtered.some(p=>p.sales_enabled))status.textContent=filtered.some(p=>p.wait_for_funds)?'يمكنك الطلب الآن؛ التنفيذ عند تجهيز رصيد المورد. إذا لم يبدأ خلال 30 دقيقة يُعاد المبلغ لمحفظتك.':'البطاقات معروضة بأسعارها الحالية. الشراء يتاح عند توفر رصيد المورد.';
     else status.textContent = '';
   }
   async function reload(quiet = false) {
@@ -132,12 +132,12 @@
       const {data,error} = await api.rpc('primecard_catalog').abortSignal(controller.signal);
       if (seq!==requestSeq || root.hidden) return;
       if (error) throw error;
-      entries=(Array.isArray(data)?data:[]).filter(p=>p.category==='playstation-codes'&&p.delivery_type==='codes'&&Number(p.price_libyana)>0&&/^playstation-[a-z]{2}-\d+$/.test(p.sku)).map(p=>{
+      entries=(Array.isArray(data)?data:[]).filter(p=>p.category==='playstation-codes'&&p.delivery_type==='codes'&&Number(p.price_libyana)>0&&/^playstation-[a-z]{2}(?:-usd)?-\d+$/.test(p.sku)).map(p=>{
         const key=p.sku.split('-')[1],meta=regionMeta[key];
-        return meta?{id:p.sku,region:meta[0],name:p.amount+' '+meta[1],amount:Number(p.amount),price:p.price_libyana,available:true,sales_enabled:p.sales_enabled===true}:null;
+        return meta?{id:p.sku,region:meta[0],name:p.amount+' '+(p.sku.includes('-usd-')?'USD':meta[1]),amount:Number(p.amount),price:p.price_libyana,available:true,sales_enabled:p.sales_enabled===true,wait_for_funds:p.wait_for_funds===true}:null;
       }).filter(Boolean).sort((a,b)=>a.amount-b.amount);
       draw();
-      if(entries.length&&!entries.some(p=>p.sales_enabled))root.querySelector('.psn-status').textContent='البطاقات معروضة بأسعارها الحالية. الشراء يتاح عند توفر رصيد المورد.';
+      
     } catch (_) {
       if (seq===requestSeq && !root.hidden) root.querySelector('.psn-status').textContent = 'تعذّر الاتصال بخدمة بطاقات PlayStation. أعد فتح القسم بعد قليل.';
     } finally {

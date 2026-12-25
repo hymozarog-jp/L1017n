@@ -153,6 +153,7 @@
         else notify("قسم أكواد روبلوكس غير جاهز حاليًا.");
         return;
       }
+      if(key==="psn"){if(typeof window.openPsnStore==="function")window.openPsnStore();else notify("قسم بلايستيشن غير جاهز حاليًا.");return;}
       if(key==="telegram"){
         if(typeof window.openPrimeCardTelegramPage==="function")window.openPrimeCardTelegramPage();
         else notify("باقات تيليجرام قيد التجهيز حالياً.");
@@ -246,13 +247,15 @@
     const showRoblox=SHOP_SECTIONS.some(matchesSection);
     const showTelegram=includesFilter("games")&&(!query||normalize("تيليجرام تلغرام تلقرام تليجرام telegram premium stars نجوم اشتراك").includes(query));
     const showTikTok=includesFilter("games")&&(!query||normalize("تيك توك تيكتوك tiktok coins عملات").includes(query));
+    const showPsn=includesFilter("games")&&(!query||normalize("بلايستيشن بلاي ستيشن بليستيشن بلاستيشن playstation psn ps5 كروت بطاقات سوني").includes(query));
     const showMadar=includesFilter("games")&&(!query||normalize("المدار مدار madar almadar رصيد تحويل شحن ليبيانا").includes(query));
     const games=(showRoblox?robloxParentCard():"")
       +(showTelegram?socialParentCard("telegram","تيليجرام","telegram-reference-cover.svg","قسمان"):"")
       +(showTikTok?socialParentCard("tiktok","تيك توك","tiktok-reference-cover.svg","تسليم يدوي"):"")
+      +(showPsn?socialParentCard("psn","بلايستيشن","game-covers/psn-user-card.webp","14 قسمًا"):"")
       +(showMadar?socialParentCard("madar-transfer","رصيد المدار","madar-transfer-cover.svg?v=official-logo-20261224","تحويل مباشر"):"");
-    gamesSection.hidden=!(showRoblox||showTelegram||showTikTok||showMadar);
-    q("#llCatalogEmpty").hidden=showRoblox||showTelegram||showTikTok||showMadar||showSubscriptions;
+    gamesSection.hidden=!(showRoblox||showTelegram||showTikTok||showPsn||showMadar);
+    q("#llCatalogEmpty").hidden=showRoblox||showTelegram||showTikTok||showPsn||showMadar||showSubscriptions;
     if(games===lastCatalog)return;
     lastCatalog=games;
     root.innerHTML=games;

@@ -1,21 +1,22 @@
-/* L1017n PlayStation cards from the server-verified OMNEX catalog. */
+/* L1017n PlayStation cards from the server-verified Prime Card catalog. */
 (function () {
   'use strict';
   const db = () => typeof supabaseClient !== 'undefined' ? supabaseClient : null;
-  const supportedRegions = ['أمريكا', 'السعودية', 'الإمارات'];
+  const regionMeta={us:['أمريكا','USD','🇺🇸'],sa:['السعودية','SAR','🇸🇦'],ae:['الإمارات','AED','🇦🇪'],tr:['تركيا','TRY','🇹🇷'],gb:['المملكة المتحدة','GBP','🇬🇧'],fr:['فرنسا','EUR','🇫🇷'],kw:['الكويت','USD','🇰🇼'],qa:['قطر','USD','🇶🇦'],bh:['البحرين','USD','🇧🇭'],om:['عُمان','USD','🇴🇲'],lb:['لبنان','USD','🇱🇧'],ca:['كندا','CAD','🇨🇦'],in:['الهند','INR','🇮🇳'],pl:['بولندا','PLN','🇵🇱']};
+  const supportedRegions=Object.values(regionMeta).map(x=>x[0]);
   let root, entries = [], selectedRegion = null, regionScroll = 0, requestSeq = 0;
   const el = (tag, cls, label) => { const n = document.createElement(tag); if (cls) n.className = cls; if (label !== undefined) n.textContent = label; return n; };
-  const cardArt = 'game-covers/packages/psn.webp';
+  const cardArt = 'game-covers/psn-user-card.webp';
   const money = v => Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v).toFixed(2) + ' د.ل' : 'السعر غير متاح';
   const flags = [['أمريك','🇺🇸'],['USA','🇺🇸'],['US','🇺🇸'],['سعود','🇸🇦'],['SA','🇸🇦'],['إمارات','🇦🇪'],['AE','🇦🇪'],['تركي','🇹🇷'],['TR','🇹🇷'],['بريطان','🇬🇧'],['UK','🇬🇧'],['GB','🇬🇧'],['كويت','🇰🇼'],['قطر','🇶🇦'],['بحرين','🇧🇭'],['كند','🇨🇦'],['ألمان','🇩🇪'],['فرنس','🇫🇷'],['أسترال','🇦🇺'],['يابان','🇯🇵']];
-  function countryFlag(label) { const s = String(label || '').trim(); return flags.find(([key]) => (key.length < 3 ? s.toUpperCase() === key : s.toLowerCase().includes(key.toLowerCase())))?.[1] || '🎮'; }
+  function countryFlag(label){return Object.values(regionMeta).find(x=>x[0]===label)?.[2]||'🎮';}
   function mount() {
     if (root) return;
     root = el('section', 'psn-screen');
     root.id = 'psnStoreScreen';
     root.dir = 'rtl'; root.hidden = true;
     root.setAttribute('role','dialog'); root.setAttribute('aria-modal','true'); root.setAttribute('aria-label','بطاقات بلايستيشن');
-    root.innerHTML = '<div class="psn-wrap"><header class="psn-head"><button type="button" class="psn-back" aria-label="رجوع">→</button><div><p class="psn-eyebrow">PLAYSTATION STORE</p><h1 class="psn-title">بطاقات بلايستيشن</h1><p class="psn-sub">أكواد أصلية · اختر دولة حسابك قبل الشراء</p></div><span class="psn-mark"><img src="game-covers/packages/psn.webp" alt="" aria-hidden="true"></span></header><p class="psn-region-warning">مهم: البطاقة تعمل فقط مع دولة حساب PlayStation المطابقة. تأكد من الريجن قبل تأكيد الطلب.</p><div class="psn-tools" hidden aria-hidden="true"><input class="psn-search" type="hidden" value=""><input class="psn-only" type="checkbox" hidden></div><p class="psn-status" role="status" aria-live="polite">جاري تحميل بطاقات المورد…</p><div class="psn-regions"></div><div class="psn-list" hidden><h2 class="psn-region-title"></h2><small class="ll-stock-count ll-list-count" data-psn-count></small><div class="psn-products"></div></div><p class="psn-foot">الأسعار بالدينار الليبي. يُراجع السعر والمخزون مباشرة عند الشراء. الكود يظهر في طلباتي بعد تسليم المورد.</p></div>';
+    root.innerHTML = '<div class="psn-wrap"><header class="psn-head"><button type="button" class="psn-back" aria-label="رجوع">→</button><div><p class="psn-eyebrow">PLAYSTATION STORE</p><h1 class="psn-title">بطاقات بلايستيشن</h1><p class="psn-sub">اختر دولة حسابك · الدفع برصيد ليبيانا</p></div><span class="psn-mark"><img src="game-covers/psn-user-card.webp" alt="" aria-hidden="true"></span></header><p class="psn-region-warning">مهم: البطاقة تعمل فقط مع دولة حساب PlayStation المطابقة. تأكد من الريجن قبل تأكيد الطلب.</p><div class="psn-tools" hidden aria-hidden="true"><input class="psn-search" type="hidden" value=""><input class="psn-only" type="checkbox" hidden></div><p class="psn-status" role="status" aria-live="polite">جاري تحميل بطاقات المورد…</p><div class="psn-regions"></div><div class="psn-list" hidden><h2 class="psn-region-title"></h2><small class="ll-stock-count ll-list-count" data-psn-count></small><div class="psn-products"></div></div><p class="psn-foot">الأسعار بالدينار الليبي. يُراجع السعر والمخزون مباشرة عند الشراء. الكود يظهر في طلباتي بعد تسليم المورد.</p></div>';
     document.body.append(root);
     root.querySelector('.psn-back').onclick = goBack;
     root.querySelector('.psn-search').oninput = draw;
@@ -55,7 +56,7 @@
     root.hidden = true;
     document.body.classList.remove('psn-open');
     requestSeq++;
-    document.querySelector('[data-game-open="psn"]')?.focus({preventScroll:true});
+    document.querySelector('[data-ll-game="psn"], [data-game-open="psn"]')?.focus({preventScroll:true});
   }
   function draw() {
     if (!root || root.hidden) return;
@@ -99,7 +100,7 @@
       root.querySelector("[data-psn-count]").textContent = regionProducts.filter(p=>p.available).length+" باقة متوفرة";
       for (const product of regionProducts) {
         const b = el('button','psn-product');
-        b.type = 'button'; b.disabled = !product.available; b.dataset.favId = String(product.id || product.name || "");
+        b.type = 'button'; b.disabled = !product.sales_enabled; b.dataset.favId = String(product.id);
         const art = el('span','psn-product-art');
         const photo=el('img','psn-package-image'); photo.src=cardArt; photo.alt='بطاقة بلايستيشن'; photo.loading='lazy'; photo.decoding='async';
         art.append(photo,el('span','psn-product-country',countryFlag(selectedRegion)));
@@ -109,18 +110,16 @@
         const stock=el('small','ll-stock-state',product.available?'متوفر':'غير متوفر');
         stock.dataset.available=String(product.available);
         meta.append(el('span','psn-price',money(product.price)),stock);
-        detail.append(el('strong','',product.name),meta,el('span','psn-buy',product.available?'شراء الآن':'غير متوفر'));
+        detail.append(el('strong','',product.name),meta,el('span','psn-buy',product.sales_enabled?'شراء الآن':'قيد التجهيز'));
         b.append(art,detail);
-        if (product.available) b.onclick = () => {
-          if (typeof window.openOmnexProductCheckout !== 'function') return;
-          window.openOmnexProductCheckout({...product,game:'psn'});
-        };
+        if (product.sales_enabled) b.onclick = () => {if(typeof window.openPrimeCardPlayStationCheckout==='function')window.openPrimeCardPlayStationCheckout(product.id);};
         items.append(b);
       }
     }
     const status = root.querySelector('.psn-status');
     if (!entries.length) status.textContent = 'بطاقات PlayStation قيد التحديث لدى المورد. لا يمكن الشراء قبل تأكيد السعر والتوفر.';
     else if (!filtered.length || (selectedRegion && !filtered.some(p=>p.region===selectedRegion))) status.textContent = 'لا توجد باقات مطابقة للبحث حاليًا.';
+    else if(!filtered.some(p=>p.sales_enabled))status.textContent='البطاقات معروضة بأسعارها الحالية. الشراء يتاح عند توفر رصيد المورد.';
     else status.textContent = '';
   }
   async function reload(quiet = false) {
@@ -130,16 +129,15 @@
     const controller = new AbortController();
     const deadline = setTimeout(() => controller.abort(), 8000);
     try {
-      const {data,error} = await api.rpc('get_public_omnex_psn_catalog').abortSignal(controller.signal);
+      const {data,error} = await api.rpc('primecard_catalog').abortSignal(controller.signal);
       if (seq!==requestSeq || root.hidden) return;
       if (error) throw error;
-      entries = (data?.products || []).filter(p =>
-        /^[a-f0-9]{32}$/.test(String(p.id || '')) && typeof p.name === 'string'
-      ).map(p=>({id:p.id,name:p.name,region:String(p.region||'').trim(),
-        price:p.price,available:p.available===true}))
-        .filter(product => supportedRegions.includes(product.region));
+      entries=(Array.isArray(data)?data:[]).filter(p=>p.category==='playstation-codes'&&p.delivery_type==='codes'&&Number(p.price_libyana)>0&&/^playstation-[a-z]{2}-\d+$/.test(p.sku)).map(p=>{
+        const key=p.sku.split('-')[1],meta=regionMeta[key];
+        return meta?{id:p.sku,region:meta[0],name:p.amount+' '+meta[1],amount:Number(p.amount),price:p.price_libyana,available:true,sales_enabled:p.sales_enabled===true}:null;
+      }).filter(Boolean).sort((a,b)=>a.amount-b.amount);
       draw();
-      if (!data?.enabled) root.querySelector('.psn-status').textContent = 'شراء البطاقات متوقف مؤقتًا.';
+      if(entries.length&&!entries.some(p=>p.sales_enabled))root.querySelector('.psn-status').textContent='البطاقات معروضة بأسعارها الحالية. الشراء يتاح عند توفر رصيد المورد.';
     } catch (_) {
       if (seq===requestSeq && !root.hidden) root.querySelector('.psn-status').textContent = 'تعذّر الاتصال بخدمة بطاقات PlayStation. أعد فتح القسم بعد قليل.';
     } finally {

@@ -3,9 +3,11 @@
 const client=()=>typeof supabaseClient!=='undefined'?supabaseClient:null;
 const byId=id=>document.getElementById(id);
 const el=(tag,cls,text)=>{let x=document.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=text;return x;};
-const labels={'roblox-codes':'أكواد روبلوكس','telegram-stars':'نجوم تيليجرام','telegram-premium':'تيليجرام Premium','subscriptions':'اشتراكات رقمية'};
+const labels={'roblox-codes':'أكواد روبلوكس','telegram-stars':'نجوم تيليجرام','telegram-premium':'تيليجرام Premium','subscriptions':'اشتراكات رقمية','playstation-codes':'بطاقات بلايستيشن'};
 const pic={'roblox-codes':'◇','telegram-stars':'★','telegram-premium':'✦','subscriptions':'▶'};
-const amount=p=>p.category==='roblox-codes'?p.amount+' Robux':p.category==='telegram-stars'?p.amount+' نجمة':p.amount+' شهر';
+const psRegions={us:['أمريكا','USD'],sa:['السعودية','SAR'],ae:['الإمارات','AED'],bh:['البحرين','USD'],fr:['فرنسا','EUR'],kw:['الكويت','USD'],lb:['لبنان','USD'],om:['عُمان','USD'],qa:['قطر','USD'],tr:['تركيا','TRY'],gb:['المملكة المتحدة','GBP'],ca:['كندا','CAD'],in:['الهند','INR'],pl:['بولندا','PLN']};
+const psDescription=p=>{const k=String(p.sku).split('-')[1],r=psRegions[k];return r?p.amount+' '+r[1]+' · '+r[0]:'بطاقة بلايستيشن';};
+const amount=p=>p.category==='playstation-codes'?psDescription(p):p.category==='roblox-codes'?p.amount+' Robux':p.category==='telegram-stars'?p.amount+' نجمة':p.amount+' شهر';
 const money=n=>Number(n).toFixed(3)+' د.ل';
 function starArtwork(container){const im=el('img');im.src='telegram-stars-art.svg?v=20261224';im.alt='نجوم تيليجرام';im.decoding='async';im.style.cssText='display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit;';container.replaceChildren(im);return container;}
 let current=[],mounted=false,dialog=null,pending=false,refreshing=false,receiptTimer=0,telegramPage=null,telegramCategory='telegram-stars';
@@ -90,6 +92,11 @@ window.openPrimeCardCodeCheckout=function(sku){
  if(!p){refresh();return;}
  return checkout(p);
 };
+window.openPrimeCardPlayStationCheckout=async function(sku){
+ await refresh();const p=current.find(p=>p.category==='playstation-codes'&&p.sku===sku);
+ if(!p||p.sales_enabled!==true){showDialogMessage('الشراء غير متاح حاليًا. لم يُخصم أي رصيد.');return;}
+ return checkout(p);
+};
 window.openPrimeCardTelegramPage=function(){
  if(telegramPage){drawTelegramPage();return;}
  telegramCategory='telegram-stars';telegramPage=el('section','pc-telegram-page');telegramPage.id='pcTelegramPage';telegramPage.dir='rtl';telegramPage.setAttribute('role','dialog');telegramPage.setAttribute('aria-modal','true');telegramPage.setAttribute('aria-label','باقات تيليجرام');document.body.append(telegramPage);document.body.classList.add('pc-telegram-open');drawTelegramPage();refresh().then(()=>{if(telegramPage)drawTelegramPage();});
@@ -101,10 +108,10 @@ async function checkout(p){
  const sess=await c.auth.getSession();const uid=sess?.data?.session?.user?.id;
  if(!uid){const f=byId('authModal')||document.querySelector('[data-view="account"]');if(f?.click)f.click();showDialogMessage('سجّل دخولك ثم ارجع لاختيار الباقة.');return;}
  close();dialog=el('div','pc-overlay');dialog.setAttribute('dir','rtl');const card=el('div','pc-dialog');card.setAttribute('role','dialog');card.setAttribute('aria-modal','true');
- const back=el('button','pc-close','رجوع');back.type='button';back.onclick=close;card.append(back,el('h2','',labels[p.category]),el('p','pc-amount',amount(p)),el('strong','pc-price',money(p.price_libyana)),el('p','pc-note','الدفع من محفظة ليبيانا. لا نطلب كلمة مرور أو رمز تحقق.'));
+ const back=el('button','pc-close','رجوع');back.type='button';back.onclick=close;card.append(back,el('h2','',labels[p.category]),el('p','pc-amount',amount(p)),el('strong','pc-price',money(p.price_libyana)),el('p','pc-note',p.category==='playstation-codes'?'الدفع من محفظة ليبيانا فقط. يجب مطابقة دولة البطاقة مع دولة حسابك.':'الدفع من محفظة ليبيانا. لا نطلب كلمة مرور أو رمز تحقق.'));
  let input=null;
  if(p.delivery_type==='telegram'){const l=el('label','','اسم مستخدم تيليجرام');input=el('input','pc-input');input.placeholder='@username';input.autocapitalize='none';input.autocomplete='off';input.dir='ltr';l.append(input);card.append(l);}
- const consent=el('label','pc-consent');const check=el('input');check.type='checkbox';consent.append(check,el('span','',p.delivery_type==='telegram'?'أوافق على إرسال اسم مستخدم تيليجرام الذي كتبته إلى المورّد لتنفيذ الطلب.':'أوافق على شراء الكود الرقمي واستلامه في طلباتي.'));card.append(consent);
+ const consent=el('label','pc-consent');const check=el('input');check.type='checkbox';consent.append(check,el('span','',p.delivery_type==='telegram'?'أوافق على إرسال اسم مستخدم تيليجرام الذي كتبته إلى المورّد لتنفيذ الطلب.':p.category==='playstation-codes'?'أؤكد مطابقة دولة حساب PlayStation للبطاقة، وأوافق على استلام الكود في طلباتي.':'أوافق على شراء الكود الرقمي واستلامه في طلباتي.'));card.append(consent);
  const msg=el('p','pc-status','');msg.setAttribute('aria-live','polite');const btn=el('button','pc-buy','تأكيد الشراء');btn.type='button';btn.disabled=true;
  check.onchange=()=>btn.disabled=!check.checked;
  btn.onclick=async()=>{if(pending||!check.checked)return;
@@ -131,7 +138,7 @@ async function receipts(){
  const owner=sess.data.session.user.id;const items=await rpc('primecard_my_receipts');const nowSession=await c.auth.getSession();if(nowSession?.data?.session?.user?.id!==owner){root.hidden=true;root.replaceChildren();return;}if(!Array.isArray(items))return;
  root.replaceChildren();root.hidden=!items.length;if(!items.length)return;
  root.append(el('h2','pc-heading','طلبات المنتجات الرقمية'));
- for(const p of items){const box=el('article','pc-receipt');const status=({queued:'قيد الانتظار',submitting:'قيد التنفيذ',processing:'قيد التنفيذ',uncertain:'قيد التحقق',completed:'تم التنفيذ',refunded:'تم إرجاع الرصيد'})[p.state]||'قيد التحقق';box.append(el('strong','',p.sku),el('span','pc-status',status));
+ for(const p of items){const box=el('article','pc-receipt');const status=({queued:'قيد الانتظار',submitting:'قيد التنفيذ',processing:'قيد التنفيذ',uncertain:'قيد التحقق',completed:'تم التنفيذ',refunded:'تم إرجاع الرصيد'})[p.state]||'قيد التحقق';const psMatch=String(p.sku).match(/^playstation-([a-z]{2})-(\d+)$/);const title=psMatch&&psRegions[psMatch[1]]?'بلايستيشن · '+psRegions[psMatch[1]][0]+' · '+psMatch[2]+' '+psRegions[psMatch[1]][1]:p.sku;box.append(el('strong','',title),el('span','pc-status',status));
  if(p.state==='completed'&&Array.isArray(p.codes)){for(const code of p.codes){if(typeof code!=='string')continue;const row=el('div','pc-code'),field=el('code','',code),b=el('button','pc-close','نسخ');b.onclick=async()=>{try{await navigator.clipboard.writeText(code);b.textContent='تم النسخ';}catch{b.textContent='حدد الكود للنسخ';}};row.append(field,b);box.append(row);}}
  root.append(box);}
  }catch{root.hidden=true;root.replaceChildren();}

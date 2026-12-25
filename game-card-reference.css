@@ -97,3 +97,35 @@ html body.l1017-live-ui #llLanding #llGamesSection .ll-game-section-count svg {
   display:block!important;flex:none!important;width:1.1em!important;height:1.1em!important;
   color:inherit!important;fill:currentColor!important;
 }
+
+/* Match the two new covers to Roblox on iPhone. The gold edge appears only below the artwork. */
+html body.l1017-live-ui #llLanding #llGamesSection .ll-game-section-link:is([data-ll-game="tiktok"],[data-ll-game="psn"]) .ll-game-section-art {
+  position:relative!important;transform:none!important;transition:none!important;
+  overflow:hidden!important;margin:0!important;box-shadow:none!important;
+}
+html body.l1017-live-ui #llLanding #llGamesSection .ll-game-section-link[data-ll-game="tiktok"] .ll-game-section-art {
+  background:linear-gradient(180deg,#17151f 0%,#17151f 10%,#ffd34a 10%,#ffbc05 100%)!important;
+}
+html body.l1017-live-ui #llLanding #llGamesSection .ll-game-section-link[data-ll-game="tiktok"] .ll-game-section-art img {
+  background:#17151f!important;display:block!important;
+}
+html body.l1017-live-ui #llLanding #llGamesSection .ll-game-section-link[data-ll-game="psn"] .ll-game-section-art {
+  background:linear-gradient(180deg,#1b438f 0%,#1b438f 10%,#ffd34a 10%,#ffbc05 100%)!important;
+}
+/* Crop the decorative phone outline from the existing PlayStation cover into a clean blue artwork tile. */
+html body.l1017-live-ui #llLanding #llGamesSection .ll-game-section-link[data-ll-game="psn"] .ll-game-section-art::before {
+  content:""!important;display:block!important;position:absolute!important;inset:0 0 auto!important;
+  width:100%!important;height:88%!important;box-sizing:border-box!important;
+  background:#1b438f url("game-covers/psn-user-card.webp") no-repeat center 60% / 124% auto!important;
+  border-radius:clamp(14px,3.7vw,22px)!important;box-shadow:0 5px 10px #0003!important;
+  pointer-events:none!important;
+}
+html body.l1017-live-ui #llLanding #llGamesSection .ll-game-section-link[data-ll-game="psn"] .ll-game-section-art img {
+  opacity:0!important;box-shadow:none!important;pointer-events:none!important;
+}
+html body.l1017-live-ui #llLanding #llGamesSection .ll-game-section-link:is([data-ll-game="tiktok"],[data-ll-game="psn"]) .ll-game-section-details {
+  margin:0!important;transform:none!important;
+}
+html body.l1017-live-ui #llLanding #llGamesSection .ll-game-section-link:is([data-ll-game="tiktok"],[data-ll-game="psn"]).gb-async-busy::after {
+  display:none!important;content:none!important;
+}

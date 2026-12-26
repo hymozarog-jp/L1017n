@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" role="img" aria-label="TikTok coins">
+<defs>
+<linearGradient id="bg" x2="1" y2="1"><stop stop-color="#171729"/><stop offset=".58" stop-color="#211a38"/><stop offset="1" stop-color="#12151f"/></linearGradient>
+<radialGradient id="glow"><stop stop-color="#b476fa" stop-opacity=".4"/><stop offset="1" stop-color="#b476fa" stop-opacity="0"/></radialGradient>
+<linearGradient id="gold" x1=".12" y1=".08" x2=".85" y2=".95"><stop stop-color="#fff3ad"/><stop offset=".32" stop-color="#ffd76c"/><stop offset=".73" stop-color="#e3a12e"/><stop offset="1" stop-color="#ffdc7a"/></linearGradient>
+<linearGradient id="rim" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="#fff7bf"/><stop offset=".45" stop-color="#ffcf60"/><stop offset="1" stop-color="#a96a19"/></linearGradient>
+<path id="note" d="M4-48h17c2 17 12 28 30 30v17c-12 0-23-4-30-10v37c0 19-14 33-34 33-19 0-33-14-33-32C-46 9-32-5-13-5l9 1v19c-3-2-6-2-10-2-8 0-14 5-14 14s6 14 14 14c10 0 18-7 18-19Z"/>
+<g id="coin"><ellipse cx="9" cy="11" rx="91" ry="92" fill="#a76a20"/><circle r="92" fill="url(#rim)" stroke="#ffda70" stroke-width="2"/><circle r="77" fill="url(#gold)" stroke="#c58a28" stroke-width="2"/><circle r="68" fill="none" stroke="#fff0a2" stroke-opacity=".7" stroke-width="1.5"/><use href="#note" transform="translate(-3 -3) scale(.92)" fill="#25f4ee"/><use href="#note" transform="translate(3 2) scale(.92)" fill="#fe2c55"/><use href="#note" transform="scale(.92)" fill="#201c24"/></g>
+</defs>
+<rect width="640" height="360" rx="28" fill="url(#bg)"/><ellipse cx="312" cy="177" rx="280" ry="190" fill="url(#glow)"/>
+<g fill="none" stroke-width="2" opacity=".33"><ellipse cx="320" cy="270" rx="228" ry="54" stroke="#25f4ee"/><ellipse cx="320" cy="267" rx="195" ry="39" stroke="#fe2c55"/></g>
+<g opacity=".83"><use href="#coin" transform="translate(194 180) rotate(-20) scale(.72)"/><use href="#coin" transform="translate(441 170) rotate(18) scale(.72)"/></g>
+<ellipse cx="318" cy="288" rx="125" ry="17" fill="#06050c" opacity=".56"/><use href="#coin" transform="translate(319 172) rotate(-7) scale(1.17)"/>
+<g fill="#fff0a1"><path d="M138 57l3 11 11 3-11 3-3 11-3-11-11-3 11-3Z"/><path d="M516 90l4 16 16 4-16 4-4 16-4-16-16-4 16-4Z"/><path d="M478 270l2 8 8 2-8 2-2 8-2-8-8-2 8-2Z"/></g>
+<g fill="#25f4ee" opacity=".7"><circle cx="100" cy="169" r="3"/><circle cx="550" cy="205" r="4"/></g><g fill="#fe2c55" opacity=".7"><circle cx="168" cy="291" r="4"/><circle cx="422" cy="68" r="4"/></g>
+</svg>

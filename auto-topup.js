@@ -83,6 +83,8 @@
   function resetSelection(){chosen=false;currentRequest=null;currentAmount=null;stopWatcher();clearDialHandoff();closeVerifier();}
   function errorText(error){
     const t=String(error?.message||'');
+    if(/saved_libyana_phone_required/.test(t))return 'ما فيش رقم ليبيانا محفوظ ومتاح للشحن. أضف رقمك أو راجع إدارة الأرقام.';
+    if(/existing_transfer_pending/.test(t))return 'فيه طلب سابق بنفس المبلغ قيد التحقق. إذا حوّلت، لا تعاود التحويل؛ انتظر التأكيد.';
     if(/verified_libyana_phone_required/.test(t))return 'أضف رقم ليبيانا من حسابك ثم اختره للشحن.';
     if(/manual_topup_daily_limit/.test(t))return 'وصلت الحد اليومي لطلبات الشحن اليدوية. حاول غدوة أو تواصل مع الإدارة.';
     if(/invalid_sender_phone/.test(t))return 'رقم المحوّل غير صحيح. يجب أن يبدأ بـ 092 أو 094.';
@@ -417,13 +419,14 @@
         const {data,error}=await db.rpc('get_my_saved_sender_phones');
         if(run!==generation)return;
         if(error)throw error;
-        sender=(data||[]).find(item=>/^09[24][0-9]{7}$/.test(item.phone))?.phone||'';
+        sender=(data||[]).some(item=>/^09[24][0-9]{7}$/.test(item.phone)&&item.phone!==RECEIVER)?'all-saved':'';
       }
-      if(!/^09[24][0-9]{7}$/.test(sender)){
+      if(sender!=='all-saved'&&!/^09[24][0-9]{7}$/.test(sender)){
         show('warning','رقم المحوّل غير صحيح','اكتب رقم ليبيانا اللي بتحوّل منه ويبدأ بـ 092 أو 094.');
         return;
       }
-      const {data:intent,error:intentError}=await db.rpc('create_ussd_topup_intent_for_sender',{p_amount:amount,p_sender_phone:sender});
+      const allSaved=sender==='all-saved';
+      const {data:intent,error:intentError}=allSaved?await db.rpc('create_ussd_topup_intent_all_saved',{p_amount:amount}):await db.rpc('create_ussd_topup_intent_for_sender',{p_amount:amount,p_sender_phone:sender});
       if(run!==generation)return;
       if(intentError)throw intentError;
       if(!intent?.request_id)throw Error('missing_request');
@@ -443,9 +446,9 @@
       if(!area)return;
       const panel=el('div','auto-topup-transfer');
       panel.append(el('div','','المبلغ: '+amount.toFixed(2)+' د.ل'));
-      panel.append(el('div','','رقم المحوّل: '+sender));
+      panel.append(el('div','',allSaved?'رقم المحوّل: أي رقم ليبيانا محفوظ':'رقم المحوّل: '+sender));
       panel.append(el('div','auto-topup-request-id','رقم الطلب: '+intent.request_id));
-      panel.append(el('p','auto-topup-note','الطلب مربوط بالرقم والمبلغ أعلاه. لازم تحوّل من نفس الرقم بالضبط، سواء من التطبيق أو عبر زر الاتصال.'));
+      panel.append(el('p','auto-topup-note',allSaved?'حوّل المبلغ من أي رقم ليبيانا محفوظ عند تجهيز الطلب. التحقق من رسالة التحويل الفعلية يتم تلقائيًا.':'الطلب مربوط بالرقم والمبلغ أعلاه. لازم تحوّل من نفس الرقم بالضبط، سواء من التطبيق أو عبر زر الاتصال.'));
       if(intent.shared_sender)panel.append(el('p','auto-topup-note','نفّذ التحويل من الرقم المكتوب فقط. إذا كان رقم شخص آخر، لازم موافقته ومطابقة تحويله قبل شحن محفظتك.'));
       const dialHref='tel:'+codeFor(amount).replace('#','%23');
       const onDialCode=()=>{
@@ -461,7 +464,7 @@
       panel.append(code);
       const dial=el('a','btn btn-primary full-width');setIconText(dial,'phone','التحويل مباشرة');
       dial.href=dialHref;
-      dial.setAttribute('aria-label','التحويل مباشرة من رقم ليبيانا المحدّد');
+      dial.setAttribute('aria-label',allSaved?'التحويل من أي رقم ليبيانا محفوظ':'التحويل مباشرة من رقم ليبيانا المحدّد');
       dial.addEventListener('click',onDialCode);
       panel.append(dial);
       const copy=el('button','btn btn-soft full-width','نسخ الكود للتحويل من تطبيق المكالمات');

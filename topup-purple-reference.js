@@ -61,8 +61,8 @@
       '<div class="dt-remove-dialog-actions"><button type="button" class="dt-remove-cancel" autofocus>إلغاء</button><button type="button" class="dt-remove-confirm">إزالة الرقم</button></div></dialog>'+
     '<div id="dtTransferDetails" hidden>'+
     '<section class="dt-card dt-purple-form" aria-labelledby="dtPurpleTitle">'+
-      '<div class="dt-purple-form-top"><span class="dt-purple-form-icon" aria-hidden="true">'+illustration('ussd')+'</span><div class="dt-transfer-heading-copy"><h2 id="dtPurpleTitle" tabindex="-1">بيانات التحويل</h2><p>اكتب رقمك وحدّد مبلغ التحويل</p></div></div>'+
-      '<div class="dt-purple-field dt-sender-field"><label for="dtSender"><span class="dt-purple-field-icon">'+svg('user')+'</span><span>الرقم المحوّل منه</span></label><div class="dt-quick-saved" hidden><bdi dir="ltr"></bdi><span>رقم محفوظ</span><button type="button" class="dt-quick-change">تغيير</button></div><input id="dtSender" type="tel" inputmode="tel" autocomplete="off" dir="ltr" placeholder="092xxxxxxx" aria-describedby="dtSenderHint"><p id="dtSenderHint">اكتب رقم خط ليبيانا اللي بتحوّل منه، يبدأ بـ 092 أو 094.</p><div class="dt-saved-phones" hidden><div class="dt-phones-header"><strong>أرقامك المحفوظة</strong><span class="dt-phone-count"></span></div><div class="dt-phone-list" role="group" aria-label="اختر رقم التحويل"></div><div class="dt-inline-phone-add"><input class="dt-new-saved-phone" type="tel" inputmode="tel" autocomplete="off" dir="ltr" placeholder="092 أو 094" maxlength="16" aria-label="إضافة رقم ليبيانا"><button type="button" class="dt-save-phone">✓ حفظ</button></div><div class="dt-phone-actions"><button type="button" class="dt-manage-phones">إدارة الأرقام</button></div><p class="dt-phone-save-status" role="status" aria-live="polite"></p></div></div>'+
+      '<div class="dt-purple-form-top"><span class="dt-purple-form-icon" aria-hidden="true">'+illustration('ussd')+'</span><div class="dt-transfer-heading-copy"><h2 id="dtPurpleTitle" tabindex="-1">بيانات التحويل</h2><p>حدّد مبلغ التحويل واستخدم أي رقم ليبيانا محفوظ</p></div></div>'+
+      '<div class="dt-purple-field dt-sender-field"><label for="dtSender"><span class="dt-purple-field-icon">'+svg('user')+'</span><span>الرقم المحوّل منه</span></label><div class="dt-quick-saved" hidden><bdi dir="ltr"></bdi><span>رقم محفوظ</span><button type="button" class="dt-quick-change">تغيير</button></div><input id="dtSender" type="tel" inputmode="tel" autocomplete="off" dir="ltr" placeholder="092xxxxxxx" aria-describedby="dtSenderHint"><p id="dtSenderHint">اكتب رقم خط ليبيانا اللي بتحوّل منه، يبدأ بـ 092 أو 094.</p><div class="dt-saved-phones" hidden><div class="dt-phones-header"><strong>أرقامك المحفوظة</strong><span class="dt-phone-count"></span></div><div class="dt-phone-list" role="group" aria-label="الأرقام المتاحة للتحويل"></div><div class="dt-inline-phone-add"><input class="dt-new-saved-phone" type="tel" inputmode="tel" autocomplete="off" dir="ltr" placeholder="092 أو 094" maxlength="16" aria-label="إضافة رقم ليبيانا"><button type="button" class="dt-save-phone">✓ حفظ</button></div><div class="dt-phone-actions"><button type="button" class="dt-manage-phones">إدارة الأرقام</button></div><p class="dt-phone-save-status" role="status" aria-live="polite"></p></div></div>'+
       '<div class="dt-purple-field"><label for="dtAmount"><span class="dt-purple-field-icon">'+svg('coins')+'</span><span>المبلغ المحوّل</span></label><div class="dt-purple-amount"><input id="dtAmount" type="text" inputmode="numeric" autocomplete="off" dir="ltr" placeholder="مثال: 10" maxlength="5" aria-label="قيمة المبلغ بالدينار الليبي" aria-describedby="dtAmountLimit"><span>د.ل</span></div><p class="dt-amount-limit" id="dtAmountLimit">الحد الأدنى <bdi>1 د.ل</bdi>، الحد الأقصى <bdi>50 د.ل</bdi> للتحويل الواحد.</p></div>'+
       '<div class="dt-quick-amounts" role="group" aria-label="مبالغ شحن سريعة">'+
         [5,10,20,50].map(value=>'<button type="button" data-quick-amount="'+value+'" aria-pressed="false">'+value+' د.ل</button>').join('')+
@@ -73,7 +73,7 @@
         '<label for="dtUssdCode">كود ليبيانا (USSD)</label>'+
         '<div class="dt-ussd-controls"><button class="dt-ussd-copy" id="dtCopyUssd" type="button">'+svg('copy')+'<span>نسخ الكود</span></button>'+
           '<input id="dtUssdCode" type="text" dir="ltr" readonly></div>'+
-        '<p>الصق الكود في لوحة الاتصال واستخدم نفس خط ليبيانا. لو حوّلت، ما تعاودش التحويل.</p>'+
+        '<p>الصق الكود في لوحة الاتصال واستخدم أي خط ليبيانا محفوظ عندك. لو حوّلت، ما تعاودش التحويل.</p>'+
         '<p id="dtCopyFeedback" class="dt-copy-feedback" role="status" aria-atomic="true"></p>'+
       '</div>'+
     '</section>'+
@@ -137,8 +137,8 @@
   function renderPhoneList(newlySaved=""){
     phonesList.replaceChildren();
     for(const row of savedPhones.filter(row=>row.phone&&row.phone!==shopNumber())){
-      const button=document.createElement('button');
-      button.type='button';button.className='dt-phone-option';button.dataset.phone=row.phone;
+      const button=document.createElement('div');
+      button.className='dt-phone-option';button.dataset.phone=row.phone;
       const number=document.createElement('bdi');number.dir='ltr';number.textContent=row.phone;
       const badge=document.createElement('span');badge.className='dt-saved-badge'+(row.phone===newlySaved?' dt-just-saved':'');
       badge.setAttribute('title','رقم محفوظ');
@@ -146,13 +146,6 @@
       const label=document.createElement('span');label.textContent=row.primary?'أساسي · محفوظ':'محفوظ';
       badge.append(tick,label);
       button.append(number,badge);
-      button.addEventListener('click',()=>{
-        if(busy||savingPhone||!savedOwner)return;
-        sender.value=row.phone;
-        sender.dispatchEvent(new Event('input',{bubbles:true}));
-        editingSender=false;showSavedSender(row.phone);
-        syncPhoneControls();
-      });
       const line=document.createElement('div');line.className='dt-phone-row';
       const remove=document.createElement('button');remove.type='button';remove.className='dt-remove-phone';
       remove.setAttribute('aria-label','إزالة الرقم '+row.phone);remove.title='إزالة الرقم';
@@ -169,8 +162,9 @@
   function showSavedSender(phone){
     saved.querySelector('bdi').textContent=phone;
     saved.hidden=!phone||Boolean(savedOwner);
-    sender.hidden=Boolean(phone);
-    senderHint.hidden=Boolean(phone);
+    const hasSaved=savedPhones.some(row=>row.phone!==shopNumber());
+    sender.hidden=hasSaved||Boolean(phone);
+    senderHint.hidden=hasSaved||Boolean(phone);
   }
   async function loadSavedSender(newlySaved=""){
     const version=++senderRead;
@@ -199,6 +193,8 @@
       if(phone&&canPrefill()){sender.value=phone;showSavedSender(phone);}
       else if(!editingSender&&savedPhones.some(row=>row.phone===normalize(sender.value)))showSavedSender(normalize(sender.value));
       renderPhoneList(newlySaved);
+      if(candidates.length){sender.hidden=true;senderHint.hidden=true;message('حوّل من أي رقم ليبيانا محفوظ عندك، من غير اختيار رقم.','');}
+      else if(!sender.value){sender.hidden=false;senderHint.hidden=false;}
     }catch(_){/* Manual entry remains usable. */}
   }
   saved.querySelector('button').addEventListener('click',()=>{
@@ -292,7 +288,7 @@
   };
   let busy=false,prepared=null,method=null;
   const actionLabel=()=>readTransferAmount()?'حوّل':'متابعة الشحن';
-  const helperText=()=>'أكّد التحويل من شريحة ليبيانا. الرصيد ينضاف بعد التحقق من وصوله.';
+  const helperText=()=>savedPhones.some(row=>row.phone!==shopNumber())?'حوّل من أي رقم ليبيانا محفوظ عندك. الرصيد ينضاف بعد مطابقة التحويل.':'أكّد التحويل من شريحة ليبيانا. الرصيد ينضاف بعد التحقق من وصوله.';
   function readTransferAmount(){
     const raw=enteredAmount.value.trim().replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776));
     const value=Number(raw);
@@ -432,6 +428,7 @@
   }
   const shopNumber=()=>normalize(window.L1017nDirectTransfer?.receiver);
   const senderNumber=()=>{
+    if(savedPhones.some(row=>row.phone!==shopNumber()))return 'all-saved';
     const candidate=normalize(sender.value);
     const shop=shopNumber();
     return candidate&&(!shop||candidate!==shop)?candidate:'';

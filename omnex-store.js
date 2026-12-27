@@ -202,7 +202,8 @@ function productCard(product, regionLabel) {
  if(!product.primecard)card.dataset.favId = String(product.id || product.name || "");
  card.type = 'button';
  card.disabled = !product.available;
- const availability = product.available ? 'شراء الآن' : product.primecard ? 'قريباً' : 'الكمية نفدت';
+ const waiting=product.primecard?.wait_for_funds===true&&product.primecard?.sales_enabled!==true;
+ const availability = product.available ? (waiting?'اطلب الآن':'شراء الآن') : product.primecard ? 'قريباً' : 'الكمية نفدت';
  const shownPrice=product.primecard ? Number(product.price).toFixed(3)+' د.ل' : cash(product.price);
  card.setAttribute('aria-label', [product.name, regionLabel, shownPrice, availability].join('، '));
  const art = regionArtwork(regionLabel);
@@ -211,7 +212,7 @@ function productCard(product, regionLabel) {
  // Preview-only Prime Card codes are visible but remain truly disabled for checkout.
  const isPreview=!!product.primecard&&!product.available;
  if(isPreview)card.classList.add('pc-global-code-preview');
- const stock=make('small','ll-stock-state',product.available?'متوفر':isPreview?'معاينة':'غير متوفر');
+ const stock=make('small','ll-stock-state',product.available?(waiting?'بانتظار التنفيذ':'متوفر'):isPreview?'معاينة':'غير متوفر');
  stock.dataset.available=isPreview?'preview':String(product.available);
  const meta=make('span','ll-pack-meta');
  meta.append(make('b','ox-product-price',shownPrice),stock);
@@ -269,9 +270,9 @@ window.openRobloxCodesPage = async function(root) {
   const matches = activeRegion.items.filter(product =>
    (!inStock.checked || product.available) && product.name.toLowerCase().includes(query)
   );
-  count.textContent = activeRegion.key==='primecard-global'&&!matches.some(product=>product.available) ? matches.length+' باقة • قريباً' : matches.filter(product=>product.available).length+' باقة متوفرة';
+  count.textContent = activeRegion.key==='primecard-global'&&!matches.some(product=>product.available) ? matches.length+' باقة • قريباً' : matches.filter(product=>product.available).length+(activeRegion.key==='primecard-global'&&matches.some(product=>product.primecard?.wait_for_funds&&!product.primecard?.sales_enabled)?' باقة قابلة للطلب':' باقة متوفرة');
   grid.replaceChildren(...matches.slice(0, limit).map(product => productCard(product, activeRegion.label)));
-  status.textContent = matches.length ? (activeRegion.key==='primecard-global'&&!matches.some(product=>product.available)?'الباقات للمعاينة حالياً؛ الشراء غير مفعّل.':'') : 'لا توجد باقات تطابق اختيارك.';
+  status.textContent = matches.length ? (activeRegion.key==='primecard-global'?(matches.some(product=>product.primecard?.wait_for_funds&&!product.primecard?.sales_enabled)?'الطلب متاح الآن؛ التنفيذ عند تجهيز الرصيد أو استرداد تلقائي خلال 30 دقيقة إذا لم يبدأ.':!matches.some(product=>product.available)?'الباقات للمعاينة حالياً؛ الشراء غير مفعّل.':''):'') : 'لا توجد باقات تطابق اختيارك.';
   more.hidden = matches.length <= limit;
  }
 
@@ -325,7 +326,7 @@ window.openRobloxCodesPage = async function(root) {
    if (!groups.has(key)) groups.set(key, {key, label, items: []});
    groups.get(key).items.push(product);
   }
-  const globalItems=newCatalog.filter(p=>p.category==='roblox-codes'&&p.delivery_type==='codes'&&typeof p.sku==='string'&&/^roblox-code-\d+$/.test(p.sku)&&Number(p.price_libyana)>0&&Number(p.amount)>0).map(p=>({name:Number(p.amount)+' Robux',price:Number(p.price_libyana),available:p.sales_enabled===true,primecard:p}));
+  const globalItems=newCatalog.filter(p=>p.category==='roblox-codes'&&p.delivery_type==='codes'&&typeof p.sku==='string'&&/^roblox-code-\d+$/.test(p.sku)&&Number(p.price_libyana)>0&&Number(p.amount)>0).map(p=>({name:Number(p.amount)+' Robux',price:Number(p.price_libyana),available:p.sales_enabled===true||p.wait_for_funds===true,primecard:p}));
   if(globalItems.length)groups.set('primecard-global',{key:'primecard-global',label:regionLabels.get('primecard-global'),items:globalItems});
   menu.replaceChildren();
   for (const key of regionLabels.keys()) {
@@ -335,7 +336,7 @@ window.openRobloxCodesPage = async function(root) {
    const button = make('button', 'ox-region-card');
    button.type = 'button';
    const info = make('span', 'ox-region-info');
-   info.append(make('strong', '', region.label), make('small', 'll-stock-count', region.key==='primecard-global'&&count===0?region.items.length+' باقة • قريباً':count+' باقة متوفرة'));
+   info.append(make('strong', '', region.label), make('small', 'll-stock-count', region.key==='primecard-global'&&count===0?region.items.length+' باقة • قريباً':count+(region.key==='primecard-global'&&region.items.some(product=>product.primecard?.wait_for_funds&&!product.primecard?.sales_enabled)?' باقة قابلة للطلب':' باقة متوفرة')));
    const arrow = make('span', 'ox-region-arrow');
    arrow.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 6-6 6 6 6"/></svg>';
    arrow.setAttribute('aria-hidden', 'true');

@@ -87,9 +87,9 @@ function drawTelegramPage(){
  telegramPage.append(header,hero,tabs,el('h2','pc-heading',labels[telegramCategory]),grid);
  if(products.length&&!products.some(p=>p.sales_enabled===true))telegramPage.append(el('p','pc-note pc-telegram-preview-note',products.some(p=>p.wait_for_funds===true)?'يمكنك الطلب الآن؛ التنفيذ عند تجهيز الرصيد.':'الشراء غير متوفر حالياً؛ يمكنك التحقق من حسابك.'));
 }
-window.openPrimeCardCodeCheckout=function(sku){
- const p=current.find(p=>p.category==='roblox-codes'&&p.sku===sku&&p.sales_enabled===true);
- if(!p){refresh();return;}
+window.openPrimeCardCodeCheckout=async function(sku){
+ let p;try{const list=await rpc('primecard_catalog');p=Array.isArray(list)?list.find(p=>p.category==='roblox-codes'&&p.sku===sku):null;}catch{}
+ if(!p||!canOrder(p)){showDialogMessage('الشراء غير متاح حاليًا. لم يُخصم أي رصيد.');return;}
  return checkout(p);
 };
 window.openPrimeCardPlayStationCheckout=async function(sku){
@@ -104,7 +104,7 @@ window.openPrimeCardTelegramPage=function(){
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&telegramPage&&!pending){if(dialog)close();else closeTelegramPage();}});
 async function checkout(p){
  if(p.delivery_type==='telegram'){telegramCheckout(p);return;}
- const waiting=p.category==='playstation-codes'&&p.wait_for_funds===true&&p.sales_enabled!==true;
+ const waiting=['playstation-codes','roblox-codes'].includes(p.category)&&p.wait_for_funds===true&&p.sales_enabled!==true;
  if(pending||(!p.sales_enabled&&!waiting))return;const c=client();if(!c)return;
  const sess=await c.auth.getSession();const uid=sess?.data?.session?.user?.id;
  if(!uid){const f=byId('authModal')||document.querySelector('[data-view="account"]');if(f?.click)f.click();showDialogMessage('سجّل دخولك ثم ارجع لاختيار الباقة.');return;}

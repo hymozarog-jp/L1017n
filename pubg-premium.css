@@ -1139,3 +1139,22 @@ html body #pubgCategoryPage.pubg-premium.pubg-inner-page .pubg-packages{grid-tem
 #pubgAccountCheckoutOverlay #pubgVerified{font-size:13px;color:#cfb5ff;overflow-wrap:anywhere}
 #pubgAccountCheckoutOverlay #pubgPay{background:linear-gradient(135deg,#9f75e5,#6c48bb);color:white}
 #pubgAccountCheckoutOverlay .pubg-checkout-product-image{display:block;width:92px;height:92px;object-fit:cover;border-radius:18px}
+
+/* Full-bleed PUBG package artwork, preserving each image's natural ratio. */
+html body #pubgCategoryPage.pubg-premium.pubg-inner-page .pubg-pack.pubg-pack-detailed .pubg-pack-cover{
+  position:relative!important; display:block!important; box-sizing:border-box!important;
+  width:100%!important; height:auto!important; min-height:0!important; max-height:none!important;
+  aspect-ratio:1/1!important; padding:0!important; overflow:hidden!important;
+  background:#171026!important; border-radius:12px!important;
+}
+html body #pubgCategoryPage.pubg-premium.pubg-inner-page.pubg-offers-page .pubg-pack.pubg-pack-detailed .pubg-pack-cover{
+  aspect-ratio:2/3!important;
+}
+html body #pubgCategoryPage.pubg-premium.pubg-inner-page .pubg-pack.pubg-pack-detailed .pubg-pack-cover > .pubg-uc-art,
+html body #pubgCategoryPage.pubg-premium.pubg-inner-page .pubg-pack.pubg-pack-detailed .pubg-pack-cover > .pubg-pack-cover-image{
+  display:block!important;position:absolute!important;inset:0!important;
+  width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
+  max-width:none!important;max-height:none!important;
+  margin:0!important;padding:0!important;object-fit:cover!important;object-position:center!important;
+  transform:none!important;filter:none!important;border-radius:inherit!important;animation:none!important;
+}

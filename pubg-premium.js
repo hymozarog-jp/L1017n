@@ -18,7 +18,7 @@
   let catalogReady = false;
   let catalogError = "";
   let catalogRequest = 0;
-  let omnexLive = false;
+  let primecardLive = false;
 
   function safe(value) {
     return String(value ?? "").replace(/[&<>"']/g, (char) =>
@@ -52,20 +52,11 @@
     };
     try {
       if(typeof supabaseClient==="undefined")throw new Error("خدمة المنتجات غير جاهزة");
-      // Supplier catalog comes from the server-backed read-only RPC, not direct browser calls
-      // to Omnex. No API keys, supplier purchase requests or financial writes in the browser.
-      const supplier=await supabaseClient.rpc("get_public_omnex_pubg_catalog").abortSignal(controller.signal);
+      const supplier=await supabaseClient.rpc("primecard_catalog").abortSignal(controller.signal);
       if(requestId!==catalogRequest)return;
-      if(!supplier.error && supplier.data?.enabled && Array.isArray(supplier.data.products)){
-        omnexLive=true;
-        pubgCatalog=supplier.data.products.map(p=>{
-          const match=String(p.name||"").match(/(\d[\d,.]*)\s*(?:UC|شد[ةات])/i);
-          const amount=match?Number(match[1].replace(/[,]/g,"")):0;
-          return {...p, source:"omnex", game:"pubg", amount,
-            group_name:String(p.group||p.region||""),
-            description:String(p.group||p.region||""),
-            available:p.available===true};
-        }).filter(p=>/^[a-f0-9]{32}$/i.test(String(p.id)) && Number(p.price)>0);
+      if(!supplier.error && Array.isArray(supplier.data)){
+        primecardLive=true;
+        pubgCatalog=supplier.data.filter(p=>/^pubg-(code|id|offer)-[0-9]+$/.test(p.sku)&&["pubg-codes","pubg-topup","pubg-offers"].includes(p.category)&&Number(p.price_libyana)>0).map(p=>({...p,id:p.sku,source:"primecard",name:pubgName(p),price:Number(p.price_libyana),available:p.sales_enabled===true||p.wait_for_funds===true}));
         catalogReady=true;
         refresh();return;
       }
@@ -73,7 +64,7 @@
     } catch(error) {
       if(requestId!==catalogRequest)return;
       pubgCatalog=[];
-      omnexLive=false;
+      primecardLive=false;
       catalogReady=true;
       catalogError="تعذّر الاتصال بخدمة باقات ببجي. أعد المحاولة بعد قليل.";
       console.warn("[pubg] Live catalog loading failed",error);
@@ -82,14 +73,11 @@
       clearTimeout(deadline);
     }
   }
+  function pubgName(p) {
+    return p.category==="pubg-offers"?(["pubg-offer-4980","pubg-offer-4984","pubg-offer-4987","pubg-offer-4990"].includes(p.sku)?"PUBG Prime":"PUBG Prime Plus")+" · "+p.amount+" شهر":p.amount+" UC";
+  }
   function categoryFor(p) {
-    // Display existing 60 UC under codes, but do not imply it is in stock.
-    // The backend still blocks instant redemption of this manual product.
-    if (String(p.product_key || "").toLowerCase() === "pubg-60") return "codes";
-    const label = [p.group_name,p.region,p.name, p.product_key, p.description].join(" ").toLowerCase();
-    if (/عروض|offer|bundle|خصم/.test(label)) return "offers";
-    if (/أ?كواد|اكواد|كود|code|بطاق[ةه]|card|redeem|voucher/.test(label)) return "codes";
-    return "charge";
+    return ({"pubg-codes":"codes","pubg-topup":"charge","pubg-offers":"offers"})[p.category]||"offers";
   }
   function categoryProducts(key) {
     return allPubgProducts().filter((p) => categoryFor(p) === key);
@@ -100,11 +88,10 @@
     return image.startsWith(prefix)&&/^[a-z0-9_/-]+\.(?:png|jpe?g|webp)$/i.test(image.slice(prefix.length))?image:'';
   }
   function countLabel(count) {
-    return count + " باقة متوفرة";
+    return count + " باقة قابلة للطلب";
   }
   function canBuyPubg(product) {
-    return String(product.product_key || "").toLowerCase() !== "pubg-60"
-      && (product.source !== "omnex" || product.available === true);
+    return product.source==="primecard"&&(product.sales_enabled===true||product.wait_for_funds===true);
   }
 
   function page() {
@@ -122,124 +109,77 @@
     const mode = categoryFor(product);
     const available = canBuyPubg(product);
     const delivery = {codes:"كود رقمي", charge:"شحن مباشر · UID", offers:"عرض ببجي"}[mode];
+    const amount = Number(product.amount);
+    const ucArt = (mode === "codes" || mode === "charge") && Number.isSafeInteger(amount) && amount > 0;
+    const art = ucArt ? '<svg class="pubg-uc-art" viewBox="0 0 503 503" aria-hidden="true" focusable="false"><image href="pubg-uc-package-cover.svg?v=20261227" width="503" height="503"/><text x="251.5" y="428" text-anchor="middle" direction="ltr" font-family="Arial,sans-serif" font-size="'+(amount>=10000?73:91)+'" font-weight="900" fill="#fff6e6" stroke="#42254f" stroke-width="3" paint-order="stroke fill">'+amount+'</text></svg>' : '<img class="pubg-pack-cover-image" src="'+safe(PACKAGE_ART[mode] || PUBG_ART)+'" alt="" loading="lazy" decoding="async">';
     return '<article class="pubg-pack pubg-pack-detailed" data-fav-id="' + safe(product.id || product.name || "") + '">'
-      + '<div class="pubg-pack-cover"><img class="pubg-pack-cover-image" src="' + safe(PACKAGE_ART[mode] || PUBG_ART) + '" alt="" loading="lazy" decoding="async">'
+      + '<div class="pubg-pack-cover">' + art
       + (available ? '' : '<span class="pubg-stock-badge">غير متوفر</span>') + '</div>'
       + '<div class="pubg-pack-headline"><span class="pubg-pack-kind">' + delivery + '</span><h3 class="pubg-pack-name">' + name + '</h3>'
       + '</div><div class="pubg-pack-bottom"><div class="ll-pack-meta"><div class="pubg-price"><strong>'
-      + (Number.isFinite(price) && price > 0 ? price.toFixed(2) + ' <span>د.ل</span>' : 'عند التوفر')
-      + '</strong></div><small class="ll-stock-state" data-available="' + available + '">' + (available?'متوفر':'غير متوفر') + '</small></div>'
+      + (Number.isFinite(price) && price > 0 ? price.toFixed(2) + ' <span>د.ل</span>' : 'قيد التحديث')
+      + '</strong></div><small class="ll-stock-state" data-available="' + available + '">' + (product.sales_enabled?'متوفر':product.wait_for_funds?'بانتظار التنفيذ':'غير متوفر') + '</small></div>'
       + (available
-        ? '<button type="button" class="pubg-buy" data-pubg-buy="' + safe(product.id) + '" aria-label="شراء ' + name + '">شراء الآن</button>'
+        ? '<button type="button" class="pubg-buy" data-pubg-buy="' + safe(product.id) + '" aria-label="شراء ' + name + '">' + (product.wait_for_funds&&!product.sales_enabled?"اطلب الآن":"شراء الآن") + '</button>'
         : '<button type="button" class="pubg-buy" disabled>غير متوفر</button>')
       + '</div></article>';
   }
-  // PUBG UC is manually fulfilled to the player's ID; never deliver a test code.
-  // The existing secured purchase RPC authorizes and debits the wallet atomically.
-  function openPubgAccountCheckout(product) {
-    const old = document.getElementById("pubgAccountCheckoutOverlay");
-    if (old) old.remove();
-    const overlay = document.createElement("section");
-    overlay.id = "pubgAccountCheckoutOverlay";
-    overlay.setAttribute("role", "dialog");
-    overlay.setAttribute("aria-modal", "true");
-    overlay.setAttribute("aria-labelledby", "pubgCheckoutTitle");
-    overlay.dir = "rtl";
-    const amount = Number(product.amount) || 60;
-    const price = Number(product.price) || 0;
-    overlay.innerHTML = '<div class="pubg-account-checkout">' +
-      '<button type="button" class="pubg-account-close" aria-label="إغلاق طلب الشحن">×</button>' +
-      '<img class="pubg-checkout-product-image l1017n-catalog-image" src="'+safe(PACKAGE_ART.charge)+'" alt="'+safe(product.name)+'" loading="eager">' +
-      '<span class="pubg-eyebrow">PUBG MOBILE / ACCOUNT TOP-UP</span>' +
-      '<h2 id="pubgCheckoutTitle">شحن ' + Math.trunc(amount) + ' شدة</h2>' +
-      '<p class="pubg-account-explainer">اكتب معرف اللاعب (UID) في ببجي بدقة. بعد الدفع من رصيد محفظتك يوصل الطلب للإدارة، ويتم شحن حسابك بعد تنفيذ الطلب.</p>' +
-      '<div class="pubg-account-summary"><span>السعر</span><strong>' + price.toFixed(2) + ' د.ل</strong></div>' +
-      '<form id="pubgAccountPurchaseForm" novalidate>' +
-        '<label for="pubgAccountUid">معرف لاعب ببجي (UID)</label>' +
-        '<input id="pubgAccountUid" name="pubg_uid" inputmode="numeric" pattern="[0-9]{5,20}" maxlength="20" autocomplete="off" dir="ltr" placeholder="مثلاً: 5123456789" required aria-describedby="pubgUidHint">' +
-        '<small id="pubgUidHint">معرف اللاعب فقط، مش اسمك في اللعبة.</small>' +
-        '<button type="submit" class="pubg-account-confirm">تأكيد طلب الشحن بالمحفظة</button>' +
-        '<p id="pubgAccountStatus" role="status" aria-live="polite"></p>' +
-      '</form>' +
-      '<button type="button" class="pubg-account-orders" hidden>عرض طلباتي</button>' +
-      '<p class="pubg-account-disclaimer">لا يتم تسليم الشدات تلقائيًا، ولا يتم خصم أي رصيد قبل تأكيد الطلب بنجاح.</p>' +
-      '</div>';
-    document.body.appendChild(overlay);
-    document.body.classList.add("pubg-account-checkout-open");
-    const close = () => {
-      overlay.remove();
-      document.body.classList.remove("pubg-account-checkout-open");
+  let purchasing=false;
+  async function openPubgAccountCheckout(product) {
+    if(purchasing)return;
+    const session=await supabaseClient.auth.getSession();
+    const uid=session?.data?.session?.user?.id;
+    if(!uid){closePremiumPubg();if(typeof switchView==="function")switchView("account");return;}
+    let p;
+    try{const quote=await supabaseClient.rpc("primecard_catalog");
+      if(quote.error)throw quote.error;
+      p=quote.data.find(x=>x.sku===product.sku&&x.category===product.category);
+    }catch{}
+    if(!p||!(p.sales_enabled||p.wait_for_funds)){
+      window.alert("الباقة غير متاحة الآن. لم يخصم أي رصيد.");return;
+    }
+    document.getElementById("pubgAccountCheckoutOverlay")?.remove();
+    const direct=p.delivery_type==="instant_topup", waiting=p.wait_for_funds===true&&!p.sales_enabled, price=Number(p.price_libyana);
+    const overlay=document.createElement("section");overlay.id="pubgAccountCheckoutOverlay";overlay.dir="rtl";overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");
+    overlay.innerHTML='<div class="pubg-account-checkout"><button type="button" class="pubg-account-close" aria-label="إغلاق">×</button><img class="pubg-checkout-product-image" src="pubg-uc-package-cover.svg" alt=""><h2>'+safe(pubgName(p))+'</h2><p>الدفع من محفظة ليبيانا فقط · برايم كارد</p><div class="pubg-account-summary"><span>السعر</span><strong>'+price.toFixed(2)+' د.ل</strong></div>'+
+    (direct?'<label>معرف لاعب ببجي (UID)<input id="pubgCheckoutUID" inputmode="numeric" maxlength="20" autocomplete="off" dir="ltr" placeholder="معرف اللاعب"></label><label class="pc-consent"><input type="checkbox" id="pubgVerifyConsent">أوافق على إرسال معرف اللاعب للمورد للتحقق والشحن.</label><button type="button" id="pubgVerify" class="pubg-account-confirm">تحقق من الحساب</button><p id="pubgVerified" role="status"></p>':'<label class="pc-consent"><input type="checkbox" id="pubgVerifyConsent">أوافق على شراء الكود واستلامه في طلباتي.</label>')+
+    (waiting?'<p class="pc-note">سيتم خصم السعر بعد موافقتك. إذا لم يبدأ التنفيذ خلال 30 دقيقة يرجع الرصيد تلقائياً.</p><label class="pc-consent"><input type="checkbox" id="pubgWait">أوافق على الانتظار حتى 30 دقيقة.</label>':'')+
+    '<button type="button" id="pubgPay" class="pubg-account-confirm" disabled>تأكيد الطلب · '+price.toFixed(2)+' د.ل</button><p id="pubgAccountStatus" role="status"></p><button type="button" class="pubg-account-orders" hidden>فتح طلباتي</button></div>';
+    document.body.appendChild(overlay);document.body.classList.add("pubg-account-checkout-open");
+    const q=s=>overlay.querySelector(s), close=()=>{if(!purchasing){overlay.remove();document.body.classList.remove("pubg-account-checkout-open");}};
+    q(".pubg-account-close").onclick=close;overlay.onclick=e=>{if(e.target===overlay)close();};
+    const buy=q("#pubgPay"), msg=q("#pubgAccountStatus"), check=q("#pubgVerifyConsent"), wait=q("#pubgWait"), input=q("#pubgCheckoutUID"), orders=q(".pubg-account-orders");
+    let verified="",expires=0,locked=false,checking=false;
+    const update=()=>{buy.disabled=locked||purchasing||!check.checked||(waiting&&!wait.checked)||(direct&&(verified!==input.value.trim()||Date.now()>=expires));};
+    check.onchange=()=>{if(!check.checked){verified="";expires=0;}update();};if(wait)wait.onchange=update;
+    if(direct){
+      input.oninput=()=>{verified="";expires=0;q("#pubgVerified").textContent="";update();};
+      q("#pubgVerify").onclick=async()=>{
+        const player=input.value.trim(),v=q("#pubgVerified");if(checking||locked)return;
+        if(!/^[0-9]{5,20}$/.test(player)||!check.checked){v.textContent="أدخل معرف اللاعب ووافق على التحقق.";return;}
+        checking=true;verified="";expires=0;update();v.textContent="جاري التحقق…";
+        try{const r=await supabaseClient.functions.invoke("l1017n-primecard-pubg-verify",{body:{category:p.category,username:player,consent:true}});
+          if(input.value.trim()!==player||!check.checked||!overlay.isConnected)return;
+          if(r.error||r.data?.valid!==true||r.data.username!==player){v.textContent="تعذر التحقق من الحساب. تأكد من المعرف وحاول مجدداً.";return;}
+          verified=player;expires=Date.now()+Math.min(300,Number(r.data.expires_in)||300)*1000;v.textContent="✓ تم التحقق من الحساب"+(r.data.display_name?" · "+r.data.display_name:"");setTimeout(update,300000);
+        }catch{v.textContent="تعذر التحقق الآن.";}finally{checking=false;update();}
+      };
+    }
+    orders.onclick=()=>{close();closePremiumPubg();if(typeof switchView==="function")switchView("orders");};
+    buy.onclick=async()=>{
+      update();if(buy.disabled||locked)return;
+      const current=await supabaseClient.auth.getSession();if(current?.data?.session?.user?.id!==uid){msg.textContent="سجّل دخولك مرة أخرى.";return;}
+      update();if(buy.disabled||locked)return;
+      const keyName="primecard-pending:"+uid+":"+p.sku;let key;
+      try{key=localStorage.getItem(keyName)||crypto.randomUUID();localStorage.setItem(keyName,key);}catch{msg.textContent="تعذر تأكيد الطلب بأمان.";return;}
+      purchasing=true;locked=true;update();[check,wait,input,q("#pubgVerify")].filter(Boolean).forEach(x=>x.disabled=true);msg.textContent="جاري تأكيد الطلب…";
+      try{const r=await supabaseClient.rpc(waiting?"primecard_checkout_wait":"primecard_checkout",{p_sku:p.sku,p_client:key,p_price:price,p_recipient:direct?verified:null,p_consent:true,...(waiting?{p_wait_consent:true}:{})});
+        if(r.error||!r.data?.order_id)throw r.error||Error("unconfirmed");
+        localStorage.removeItem(keyName);buy.textContent="تم استلام الطلب";msg.textContent=r.data.waiting_funds?"طلبك بانتظار التنفيذ. تابع طلباتي.":"تم الدفع، تابع التنفيذ في طلباتي.";
+      }catch(e){msg.textContent="لم نتأكد من الطلب. راجع طلباتي قبل المحاولة من جديد.";buy.textContent="راجع طلباتك";}
+      finally{purchasing=false;orders.hidden=false;update();}
     };
-    const closeButton=overlay.querySelector(".pubg-account-close");
-    const ordersButton=overlay.querySelector(".pubg-account-orders");
-    closeButton.addEventListener("click", close);
-    overlay.addEventListener("click", event => { if(event.target === overlay)close(); });
-    overlay.addEventListener("keydown", event => {
-      if(event.key === "Escape"){event.preventDefault();close();}
-      if(event.key === "Tab"){
-        const focusable=[...overlay.querySelectorAll('button:not([disabled]):not([hidden]),input:not([disabled])')].filter(el=>el.getClientRects().length>0);
-        if(!focusable.length)return;
-        const first=focusable[0],last=focusable[focusable.length-1];
-        if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
-        else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
-      }
-    });
-    ordersButton.addEventListener("click",()=>{
-      close();closePremiumPubg();
-      if(typeof switchView === "function")switchView("orders");
-    });
-    const form=overlay.querySelector("#pubgAccountPurchaseForm");
-    const submit=form.querySelector('button[type="submit"]');
-    const status=overlay.querySelector("#pubgAccountStatus");
-    const input=form.querySelector("#pubgAccountUid");
-    form.addEventListener("submit",async event=>{
-      event.preventDefault();
-      if(submit.disabled)return;
-      const uid=input.value.trim();
-      if(!/^[0-9]{5,20}$/.test(uid)){
-        status.textContent="اكتب معرف اللاعب UID بالأرقام (من 5 إلى 20 رقم).";
-        input.focus();return;
-      }
-      submit.disabled=true;
-      status.textContent="جاري التحقق من حسابك ورصيد المحفظة…";
-      try{
-        if(typeof supabaseClient === "undefined")throw new Error("تعذر الاتصال بقاعدة البيانات.");
-        const {data:auth,error:authError}=await supabaseClient.auth.getUser();
-        if(authError||!auth?.user)throw new Error("سجّل دخولك أولاً لإكمال الشراء.");
-        if(typeof window.ensurePurchasePhone !== "function")
-          throw new Error("خدمة توثيق الهاتف غير جاهزة. حدّث الصفحة وحاول مجددًا.");
-        if(!await window.ensurePurchasePhone()){
-          throw new Error("أضف رقم هاتفك في حسابك قبل الدفع.");
-        }
-        const {data:order,error}=await supabaseClient.rpc("create_purchase_order",{
-          p_product_id:product.id,p_roblox_username:uid
-        });
-        if(error)throw error;
-        if(!order?.id)throw new Error("لم نستلم رقم الطلب من المتجر.");
-        status.innerHTML='<svg class="l1017-icon" aria-hidden="true"><use href="#l1017-icon-check-circle"></use></svg> تم دفع الطلب بنجاح. شحن الشدات بانتظار تنفيذ الإدارة. تابع الحالة من طلباتي.';
-        form.querySelectorAll("input").forEach(el=>el.disabled=true);
-        ordersButton.hidden=false;
-        submit.textContent="تم إنشاء الطلب";
-        // Manual order, not a digital-code delivery. Existing Telegram admin
-        // notification is best-effort and not required to record the order.
-        void supabaseClient.functions.invoke("l1017n-purchase-notify",{body:{order_id:order.id}})
-          .catch(err=>console.warn("[pubg/order] Telegram notification unavailable",err));
-        if(typeof loadProducts==="function")void loadProducts();
-        if(typeof renderWallet==="function")void renderWallet();
-        if(typeof renderOrders==="function")void renderOrders();
-      }catch(error){
-        console.warn("[pubg/order]",error);
-        const message=String(error?.message||"تعذر إنشاء الطلب");
-        if(/insufficient_balance/i.test(message))window.showInsufficientBalance?.();
-        status.textContent=/insufficient_balance/i.test(message)
-          ?"رصيد المحفظة غير كافٍ. اشحن المحفظة وحاول مرة أخرى."
-          :/product_not_available/i.test(message)?"الباقة غير متوفرة حاليًا."
-          :/invalid_roblox_username/i.test(message)?"معرف اللاعب غير صحيح. تأكد من UID."
-          :message;
-        submit.disabled=false;
-      }
-    });
-    input.focus({preventScroll:true});
+    update();
   }
 
   function paintOffers(panel, key) {
@@ -256,9 +196,9 @@
         ? '<div class="pubg-empty-state" role="status"><strong>جاري تحميل باقات ببجي…</strong></div>'
         : catalogError
         ? '<div class="pubg-empty-state" role="alert"><strong>' + safe(catalogError) + '</strong><button type="button" class="pubg-retry-catalog">إعادة المحاولة</button></div>'
-        : filters + (visible.length
+        : filters + (visible.length && !available.length ? '<p class="pubg-supplier-paused" role="status">الشراء غير متاح حاليًا. ستظهر الأسعار عند تحديث المورد.</p>' : '') + (visible.length
           ? '<div class="pubg-packages">' + visible.map(productCard).join("") + '</div>'
-          : '<p class="pubg-empty-state">' + (omnexLive && !list.length ? 'لا توجد باقات في هذه الفئة حاليًا.' : 'لا توجد باقات تطابق الفلتر.') + '</p>'));
+          : '<p class="pubg-empty-state">' + (primecardLive && !list.length ? 'لا توجد باقات في هذه الفئة حاليًا.' : 'لا توجد باقات تطابق الفلتر.') + '</p>'));
 
     panel.querySelectorAll("[data-pubg-stock]").forEach(button => {
       button.addEventListener("click", () => {
@@ -276,16 +216,7 @@
       button.addEventListener("click", () => {
         const selected = list.find((p) => String(p.id) === button.dataset.pubgBuy);
         if (!selected || !canBuyPubg(selected)) return;
-        if (selected.source === "omnex") {
-          if(typeof window.openOmnexProductCheckout === "function") void window.openOmnexProductCheckout(selected);
-          else window.alert("خدمة المورد غير جاهزة للشراء حاليًا.");
-        } else if (categoryFor(selected) === "charge") {
-          openPubgAccountCheckout(selected);
-        } else if (typeof window.openInstantCodeCheckout === "function") {
-          window.openInstantCodeCheckout(selected.id, selected.name, selected.price);
-        } else {
-          window.alert("خدمة شراء الأكواد غير جاهزة حاليًا. حدّث الصفحة وحاول مرة أخرى.");
-        }
+        void openPubgAccountCheckout(selected);
       });
     });
   }
@@ -354,7 +285,7 @@
     stockFilter="all";
     catalogReady=false;
     catalogError="";
-    omnexLive=false;
+    primecardLive=false;
     pubgCatalog=[];
     root.className = "pubg-premium visible";
     root.setAttribute("role", "dialog");

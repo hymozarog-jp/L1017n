@@ -815,9 +815,8 @@ function robuxPackagesForWallet(wallet){
 }
 function madarRobuxPackagePrice(pack){
  const amount=Number(pack.amount), price=Number(pack.price);
- if(amount===100)return 20;
- if(amount===1000&&price===135)return 198.67;
- return Math.round(Math.round(price*100)*4/3)/100;
+ const priorCents=amount===100?2000:amount===1000&&price===135?19867:Math.round(Math.round(price*100)*4/3);
+ return Math.round(priorCents*9/10)/100;
 }
 function robuxCardDiscount(pack, wallet){
  if(pack.socialMerchantPrice)return '<span class="robux-price-off"><del><bdi>'+Number(pack.socialRegularPrice).toFixed(2)+'</bdi> د.ل</del><span>سعر تاجر · خصم 5%</span></span>';

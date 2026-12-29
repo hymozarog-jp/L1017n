@@ -29,19 +29,13 @@
     pubg: {name:"PUBG Mobile",tag:"ببجي موبايل",color:"gold",art:"UC"},
     psn: {name:"PlayStation Store",tag:"بطاقات بلايستيشن",color:"blue",art:"PS"}
   };
-  const FILTERS = [["all","الجميع","grid"],["games","ألعاب","games"],["subscriptions","الاشتراكات","subscriptions"]];
+  const FILTERS = [["all","الجميع","grid"],["games","ألعاب","games"]];
   const HEROES = [
     {
       eyebrow:"ROBLOX • GAME TOP-UP",headline:"عالم روبلوكس",highlight:"باقات شحن لكل لاعب",
       description:"روبوكس وألعاب روبلوكس في مكان واحد.",
       action:"roblox",button:"استكشف روبلوكس",theme:"violet",
       image:"game-covers/packages/roblox-code-card-20261118.webp"
-    },
-    {
-      eyebrow:"الاشتراكات الرقمية",headline:"الاشتراكات",highlight:"اشتراكاتك في مكان واحد",
-      description:"تصفّح اشتراكات المتجر المتوفرة.",
-      action:"subscriptions",button:"تصفّح الاشتراكات",theme:"gold",
-      image:"netflix-monthly.webp"
     }
   ];
   const q = selector => document.querySelector(selector);
@@ -162,10 +156,7 @@
       }
       if(key==="madar-transfer"){document.getElementById("madarTransferPreview")?.showModal();return;}
       if(key==="tiktok"){if(typeof window.L1017nTikTokManual?.openPage==="function")window.L1017nTikTokManual.openPage();else notify("قسم تيك توك غير جاهز حاليًا.");return;}
-      if(key==="subscriptions"){
-        setCategory("subscriptions");
-        q("#llSubscriptionsSection")?.scrollIntoView({behavior:reduceMotion()?"auto":"smooth",block:"start"});
-      }
+
     }catch(error){
       console.error("[live-ui] Game navigation",error);
       notify("تعذر فتح القسم. جرّب تحديث الصفحة.");
@@ -234,17 +225,6 @@
     const root=q("#llCatalog");
     if(!root)return;
     const gamesSection=q("#llGamesSection");
-    const subscriptionsSection=q("#llSubscriptionsSection");
-    const subscriptionCards=[...subscriptionsSection.querySelectorAll(".subs-service")];
-    for(const card of subscriptionCards){
-      const aliases=card.dataset.service==="netflix"?"نتفلكس نيتفليكس":"كلود فلير كلاود فلير";
-      const matches=includesFilter("subscriptions")&&normalize(card.textContent+" "+aliases+" الاشتراكات").includes(query);
-      card.closest(".l1017-fav-shell")?.toggleAttribute("hidden",!matches);
-      card.hidden=!matches;
-    }
-    const showSubscriptions=subscriptionCards.some(card=>!card.hidden);
-    subscriptionsSection.hidden=!showSubscriptions;
-
     const showRoblox=SHOP_SECTIONS.some(matchesSection);
     const showPubg=includesFilter("games")&&(!query||normalize("ببجي شدات ببجي موبايل pubg mobile uc أكواد شحن").includes(query));
     const showTelegram=includesFilter("games")&&(!query||normalize("تيليجرام تلغرام تلقرام تليجرام telegram premium stars نجوم اشتراك").includes(query));
@@ -258,7 +238,7 @@
       +(showPsn?socialParentCard("psn","بلايستيشن","game-covers/psn-user-card.webp","14 قسمًا"):"")
       +(showMadar?socialParentCard("madar-transfer","رصيد المدار","madar-transfer-cover.svg?v=official-logo-20261224","تحويل مباشر"):"");
     gamesSection.hidden=!(showRoblox||showPubg||showTelegram||showTikTok||showPsn||showMadar);
-    q("#llCatalogEmpty").hidden=showRoblox||showPubg||showTelegram||showTikTok||showPsn||showMadar||showSubscriptions;
+    q("#llCatalogEmpty").hidden=showRoblox||showPubg||showTelegram||showTikTok||showPsn||showMadar;
     if(games===lastCatalog)return;
     lastCatalog=games;
     root.innerHTML=games;
@@ -316,14 +296,12 @@
       + '<button type="button" class="ll-slider-arrow" data-ll-slide-step="-1" aria-label="العرض السابق">' + SVG("chevron") + '</button>'
       + '<button type="button" class="ll-slider-arrow" data-ll-slide-step="1" aria-label="العرض التالي">' + SVG("chevron") + '</button></div></section>'
       + '<div class="ll-search-wrap" id="llSearchWrap">' + SVG("search")
-      + '<label class="ll-sr-only" for="llSearch">ابحث في روبلوكس والاشتراكات</label>'
-      + '<input id="llSearch" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="ابحث في روبلوكس والاشتراكات…"></div>'
+      + '<label class="ll-sr-only" for="llSearch">ابحث في الألعاب والتطبيقات</label>'
+      + '<input id="llSearch" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="ابحث في الألعاب والتطبيقات…"></div>'
       + '<div class="ll-categories" id="llCategories" role="group" aria-label="تصفية الباقات">'
       + FILTERS.map(([key,label,icon]) => '<button type="button" data-ll-category="' + key + '" data-ll-tone="' + icon + '" aria-pressed="' + (key==="all") + '" class="' + (key==="all"?"selected":"") + '"><span class="ll-category-icon">' + SVG(icon) + '</span><span class="ll-category-indicator" aria-hidden="true"></span><span>' + label + '</span></button>').join("") + '</div>'
       + '<section id="llGamesSection" aria-labelledby="llGamesHeading">' + sectionHeading("llGamesHeading","games","ألعاب وتطبيقات")
       + '<div class="ll-catalog" id="llCatalog" aria-live="polite"></div></section>'
-      + '<section id="llSubscriptionsSection" aria-labelledby="llSubscriptionsHeading" hidden>' + sectionHeading("llSubscriptionsHeading","subscriptions","الاشتراكات")
-      + '<div class="ll-catalog"></div></section>'
       + '<div id="llCatalogEmpty" hidden><p class="ll-empty">ما فيش نتائج هنا. جرّب كلمة ثانية أو اختَر «الجميع».</p></div>'
       + '<p class="ll-safety-note">الأسعار والتوفر يُعرضان داخل كل قسم، ويتأكد الطلب عند الدفع.</p>'
       + '<section class="ll-help ll-reveal"><div><h2>تحتاج مساعدة؟</h2><p>تابع الطلبات من حسابك، أو افتح القائمة للوصول إلى المحفظة والدعم.</p></div>'
@@ -331,10 +309,6 @@
 
     // Insert before existing legacy store content. Existing screens, forms and modal handlers remain intact.
     store.insertBefore(container, store.firstChild);
-    document.querySelectorAll('#subscriptionsView .subs-service').forEach(offer=>{
-      if (!offer.querySelector('[data-subscription-buy]')) return;
-      q("#llSubscriptionsSection .ll-catalog").append(offer.cloneNode(true));
-    });
     const nav = document.createElement("nav");
     nav.id = "llBottomNav";
     nav.setAttribute("aria-label", "التنقل الرئيسي");

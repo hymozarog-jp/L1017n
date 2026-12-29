@@ -24,6 +24,9 @@
     }
 
 
+    // Keep the existing-order delivery link, without exposing new subscription checkout.
+    if(!document.getElementById("subscriptionsView"))return {whatsappUrl};
+
     function client(){
       return typeof supabaseClient==="undefined"?null:supabaseClient;
     }

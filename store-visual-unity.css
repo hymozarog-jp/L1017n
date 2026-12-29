@@ -113,3 +113,52 @@ html body #robloxGamePage.rgp-mm2-page .rgp-unavailable-grid{display:block!impor
   html body #robloxGamePage#robloxGamePage.rgp-category-hub:not(.rgp-inner-page) .rgp-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;max-width:900px!important}
 }
 @media(prefers-reduced-motion:reduce){#llLanding .ll-game-section-link,#robloxGamePage .rgp-card{transition:none!important;animation:none!important}}
+
+/* Compact text-only category toolbar: no image, illustrations or pictograms. */
+html body.l1017-live-ui #llLanding #llSectionToolbar{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:9px!important;padding:10px 10px 10px 9px!important;
+  margin:14px 0 12px!important;min-height:55px!important;
+  min-width:0!important;box-sizing:border-box!important;
+  border:1px solid #594570!important;border-radius:16px!important;
+  background:linear-gradient(130deg,#241d34,#1b1926)!important;
+  box-shadow:inset 0 1px 0 #fff1!important;
+}
+html body.l1017-live-ui #llLanding #llSectionToolbar #llGamesHeading{
+  flex:1 1 auto!important;min-width:0!important;
+  margin:0!important;padding:0!important;color:#f7f2ff!important;
+  font-size:clamp(15px,4.25vw,21px)!important;font-weight:800!important;line-height:1.35!important;
+  letter-spacing:0!important;text-align:start!important;
+}
+html body.l1017-live-ui #llLanding #llSectionToolbar #llCategories{
+  display:flex!important;flex-flow:row nowrap!important;flex:0 0 auto!important;align-items:center!important;
+  width:auto!important;min-width:0!important;max-width:none!important;min-height:0!important;
+  gap:3px!important;padding:3px!important;margin:0!important;
+  border:1px solid #463650!important;border-radius:999px!important;
+  background:#181622!important;box-shadow:none!important;
+}
+html body.l1017-live-ui #llLanding #llSectionToolbar #llCategories>button[data-ll-category]{
+  display:flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;
+  width:auto!important;height:auto!important;min-width:53px!important;min-height:34px!important;
+  margin:0!important;padding:6px 12px!important;border:1px solid transparent!important;border-radius:999px!important;
+  color:#c9b9de!important;background:transparent!important;box-shadow:none!important;
+  transition:background .18s ease,color .18s ease,border-color .18s ease!important;
+  transform:none!important;
+}
+html body.l1017-live-ui #llLanding #llSectionToolbar #llCategories>button[data-ll-category] > span{
+  color:inherit!important;font-size:clamp(12px,3.3vw,14px)!important;
+  font-weight:750!important;line-height:1.25!important;white-space:nowrap!important;
+}
+html body.l1017-live-ui #llLanding #llSectionToolbar #llCategories>button[aria-pressed="true"]{
+  color:#fff!important;background:linear-gradient(135deg,#8155c2,#6544a4)!important;border-color:#9b75d4!important;
+}
+html body.l1017-live-ui #llLanding #llSectionToolbar #llCategories>button[data-ll-category]::before,
+html body.l1017-live-ui #llLanding #llSectionToolbar #llCategories>button[data-ll-category]::after{content:none!important;display:none!important}
+html body.l1017-live-ui #llLanding #llSectionToolbar #llCategories>button[data-ll-category]:focus-visible{outline:2px solid #d8b9ff!important;outline-offset:2px!important}
+html body.l1017-live-ui[data-checkout-wallet="almadar"] #llLanding #llSectionToolbar #llCategories{display:none!important}
+@media(max-width:360px){
+ html body.l1017-live-ui #llLanding #llSectionToolbar{gap:5px!important;padding:8px!important}
+ html body.l1017-live-ui #llLanding #llSectionToolbar #llGamesHeading{font-size:14px!important}
+ html body.l1017-live-ui #llLanding #llSectionToolbar #llCategories>button[data-ll-category]{padding-inline:9px!important;min-width:47px!important}
+}
+@media(prefers-reduced-motion:reduce){html body.l1017-live-ui #llLanding #llSectionToolbar #llCategories>button[data-ll-category]{transition:none!important}}

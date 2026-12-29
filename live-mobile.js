@@ -29,7 +29,7 @@
     pubg: {name:"PUBG Mobile",tag:"ببجي موبايل",color:"gold",art:"UC"},
     psn: {name:"PlayStation Store",tag:"بطاقات بلايستيشن",color:"blue",art:"PS"}
   };
-  const FILTERS = [["all","الجميع","grid"],["games","ألعاب","games"]];
+  const FILTERS = [["all","الجميع"],["games","ألعاب"]];
   const HEROES = [
     {
       eyebrow:"ROBLOX • GAME TOP-UP",headline:"عالم روبلوكس",highlight:"باقات شحن لكل لاعب",
@@ -301,9 +301,10 @@
       + '<div class="ll-search-wrap" id="llSearchWrap">' + SVG("search")
       + '<label class="ll-sr-only" for="llSearch">ابحث في الألعاب والتطبيقات</label>'
       + '<input id="llSearch" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="ابحث في الألعاب والتطبيقات…"></div>'
+      + '<div id="llSectionToolbar" class="ll-section-toolbar"><h2 id="llGamesHeading">ألعاب وتطبيقات</h2>'
       + '<div class="ll-categories" id="llCategories" role="group" aria-label="تصفية الباقات">'
-      + FILTERS.map(([key,label,icon]) => '<button type="button" data-ll-category="' + key + '" data-ll-tone="' + icon + '" aria-pressed="' + (key==="all") + '" class="' + (key==="all"?"selected":"") + '"><span class="ll-category-icon">' + SVG(icon) + '</span><span class="ll-category-indicator" aria-hidden="true"></span><span>' + label + '</span></button>').join("") + '</div>'
-      + '<section id="llGamesSection" aria-labelledby="llGamesHeading">' + sectionHeading("llGamesHeading","games","ألعاب وتطبيقات")
+      + FILTERS.map(([key,label]) => '<button type="button" data-ll-category="' + key + '" aria-pressed="' + (key==="all") + '" class="' + (key==="all"?"selected":"") + '"><span>' + label + '</span></button>').join("") + '</div></div>'
+      + '<section id="llGamesSection" aria-labelledby="llGamesHeading">'
       + '<div class="ll-catalog" id="llCatalog" aria-live="polite"></div></section>'
       + '<div id="llCatalogEmpty" hidden><p class="ll-empty">ما فيش نتائج هنا. جرّب كلمة ثانية أو اختَر «الجميع».</p></div>'
       + '<p class="ll-safety-note">الأسعار والتوفر يُعرضان داخل كل قسم، ويتأكد الطلب عند الدفع.</p>'
@@ -375,28 +376,9 @@
       renderCatalog();
       updateNavigation("home");
     });
-    const categoryTapAnimations = new WeakMap();
-    function animateCategoryTap(element, frames, timing) {
-      if (typeof element?.animate !== "function") return;
-      categoryTapAnimations.get(element)?.cancel();
-      categoryTapAnimations.set(element, element.animate(frames, timing));
-    }
     q("#llCategories").addEventListener("click", e => {
       const b = e.target.closest("[data-ll-category]");
-      if (!b) return;
-      setCategory(b.dataset.llCategory);
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      animateCategoryTap(b.querySelector(".ll-category-icon"), [
-        {transform:"translateX(0)"},
-        {transform:"translateX(-2px) rotate(-3deg)"},
-        {transform:"translateX(2px) rotate(3deg)"},
-        {transform:"translateX(0)"}
-      ], {duration:220,easing:"ease-out"});
-      animateCategoryTap(b.querySelector(".ll-category-indicator"), [
-        {transform:"translateX(-50%) scaleX(.55)"},
-        {transform:"translateX(-50%) scaleX(1.28)",offset:.58},
-        {transform:"translateX(-50%) scaleX(1)"}
-      ], {duration:280,easing:"ease-out"});
+      if (b) setCategory(b.dataset.llCategory);
     });
     const track = q("#llSlideTrack");
     const slides = [...track.querySelectorAll("[data-ll-slide]")];

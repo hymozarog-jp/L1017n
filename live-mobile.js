@@ -147,6 +147,7 @@
         else notify("قسم أكواد روبلوكس غير جاهز حاليًا.");
         return;
       }
+      if(key==="freefire"){if(typeof window.openFreeFireStore==="function")window.openFreeFireStore();else notify("قسم فري فاير قيد التجهيز.");return;}
       if(key==="pubg"){if(typeof window.renderPremiumPubg==="function")window.renderPremiumPubg();else notify("قسم ببجي قيد التجهيز حاليًا.");return;}
       if(key==="psn"){if(typeof window.openPsnStore==="function")window.openPsnStore();else notify("قسم بلايستيشن غير جاهز حاليًا.");return;}
       if(key==="telegram"){
@@ -226,19 +227,21 @@
     if(!root)return;
     const gamesSection=q("#llGamesSection");
     const showRoblox=SHOP_SECTIONS.some(matchesSection);
+    const showFreeFire=includesFilter("games")&&(!query||normalize("فري فاير فريفاير free fire freefire garena جواهر").includes(query));
     const showPubg=includesFilter("games")&&(!query||normalize("ببجي شدات ببجي موبايل pubg mobile uc أكواد شحن").includes(query));
     const showTelegram=includesFilter("games")&&(!query||normalize("تيليجرام تلغرام تلقرام تليجرام telegram premium stars نجوم اشتراك").includes(query));
     const showTikTok=includesFilter("games")&&(!query||normalize("تيك توك تيكتوك tiktok coins عملات").includes(query));
     const showPsn=includesFilter("games")&&(!query||normalize("بلايستيشن بلاي ستيشن بليستيشن بلاستيشن playstation psn ps5 كروت بطاقات سوني").includes(query));
     const showMadar=includesFilter("games")&&(!query||normalize("المدار مدار madar almadar رصيد تحويل شحن ليبيانا").includes(query));
     const games=(showRoblox?robloxParentCard():"")
+      +(showFreeFire?socialParentCard("freefire","فري فاير","freefire-gems-cover.svg?v=20261229","شحن مباشر"):"")
       +(showPubg?socialParentCard("pubg","ببجي موبايل","game-covers/pubg-battlefront.webp","3 أقسام"):"")
       +(showTelegram?socialParentCard("telegram","تيليجرام","telegram-reference-cover.svg","قسمان"):"")
       +(showTikTok?socialParentCard("tiktok","تيك توك","tiktok-reference-cover.svg","تسليم يدوي"):"")
       +(showPsn?socialParentCard("psn","بلايستيشن","game-covers/psn-user-card.webp","14 قسمًا"):"")
       +(showMadar?socialParentCard("madar-transfer","رصيد المدار","madar-transfer-cover.svg?v=official-logo-20261224","تحويل مباشر"):"");
-    gamesSection.hidden=!(showRoblox||showPubg||showTelegram||showTikTok||showPsn||showMadar);
-    q("#llCatalogEmpty").hidden=showRoblox||showPubg||showTelegram||showTikTok||showPsn||showMadar;
+    gamesSection.hidden=!(showRoblox||showFreeFire||showPubg||showTelegram||showTikTok||showPsn||showMadar);
+    q("#llCatalogEmpty").hidden=showRoblox||showFreeFire||showPubg||showTelegram||showTikTok||showPsn||showMadar;
     if(games===lastCatalog)return;
     lastCatalog=games;
     root.innerHTML=games;

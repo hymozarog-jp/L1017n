@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 503 503">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2e2046"/><stop offset=".6" stop-color="#171326"/><stop offset="1" stop-color="#0b101d"/></linearGradient><linearGradient id="gem" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ddfbff"/><stop offset=".45" stop-color="#73d6f7"/><stop offset="1" stop-color="#4e74e6"/></linearGradient><radialGradient id="glow"><stop stop-color="#6675e0" stop-opacity=".5"/><stop offset="1" stop-color="#6675e0" stop-opacity="0"/></radialGradient></defs>
+<rect width="503" height="503" rx="28" fill="url(#bg)"/><circle cx="251" cy="255" r="220" fill="url(#glow)"/>
+<path d="M25 90V30H90M413 30h65v60M25 413v60h65m323 0h65v-60" stroke="#be9aff" stroke-opacity=".55" stroke-width="3" fill="none"/>
+<g font-family="Arial,sans-serif" font-weight="900" text-anchor="middle"><text x="251.5" y="94" font-size="47" fill="#fff" letter-spacing="2">FREE FIRE</text><text x="251.5" y="125" font-size="15" fill="#e2bfff" letter-spacing="7">DIAMONDS</text></g>
+<g stroke="#b6edff" stroke-width="4" stroke-linejoin="round"><path d="M146 206l44-48h123l44 48-106 142z" fill="url(#gem)"/><path d="m146 206 78 2 27 140-105-142z" fill="#7bb9fb"/><path d="m357 206-78 2-28 140 106-142z" fill="#537ae8"/><path d="m190 158 34 50 27-50 28 50 34-50" fill="none"/><path d="m146 206 211 0" fill="none"/><path d="m224 208 27 140 28-140" fill="#a5ebff" opacity=".85"/></g>
+<path d="M114 192l12-25 10 25 25 10-25 10-10 25-12-25-25-10zM375 262l8-19 8 19 19 8-19 8-8 19-8-19-19-8z" fill="#ffe9a3"/>
+</svg>

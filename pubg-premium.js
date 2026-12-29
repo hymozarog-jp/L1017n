@@ -74,10 +74,11 @@
     }
   }
   function pubgName(p) {
+    if(p.category==="freefire-topup")return p.amount+" جوهرة";
     return p.category==="pubg-offers"?(["pubg-offer-4980","pubg-offer-4984","pubg-offer-4987","pubg-offer-4990"].includes(p.sku)?"PUBG Prime":"PUBG Prime Plus")+" · "+p.amount+" شهر":p.amount+" UC";
   }
   function categoryFor(p) {
-    return ({"pubg-codes":"codes","pubg-topup":"charge","pubg-offers":"offers"})[p.category]||"offers";
+    return ({"freefire-topup":"charge","pubg-codes":"codes","pubg-topup":"charge","pubg-offers":"offers"})[p.category]||"offers";
   }
   function categoryProducts(key) {
     return allPubgProducts().filter((p) => categoryFor(p) === key);
@@ -110,8 +111,9 @@
     const available = canBuyPubg(product);
     const delivery = {codes:"كود رقمي", charge:"شحن مباشر · UID", offers:"عرض ببجي"}[mode];
     const amount = Number(product.amount);
+    const freefire=product.category==="freefire-topup";
     const ucArt = (mode === "codes" || mode === "charge") && Number.isSafeInteger(amount) && amount > 0;
-    const art = ucArt ? '<svg class="pubg-uc-art" viewBox="0 0 503 503" aria-hidden="true" focusable="false"><image href="pubg-uc-package-cover.svg?v=20261227" width="503" height="503"/><text x="251.5" y="428" text-anchor="middle" direction="ltr" font-family="Arial,sans-serif" font-size="'+(amount>=10000?73:91)+'" font-weight="900" fill="#fff6e6" stroke="#42254f" stroke-width="3" paint-order="stroke fill">'+amount+'</text></svg>' : '<img class="pubg-pack-cover-image" src="'+safe(PACKAGE_ART[mode] || PUBG_ART)+'" alt="" loading="lazy" decoding="async">';
+    const art = freefire ? '<svg class="pubg-uc-art" viewBox="0 0 503 503" aria-hidden="true" focusable="false"><image href="freefire-gems-cover.svg?v=20261229" width="503" height="503"/><text x="251.5" y="435" text-anchor="middle" direction="ltr" font-family="Arial,sans-serif" font-size="80" font-weight="900" fill="#fff">'+amount+'</text></svg>' : ucArt ? '<svg class="pubg-uc-art" viewBox="0 0 503 503" aria-hidden="true" focusable="false"><image href="pubg-uc-package-cover.svg?v=20261227" width="503" height="503"/><text x="251.5" y="428" text-anchor="middle" direction="ltr" font-family="Arial,sans-serif" font-size="'+(amount>=10000?73:91)+'" font-weight="900" fill="#fff6e6" stroke="#42254f" stroke-width="3" paint-order="stroke fill">'+amount+'</text></svg>' : '<img class="pubg-pack-cover-image" src="'+safe(PACKAGE_ART[mode] || PUBG_ART)+'" alt="" loading="lazy" decoding="async">';
     return '<article class="pubg-pack pubg-pack-detailed" data-fav-id="' + safe(product.id || product.name || "") + '">'
       + '<div class="pubg-pack-cover">' + art
       + (available ? '' : '<span class="pubg-stock-badge">غير متوفر</span>') + '</div>'
@@ -139,10 +141,11 @@
       window.alert("الباقة غير متاحة الآن. لم يخصم أي رصيد.");return;
     }
     document.getElementById("pubgAccountCheckoutOverlay")?.remove();
+    const freefire=p.category==="freefire-topup";
     const direct=p.delivery_type==="instant_topup", waiting=p.wait_for_funds===true&&!p.sales_enabled, price=Number(p.price_libyana);
     const overlay=document.createElement("section");overlay.id="pubgAccountCheckoutOverlay";overlay.dir="rtl";overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");
-    overlay.innerHTML='<div class="pubg-account-checkout"><button type="button" class="pubg-account-close" aria-label="إغلاق">×</button><img class="pubg-checkout-product-image" src="pubg-uc-package-cover.svg" alt=""><h2>'+safe(pubgName(p))+'</h2><p>الدفع من محفظة ليبيانا فقط · برايم كارد</p><div class="pubg-account-summary"><span>السعر</span><strong>'+price.toFixed(2)+' د.ل</strong></div>'+
-    (direct?'<label>معرف لاعب ببجي (UID)<input id="pubgCheckoutUID" inputmode="numeric" maxlength="20" autocomplete="off" dir="ltr" placeholder="معرف اللاعب"></label><label class="pc-consent"><input type="checkbox" id="pubgVerifyConsent">أوافق على إرسال معرف اللاعب للمورد للتحقق والشحن.</label><button type="button" id="pubgVerify" class="pubg-account-confirm">تحقق من الحساب</button><p id="pubgVerified" role="status"></p>':'<label class="pc-consent"><input type="checkbox" id="pubgVerifyConsent">أوافق على شراء الكود واستلامه في طلباتي.</label>')+
+    overlay.innerHTML='<div class="pubg-account-checkout"><button type="button" class="pubg-account-close" aria-label="إغلاق">×</button><img class="pubg-checkout-product-image" src="'+(freefire?'freefire-gems-cover.svg':'pubg-uc-package-cover.svg')+'" alt=""><h2>'+safe(pubgName(p))+'</h2><p>الدفع من محفظة ليبيانا فقط · برايم كارد</p><div class="pubg-account-summary"><span>السعر</span><strong>'+price.toFixed(2)+' د.ل</strong></div>'+
+    (direct?'<label>معرف لاعب '+(freefire?'فري فاير':'ببجي')+' (UID)<input id="pubgCheckoutUID" inputmode="numeric" maxlength="20" autocomplete="off" dir="ltr" placeholder="معرف اللاعب"></label><label class="pc-consent"><input type="checkbox" id="pubgVerifyConsent">أوافق على إرسال معرف اللاعب للمورد للتحقق والشحن.</label><button type="button" id="pubgVerify" class="pubg-account-confirm">تحقق من الحساب</button><p id="pubgVerified" role="status"></p>':'<label class="pc-consent"><input type="checkbox" id="pubgVerifyConsent">أوافق على شراء الكود واستلامه في طلباتي.</label>')+
     (waiting?'<p class="pc-note">سيتم خصم السعر بعد موافقتك. إذا لم يبدأ التنفيذ خلال 30 دقيقة يرجع الرصيد تلقائياً.</p><label class="pc-consent"><input type="checkbox" id="pubgWait">أوافق على الانتظار حتى 30 دقيقة.</label>':'')+
     '<button type="button" id="pubgPay" class="pubg-account-confirm" disabled>تأكيد الطلب · '+price.toFixed(2)+' د.ل</button><p id="pubgAccountStatus" role="status"></p><button type="button" class="pubg-account-orders" hidden>فتح طلباتي</button></div>';
     document.body.appendChild(overlay);document.body.classList.add("pubg-account-checkout-open");
@@ -158,7 +161,7 @@
         const player=input.value.trim(),v=q("#pubgVerified");if(checking||locked)return;
         if(!/^[0-9]{5,20}$/.test(player)||!check.checked){v.textContent="أدخل معرف اللاعب ووافق على التحقق.";return;}
         checking=true;verified="";expires=0;update();v.textContent="جاري التحقق…";
-        try{const r=await supabaseClient.functions.invoke("l1017n-primecard-pubg-verify",{body:{category:p.category,username:player,consent:true}});
+        try{const r=await supabaseClient.functions.invoke(freefire?"l1017n-primecard-freefire-verify":"l1017n-primecard-pubg-verify",{body:{category:p.category,username:player,consent:true}});
           if(input.value.trim()!==player||!check.checked||!overlay.isConnected)return;
           if(r.error||r.data?.valid!==true||r.data.username!==player){v.textContent="تعذر التحقق من الحساب. تأكد من المعرف وحاول مجدداً.";return;}
           verified=player;expires=Date.now()+Math.min(300,Number(r.data.expires_in)||300)*1000;v.textContent="✓ تم التحقق من الحساب"+(r.data.display_name?" · "+r.data.display_name:"");setTimeout(update,300000);
@@ -281,6 +284,7 @@
   function openPremiumPubg() {
     lastFocused = document.activeElement;
     const root = page();
+    root.dataset.game="pubg";
     currentCategory="codes";
     stockFilter="all";
     catalogReady=false;
@@ -354,9 +358,41 @@
     root.querySelector("[data-pubg-close]").focus({ preventScroll: true });
   }
 
+  async function fetchFreeFire(root){
+    const token=++catalogRequest;
+    const result=root.querySelector("#pubgCategoryResults");
+    result.innerHTML='<div class="pubg-empty-state" role="status">جاري تحميل باقات فري فاير…</div>';
+    try{
+      const r=await supabaseClient.rpc("primecard_catalog");
+      if(token!==catalogRequest||root.dataset.game!=="freefire"||!root.classList.contains("visible"))return;
+      if(r.error||!Array.isArray(r.data))throw Error("catalog");
+      const list=r.data.filter(p=>p.category==="freefire-topup"&&/^freefire-id-(100|210|530|1080|2200)$/.test(p.sku)&&Number(p.price_libyana)>0).map(p=>({...p,id:p.sku,name:pubgName(p),price:Number(p.price_libyana),source:"primecard"})).sort((a,b)=>a.amount-b.amount);
+      result.innerHTML='<div class="pubg-results-heading"><div><h2>جواهر فري فاير</h2><p>شحن مباشر إلى معرف اللاعب (ID)</p></div></div>'+ (list.length?'<div class="pubg-packages">'+list.map(productCard).join("")+'</div>':'<p class="pubg-empty-state">الباقات غير متاحة حاليًا.</p>');
+      result.querySelectorAll("[data-pubg-buy]").forEach(b=>b.onclick=()=>{const p=list.find(x=>x.sku===b.dataset.pubgBuy);if(p&&canBuyPubg(p))void openPubgAccountCheckout(p);});
+    }catch(e){
+      if(token!==catalogRequest)return;
+      result.innerHTML='<div class="pubg-empty-state" role="alert">تعذر تحميل الباقات. <button type="button" class="pubg-retry-catalog">إعادة المحاولة</button></div>';
+      result.querySelector("button").onclick=()=>void fetchFreeFire(root);
+    }
+  }
+  function openFreeFire(){
+    lastFocused=document.activeElement;
+    const root=page();
+    root.dataset.game="freefire";
+    root.className="pubg-premium visible pubg-inner-page pubg-charge-page";
+    root.setAttribute("role","dialog");root.setAttribute("aria-modal","true");root.setAttribute("aria-label","متجر فري فاير");
+    root.removeAttribute("aria-hidden");
+    root.innerHTML='<div class="pubg-shell"><header class="pubg-topbar"><div class="pubg-brand">فري فاير</div><button class="pubg-close" type="button" data-pubg-close>رجوع ←</button></header><div id="pubgCategoryResults" class="pubg-results" aria-live="polite"></div></div>';
+    root.querySelector("[data-pubg-close]").onclick=closePremiumPubg;
+    root.onkeydown=e=>{if(e.key==="Escape")closePremiumPubg();};
+    document.body.classList.add("pubg-premium-open");root.scrollTop=0;
+    void fetchFreeFire(root);root.querySelector("[data-pubg-close]").focus({preventScroll:true});
+  }
+  window.openFreeFireStore=openFreeFire;
+
   setInterval(() => {
     const root=document.getElementById(PAGE_ID);
-    if(root?.classList.contains("visible")&&!document.hidden)void fetchPubgProducts(root,true);
+    if(root?.classList.contains("visible")&&!document.hidden){if(root.dataset.game==="freefire"){if(!document.getElementById("pubgAccountCheckoutOverlay"))void fetchFreeFire(root);}else void fetchPubgProducts(root,true);}
   },60000);
   window.renderPremiumPubg = openPremiumPubg;
   window.closePremiumPubg = closePremiumPubg;

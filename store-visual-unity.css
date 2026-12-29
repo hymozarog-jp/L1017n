@@ -177,3 +177,19 @@ html body.l1017-live-ui #llLanding #llGamesSection .ll-game-section-link[data-ll
  html body.l1017-live-ui #llLanding #llSectionToolbar #llCategories>button[data-ll-category]{padding-inline:9px!important;min-width:47px!important}
 }
 @media(prefers-reduced-motion:reduce){html body.l1017-live-ui #llLanding #llSectionToolbar #llCategories>button[data-ll-category]{transition:none!important}}
+
+/* Every outer card uses the same Roblox-style count, even if the wallet locks it. */
+html body.l1017-live-ui #llLanding #llGamesSection .ll-game-section-details .ll-game-section-count{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ gap:4px!important;white-space:nowrap!important;line-height:1.35!important;width:100%!important;
+ font-size:clamp(10px,2.85vw,15px)!important;font-weight:750!important;
+}
+html body.l1017-live-ui #llLanding #llGamesSection .ll-game-section-count svg{
+ width:1.1em!important;height:1.1em!important;flex:none!important;color:inherit!important;
+}
+html body.l1017-live-ui #llLanding #llGamesSection .ll-carrier-only{
+ position:absolute!important;z-index:2;inset:7px 7px auto auto!important;
+ background:#181526e8;color:#e6d8ff;border:1px solid #ad92d3;
+ border-radius:999px;padding:4px 6px;font-size:clamp(9px,2.4vw,12px);font-weight:800;line-height:1.1;
+ pointer-events:none;white-space:nowrap;
+}

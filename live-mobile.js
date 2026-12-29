@@ -92,11 +92,13 @@
   }
   window.l1017AvailableRobuxPackageCount=availableRobuxPackageCount;
   const madarCheckout = () => document.body.dataset.checkoutWallet === "almadar";
+  function sectionCount(count){
+    const label=count===1?"قسم واحد":count===2?"قسمان":count<=10?count+" أقسام":count+" قسمًا";
+    return '<small class="ll-game-section-count"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M12 2 23 8 12 14 1 8 12 2ZM1 13l3.1-1.7L12 15.6l7.9-4.3L23 13l-11 6L1 13Zm0 5 3.1-1.7L12 20.6l7.9-4.3L23 18l-11 6L1 18Z"/></svg><span>'+esc(label)+'</span></small>';
+  }
   function robloxSectionCount(){
-    if (madarCheckout()) return '<small class="ll-game-section-count">شحن روبوكس</small>';
-    // Mirrors the four current entry cards in showRobloxPage (store-menu.js).
-    const count=4;
-    return '<small class="ll-game-section-count"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M12 2 23 8 12 14 1 8 12 2ZM1 13l3.1-1.7L12 15.6l7.9-4.3L23 13l-11 6L1 13Zm0 5 3.1-1.7L12 20.6l7.9-4.3L23 18l-11 6L1 18Z"/></svg><span>'+count+' أقسام</span></small>';
+    // Madar goes directly to Robux; Libyana has four Roblox categories.
+    return sectionCount(madarCheckout()?1:4);
   }
   function robloxParentCard(){
     return '<article class="ll-game-section ll-game-roblox ll-reveal ll-shown" data-ll-accent="roblox" dir="rtl">'
@@ -105,12 +107,12 @@
       +'<span class="ll-game-section-details"><strong>روبلوكس</strong>' + robloxSectionCount() + '</span>'
       +'</button></article>';
   }
-  function socialParentCard(key,title,cover,detail){
+  function socialParentCard(key,title,cover,count){
     const restricted=madarCheckout();
     return '<article class="ll-game-section ll-game-'+esc(key)+' ll-reveal ll-shown" data-ll-accent="'+esc(key)+'" dir="rtl">'
       +'<button type="button" class="ll-game-section-link" data-ll-game="'+esc(key)+'"'+(restricted?' aria-disabled="true" data-ll-carrier-locked="true" aria-label="'+esc(title)+'، متاح بليبيانا فقط"':' aria-label="فتح '+esc(title)+'"')+'>'
-      +'<span class="ll-game-section-art"><img src="'+esc(cover)+'" alt="" loading="eager" decoding="async"></span>'
-      +'<span class="ll-game-section-details"><strong>'+esc(title)+'</strong><small class="ll-game-section-count">'+esc(restricted?'ليبيانا فقط':detail)+'</small></span>'
+      +'<span class="ll-game-section-art"><img src="'+esc(cover)+'" alt="" loading="eager" decoding="async">'+(restricted?'<span class="ll-carrier-only">ليبيانا فقط</span>':'')+'</span>'
+      +'<span class="ll-game-section-details"><strong>'+esc(title)+'</strong>'+sectionCount(count)+'</span>'
       +'</button></article>';
   }
   function notify(message, tone) {
@@ -241,12 +243,12 @@
     const showPsn=includesFilter("games")&&(!query||normalize("بلايستيشن بلاي ستيشن بليستيشن بلاستيشن playstation psn ps5 كروت بطاقات سوني").includes(query));
     const showMadar=includesFilter("games")&&(!query||normalize("المدار مدار madar almadar رصيد تحويل شحن ليبيانا").includes(query));
     const games=(showRoblox?robloxParentCard():"")
-      +(showFreeFire?socialParentCard("freefire","فري فاير","freefire-winterlands-cover.webp?v=20261229-4","شحن مباشر"):"")
-      +(showPubg?socialParentCard("pubg","ببجي موبايل","game-covers/pubg-battlefront.webp","3 أقسام"):"")
-      +(showTelegram?socialParentCard("telegram","تيليجرام","telegram-reference-cover.svg","قسمان"):"")
-      +(showTikTok?socialParentCard("tiktok","تيك توك","tiktok-reference-cover.svg","تسليم يدوي"):"")
-      +(showPsn?socialParentCard("psn","بلايستيشن","game-covers/psn-user-card.webp","14 قسمًا"):"")
-      +(showMadar?socialParentCard("madar-transfer","رصيد المدار","madar-transfer-cover.svg?v=official-logo-20261224","تحويل مباشر"):"");
+      +(showFreeFire?socialParentCard("freefire","فري فاير","freefire-winterlands-cover.webp?v=20261229-4",1):"")
+      +(showPubg?socialParentCard("pubg","ببجي موبايل","game-covers/pubg-battlefront.webp",3):"")
+      +(showTelegram?socialParentCard("telegram","تيليجرام","telegram-reference-cover.svg",2):"")
+      +(showTikTok?socialParentCard("tiktok","تيك توك","tiktok-reference-cover.svg",1):"")
+      +(showPsn?socialParentCard("psn","بلايستيشن","game-covers/psn-user-card.webp",14):"")
+      +(showMadar?socialParentCard("madar-transfer","رصيد المدار","madar-transfer-cover.svg?v=official-logo-20261224",1):"");
     gamesSection.hidden=!(showRoblox||showFreeFire||showPubg||showTelegram||showTikTok||showPsn||showMadar);
     q("#llCatalogEmpty").hidden=showRoblox||showFreeFire||showPubg||showTelegram||showTikTok||showPsn||showMadar;
     if(games===lastCatalog)return;

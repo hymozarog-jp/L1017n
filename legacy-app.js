@@ -813,9 +813,15 @@ function robuxPackagesForWallet(wallet){
  return packs.filter(pack=>pack.product_key==='robux-'+Number(pack.amount)&&Number(pack.price)>0)
   .map(pack=>socialRobuxQuotedPack(pack,'almadar'));
 }
+const MADAR_PRICE_BASELINES = new Map([[10,180,185,216],[20,315,325,378],[30,450,465,540],[40,585,605,702],[50,720,750,864],[70,1035,1050,1242],[80,1080,1155,1296],[90,1260,1280,1512],[100,1350,1400,1800],[200,2700,2800,3240],[300,4050,4200,4860],[400,5400,5600,6480],[500,6705,7000,8046],[600,8055,8400,9666],[700,9450,9800,11340],[800,10755,11200,12906],[900,12105,12600,14526],[1000,13000,13800,15600],[1500,19350,20550,23220],[2000,26000,27200,31200],[2500,32400,33750,38880],[3000,38700,40200,46440],[3500,45000,46550,54000],[4000,51300,52800,61560],[4500,57600,58950,69120]].map(([qty, oldSale, newSale, madar])=>[qty,{oldSale,newSale,madar}]));
 function madarRobuxPackagePrice(pack){
- const amount=Number(pack.amount), price=Number(pack.price);
- const priorCents=amount===100?2000:amount===1000&&price===135?19867:Math.round(Math.round(price*100)*4/3);
+ const amount=Number(pack.amount), price=Number(pack.price), cents=Math.round(price*100);
+ const baseline=MADAR_PRICE_BASELINES.get(amount);
+ if(baseline){
+  if(amount===100||cents===baseline.oldSale||cents===baseline.newSale)return baseline.madar/100;
+  return Math.round(baseline.madar*cents/baseline.newSale)/100;
+ }
+ const priorCents=amount===100?2000:amount===1000&&price===135?19867:Math.round(cents*4/3);
  return Math.round(priorCents*9/10)/100;
 }
 function robuxCardDiscount(pack, wallet){

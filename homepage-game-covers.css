@@ -163,5 +163,5 @@ body.l1017-live-ui #llLanding [data-ll-game="roblox-codes"] .ll-game-section-det
 }
 
 /* Free Fire Winterlands official icon: preserve the entire artwork and Garena mark. */
-body.l1017-live-ui #llLanding .ll-game-freefire .ll-game-section-art { background: radial-gradient(ellipse at center,#234e73,#101a30 80%) !important; }
-body.l1017-live-ui #llLanding .ll-game-freefire .ll-game-section-art img { object-fit:contain !important; object-position:center !important; padding:0 !important; filter:none !important; }
+html body.l1017-live-ui #llLanding #llGamesSection .ll-game-freefire .ll-game-section-art { background: radial-gradient(ellipse at center,#234e73,#101a30 80%) !important; }
+html body.l1017-live-ui #llLanding #llGamesSection .ll-game-freefire .ll-game-section-art img { object-fit:contain !important; object-position:center !important; padding:0 !important; filter:none !important; }

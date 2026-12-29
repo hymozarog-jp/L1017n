@@ -234,7 +234,7 @@
     const showPsn=includesFilter("games")&&(!query||normalize("بلايستيشن بلاي ستيشن بليستيشن بلاستيشن playstation psn ps5 كروت بطاقات سوني").includes(query));
     const showMadar=includesFilter("games")&&(!query||normalize("المدار مدار madar almadar رصيد تحويل شحن ليبيانا").includes(query));
     const games=(showRoblox?robloxParentCard():"")
-      +(showFreeFire?socialParentCard("freefire","فري فاير","freefire-home-cover.webp?v=winterlands-20261229","شحن مباشر"):"")
+      +(showFreeFire?socialParentCard("freefire","فري فاير","freefire-winterlands-cover.webp?v=20261229-4","شحن مباشر"):"")
       +(showPubg?socialParentCard("pubg","ببجي موبايل","game-covers/pubg-battlefront.webp","3 أقسام"):"")
       +(showTelegram?socialParentCard("telegram","تيليجرام","telegram-reference-cover.svg","قسمان"):"")
       +(showTikTok?socialParentCard("tiktok","تيك توك","tiktok-reference-cover.svg","تسليم يدوي"):"")

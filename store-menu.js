@@ -180,7 +180,20 @@ var styleId='robloxGamePageStyles';
     var count=typeof window.l1017AvailableRobuxPackageCount==='function'?window.l1017AvailableRobuxPackageCount():null;
     label.textContent=count===null?'جاري التحقق من الباقات…':count+' باقة متوفرة';
   }
-  ['l1017n:catalog-updated','l1017n:catalog-status','l1017n:storefront-ready','l1017n:checkout-wallet-changed'].forEach(function(event){window.addEventListener(event,refreshRobuxHubPackageCount);});
+  function refreshMm2HubAvailability(){
+    var card=document.querySelector('#'+pageId+' [data-rgp-choice="mm2"]');
+    if(!card)return;
+    var label=card.querySelector('[data-mm2-availability]');
+    if(!label)return;
+    try{
+      if(typeof catalogState==='undefined'||catalogState!=='ready'||!Array.isArray(products))return;
+      var available=products.some(function(p){return /^mm2-/i.test(String(p.product_key||''))&&canBuyMm2(p)});
+      card.dataset.availability=available?'available':'unavailable';
+      label.textContent=available?'تصفح الباقات':'غير متوفر حالياً';
+      card.setAttribute('aria-label',available?'MM2 - تصفح الباقات':'MM2 - غير متوفر حالياً');
+    }catch(_){}
+  }
+  ['l1017n:catalog-updated','l1017n:catalog-status','l1017n:storefront-ready','l1017n:checkout-wallet-changed'].forEach(function(event){window.addEventListener(event,refreshRobuxHubPackageCount);window.addEventListener(event,refreshMm2HubAvailability);});
   function showRobloxPage(directCategory,restoreHub){
     addStyles();closePage();
     var p=document.createElement('div');p.id=pageId;
@@ -197,12 +210,13 @@ var styleId='robloxGamePageStyles';
       <div class="rgp-grid">
         <button class="rgp-card" type="button" data-rgp-choice="robux"><img src="${robloxImage}" alt="شحن روبوكس باسم المستخدم"><div class="rgp-card-body"><h3>شحن روبوكس</h3><p class="rgp-robux-package-count" data-rgp-robux-package-count role="status">جاري التحقق من الباقات…</p><span class="rgp-action">فتح الصفحة ←</span></div></button>
         <button class="rgp-card codes" type="button" data-rgp-choice="codes"><img src="game-covers/packages/roblox-code-card-20261118.webp" alt=""><div class="rgp-card-body"><h3>أكواد روبلوكس</h3><p>بطاقات وأكواد Roblox</p><span class="rgp-action">فتح الصفحة ←</span></div></button>
-        <button class="rgp-card mm2" type="button" data-rgp-choice="mm2"><img src="${mm2Image}" alt="أسلحة MM2"><div class="rgp-card-body"><h3>MM2</h3><p>أسلحة ومستلزمات Murder Mystery 2</p><span class="rgp-action">فتح القسم ←</span></div></button>
+        <button class="rgp-card mm2" type="button" data-rgp-choice="mm2" data-availability="checking"><img src="${mm2Image}" alt=""><div class="rgp-card-body"><h3>MM2</h3><p class="rgp-mm2-availability" data-mm2-availability role="status">جاري التحقق من التوفر…</p><span class="rgp-action">فتح القسم ←</span></div></button>
         <button class="rgp-card steal" type="button" data-rgp-choice="brainrot"><img src="game-covers/official/mobile/brainrot.webp?v=official-art-20261102" alt="شخصيات ماب السرقة"><div class="rgp-card-body"><h3>ماب السرقة</h3><p>شخصيات وأغراض Steal a Brainrot</p><span class="rgp-action">فتح القسم ←</span></div></button>
       </div>
     </div>`;
     document.body.appendChild(p);
     refreshRobuxHubPackageCount();
+    refreshMm2HubAvailability();
     if(typeof window.refreshRobloxStealCover==='function')window.refreshRobloxStealCover(p);
     p.addEventListener('click',function(e){
       if(e.target.closest('[data-rgp-back]')){
@@ -249,6 +263,7 @@ var styleId='robloxGamePageStyles';
         closePage();
         document.body.appendChild(p);
         refreshRobuxHubPackageCount();
+        refreshMm2HubAvailability();
         p.scrollTop=scroll;
         choice.focus({preventScroll:true});
       };
@@ -286,8 +301,13 @@ var styleId='robloxGamePageStyles';
       var list=(r.data||[]).filter(function(product){
         return canBuyMm2(product)||product.product_key==='mm2-icecream';
       });
-      count.textContent=list.filter(canBuyMm2).length+' باقة متوفرة';count.hidden=false;
-      if(!list.length){grid.innerHTML='<div class="rgp-empty">ما فيش باقات MM2 متوفرة حالياً.</div>';return}
+      var availableCount=list.filter(canBuyMm2).length;
+      count.textContent=availableCount+' باقة متوفرة';count.hidden=availableCount===0;
+      if(availableCount===0){
+        grid.classList.add('rgp-unavailable-grid');
+        grid.innerHTML='<div class="rgp-unavailable-panel" role="status"><div class="rgp-unavailable-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="14" rx="3"/><path d="M9 7V5a3 3 0 0 1 6 0v2M12 12v4"/></svg></div><span class="rgp-unavailable-pill">غير متوفر حالياً</span><h3>قسم MM2 غير متوفر</h3><p>تقدر تتصفح باقي أقسام روبلوكس إلى حين توفر الباقات من جديد.</p><button type="button" class="rgp-unavailable-back" data-rgp-back>رجوع إلى الأقسام</button></div>';
+        return
+      }
       // Preserve the existing stock RPC; image URLs are read from public products.
       var images=await client.from('products').select('id,image_url').eq('game','mm2').eq('active',true);
       if(!images.error){

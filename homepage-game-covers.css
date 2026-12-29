@@ -162,6 +162,6 @@ body.l1017-live-ui #llLanding [data-ll-game="roblox-codes"] .ll-game-section-det
   background: #181323 !important;
 }
 
-/* Free Fire Winterlands official icon: preserve the entire artwork and Garena mark. */
-html body.l1017-live-ui #llLanding #llGamesSection .ll-game-freefire .ll-game-section-art { background: radial-gradient(ellipse at center,#234e73,#101a30 80%) !important; }
-html body.l1017-live-ui #llLanding #llGamesSection .ll-game-freefire .ll-game-section-art img { object-fit:contain !important; object-position:center !important; padding:0 !important; filter:none !important; }
+/* Free Fire uses the same full portrait artwork area, rounded corners and gold band
+   as the other home cards. Fit the official icon without cutting off the Garena mark. */
+html body.l1017-live-ui #llLanding #llGamesSection .ll-game-freefire .ll-game-section-art img { object-fit:fill !important; object-position:center !important; padding:0 !important; filter:none !important; }

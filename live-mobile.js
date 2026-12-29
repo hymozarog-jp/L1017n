@@ -91,7 +91,9 @@
     }catch(_){return null;}
   }
   window.l1017AvailableRobuxPackageCount=availableRobuxPackageCount;
+  const madarCheckout = () => document.body.dataset.checkoutWallet === "almadar";
   function robloxSectionCount(){
+    if (madarCheckout()) return '<small class="ll-game-section-count">شحن روبوكس</small>';
     // Mirrors the four current entry cards in showRobloxPage (store-menu.js).
     const count=4;
     return '<small class="ll-game-section-count"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M12 2 23 8 12 14 1 8 12 2ZM1 13l3.1-1.7L12 15.6l7.9-4.3L23 13l-11 6L1 13Zm0 5 3.1-1.7L12 20.6l7.9-4.3L23 18l-11 6L1 18Z"/></svg><span>'+count+' أقسام</span></small>';
@@ -104,10 +106,11 @@
       +'</button></article>';
   }
   function socialParentCard(key,title,cover,detail){
+    const restricted=madarCheckout();
     return '<article class="ll-game-section ll-game-'+esc(key)+' ll-reveal ll-shown" data-ll-accent="'+esc(key)+'" dir="rtl">'
-      +'<button type="button" class="ll-game-section-link" data-ll-game="'+esc(key)+'" aria-label="فتح '+esc(title)+'">'
+      +'<button type="button" class="ll-game-section-link" data-ll-game="'+esc(key)+'"'+(restricted?' aria-disabled="true" data-ll-carrier-locked="true" aria-label="'+esc(title)+'، متاح بليبيانا فقط"':' aria-label="فتح '+esc(title)+'"')+'>'
       +'<span class="ll-game-section-art"><img src="'+esc(cover)+'" alt="" loading="eager" decoding="async"></span>'
-      +'<span class="ll-game-section-details"><strong>'+esc(title)+'</strong><small class="ll-game-section-count">'+esc(detail)+'</small></span>'
+      +'<span class="ll-game-section-details"><strong>'+esc(title)+'</strong><small class="ll-game-section-count">'+esc(restricted?'ليبيانا فقط':detail)+'</small></span>'
       +'</button></article>';
   }
   function notify(message, tone) {
@@ -126,6 +129,7 @@
   }
   function openGame(key) {
     try {
+      if(madarCheckout() && key!=="roblox"){notify("هذا القسم متاح بمحفظة ليبيانا فقط. بدّل المحفظة للشراء.","warning");return;}
       if(key==="roblox"){
         if(document.body.dataset.checkoutWallet!=="almadar"&&typeof window.openRobloxGameMenu==="function")window.openRobloxGameMenu();
         else if(typeof window.openRobuxPackages==="function")window.openRobuxPackages();
@@ -165,6 +169,7 @@
   }
   function openProduct(product) {
     const key = gameKey(product);
+    if(madarCheckout() && (String(product.game)!=="roblox" || product.product_key!=="robux-"+Number(product.amount))){notify("محفظة المدار متاحة لشحن روبوكس فقط.","warning");return;}
     if (key === "roblox") {
       if (typeof openRobuxPackages === "function") {
         openRobuxPackages();
@@ -226,6 +231,8 @@
     const root=q("#llCatalog");
     if(!root)return;
     const gamesSection=q("#llGamesSection");
+    const notice=q("#llMadarAvailability");
+    if(notice)notice.hidden=!madarCheckout();
     const showRoblox=SHOP_SECTIONS.some(matchesSection);
     const showFreeFire=includesFilter("games")&&(!query||normalize("فري فاير فريفاير free fire freefire garena جواهر").includes(query));
     const showPubg=includesFilter("games")&&(!query||normalize("ببجي شدات ببجي موبايل pubg mobile uc أكواد شحن").includes(query));
@@ -304,6 +311,7 @@
       + '<div id="llSectionToolbar" class="ll-section-toolbar"><h2 id="llGamesHeading">ألعاب وتطبيقات</h2>'
       + '<div class="ll-categories" id="llCategories" role="group" aria-label="تصفية الباقات">'
       + FILTERS.map(([key,label]) => '<button type="button" data-ll-category="' + key + '" aria-pressed="' + (key==="all") + '" class="' + (key==="all"?"selected":"") + '"><span>' + label + '</span></button>').join("") + '</div></div>'
+      + '<p id="llMadarAvailability" hidden role="status">محفظة المدار تدعم شحن روبوكس فقط. باقي الأقسام متاحة بليبيانا.</p>'
       + '<section id="llGamesSection" aria-labelledby="llGamesHeading">'
       + '<div class="ll-catalog" id="llCatalog" aria-live="polite"></div></section>'
       + '<div id="llCatalogEmpty" hidden><p class="ll-empty">ما فيش نتائج هنا. جرّب كلمة ثانية أو اختَر «الجميع».</p></div>'

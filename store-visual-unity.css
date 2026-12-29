@@ -155,7 +155,22 @@ html body.l1017-live-ui #llLanding #llSectionToolbar #llCategories>button[aria-p
 html body.l1017-live-ui #llLanding #llSectionToolbar #llCategories>button[data-ll-category]::before,
 html body.l1017-live-ui #llLanding #llSectionToolbar #llCategories>button[data-ll-category]::after{content:none!important;display:none!important}
 html body.l1017-live-ui #llLanding #llSectionToolbar #llCategories>button[data-ll-category]:focus-visible{outline:2px solid #d8b9ff!important;outline-offset:2px!important}
-html body.l1017-live-ui[data-checkout-wallet="almadar"] #llLanding #llSectionToolbar #llCategories{display:none!important}
+/* Keep the same layout for Madar, with a restrained purchase restriction label. */
+html body.l1017-live-ui #llLanding #llMadarAvailability:not([hidden]){
+ display:block!important;margin:0 0 12px!important;padding:9px 12px!important;
+ border:1px solid #69528c!important;border-radius:12px!important;
+ background:#241d34!important;color:#e2d3f8!important;font-size:12px!important;line-height:1.6!important;
+}
+html body.l1017-live-ui #llLanding #llMadarAvailability[hidden]{display:none!important}
+html body.l1017-live-ui #llLanding #llGamesSection .ll-game-section-link[data-ll-carrier-locked="true"]{
+ cursor:not-allowed!important;
+}
+html body.l1017-live-ui #llLanding #llGamesSection .ll-game-section-link[data-ll-carrier-locked="true"] .ll-game-section-art img{
+ filter:saturate(.65) brightness(.77)!important;
+}
+html body.l1017-live-ui #llLanding #llGamesSection .ll-game-section-link[data-ll-carrier-locked="true"] .ll-game-section-count{
+ color:#d4baff!important;
+}
 @media(max-width:360px){
  html body.l1017-live-ui #llLanding #llSectionToolbar{gap:5px!important;padding:8px!important}
  html body.l1017-live-ui #llLanding #llSectionToolbar #llGamesHeading{font-size:14px!important}
